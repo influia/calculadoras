@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://influia.github.io/calculadoras/sitemap.xml
