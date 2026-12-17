@@ -71,7 +71,7 @@
 
     /* ---------- Piezas de página ---------- */
     cabecera(raiz) {
-      const opciones = PAISES.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (pronto)'}</option>`).join('');
+      const opciones = PAISES.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (muy pronto)'}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Calculadoras</a>
         <nav class="nav" aria-label="Principal">
@@ -394,8 +394,6 @@
         <div>
           <h1>Calculadoras de impuestos, sueldo, jubilación y finanzas</h1>
           <p class="lead">Cifras oficiales con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>
-          <div class="paises" role="group" aria-label="Elegí tu país">${PAISES.map(p =>
-            `<button type="button" data-pais="${p.id}" aria-pressed="${p.id === paisId}" ${p.activo ? '' : 'disabled title="Muy pronto"'}>${p.nombre}${p.activo ? '' : ' · pronto'}</button>`).join('')}</div>
           ${perfil.length ? '' : `<p><a href="perfil.html">Armá tu perfil</a> y te mostramos solo lo que te sirve, con tus próximos vencimientos.</p>`}
         </div>
         <div class="preguntar">
@@ -411,10 +409,6 @@
       </div></section>` + Calc.pie();
       Calc.conectarPais();
 
-      document.querySelector('.paises').addEventListener('click', e => {
-        const b = e.target.closest('button[data-pais]');
-        if (b && !b.disabled) { Calc.elegirPais(b.dataset.pais); location.reload(); }
-      });
       const responder = (texto) => {
         const r = Calc.interpretar(texto), out = document.getElementById('respuesta');
         if (!r) { out.textContent = 'No entendí bien. Probá nombrando el tema: IVA, sueldo, monotributo, préstamo, plazo fijo…'; return; }
