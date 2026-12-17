@@ -23,6 +23,12 @@
     trabajo: { nombre: 'Trabajo y sueldo', color: '#4fc1c6' },
     jubilacion: { nombre: 'Jubilación', color: '#f7e463' },
     finanzas: { nombre: 'Finanzas personales', color: '#8c9bff' },
+    negocios: { nombre: 'Negocios y ventas', color: '#ff9f6b' },
+    matematica: { nombre: 'Matemática', color: '#b8f28c' },
+    salud: { nombre: 'Salud y deporte', color: '#ff8fb8' },
+    fechas: { nombre: 'Fechas y tiempo', color: '#9fd8ff' },
+    conversiones: { nombre: 'Conversores de unidades', color: '#e2c6ff' },
+    hogar: { nombre: 'Hogar y vida diaria', color: '#ffd59a' },
     utiles: { nombre: 'Útiles', color: '#c9d1f5' }
   };
 
@@ -53,7 +59,8 @@
       const p = Calc.pais(paisId);
       if (f === 'texto') return esc(n);
       if (f === 'pct') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 }) + ' %';
-      if (f === 'num') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 });
+      if (f === 'num') return n.toLocaleString(p.locale, { maximumFractionDigits: Math.abs(n) < 1 && n !== 0 ? 6 : 2 });
+      if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const dec = Math.abs(n) >= 100000 ? 0 : 2;
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -120,7 +127,7 @@
       const paisId = def.pais === 'general' ? Calc.paisActual() : def.pais;
       const pais = Calc.pais(paisId);
       const cat = CATEGORIAS[def.cat] || CATEGORIAS.utiles;
-      const conDolar = !!(Calc.paises[paisId] && Calc.paises[paisId].dolar);
+      const conDolar = !!(Calc.paises[paisId] && Calc.paises[paisId].dolar) && def.campos.some(c => c.tipo === 'dinero');
 
       const porDefecto = () => Object.fromEntries(def.campos.map(c => [c.id, c.valor]));
       let escenarios = [Object.assign(porDefecto(), leer('valores:' + clave, {}))];
@@ -176,11 +183,15 @@
             `<button type="button" data-campo="${c.id}" data-valor="${esc(val)}" aria-pressed="${String(val) === String(v)}">${txt}</button>`).join('')}</div>`;
         } else if (c.tipo === 'opciones') {
           control = `<select id="${id}" data-campo="${c.id}">${c.opciones.map(([val, txt]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${txt}</option>`).join('')}</select>`;
+        } else if (c.tipo === 'fecha' || c.tipo === 'hora') {
+          control = `<input id="${id}" type="${c.tipo === 'fecha' ? 'date' : 'time'}" data-campo="${c.id}" value="${esc(v || '')}">`;
+        } else if (c.tipo === 'texto') {
+          control = `<input id="${id}" type="text" autocomplete="off" data-campo="${c.id}" value="${esc(v ?? '')}" placeholder="${c.ph || ''}">`;
         } else {
           const mostrarV = c.tipo === 'dinero' && typeof v === 'number' ? v.toLocaleString(pais.locale, { maximumFractionDigits: 2 }) : (v ?? '');
           control = `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-campo="${c.id}" value="${esc(mostrarV)}" placeholder="${c.ph || ''}">`;
         }
-        const etiqueta = c.tipo === 'opciones' && c.opciones.length <= 4 ? `<label>${c.label}</label>` : `<label for="${id}">${c.label}${c.tipo === 'dinero' ? ` (${pais.moneda})` : c.tipo === 'pct' ? ' (%)' : ''}</label>`;
+        const etiqueta = c.tipo === 'opciones' && c.opciones.length <= 4 ? `<label>${c.label}</label>` : `<label for="${id}">${c.label}${c.tipo === 'dinero' ? ` (${pais.moneda})` : c.tipo === 'pct' ? ' (%)' : c.u ? ` (${c.u})` : ''}</label>`;
         return `<div class="campo">${etiqueta}${control}${c.nota ? `<small>${c.nota}</small>` : ''}</div>`;
       }
 
@@ -189,6 +200,7 @@
         def.campos.forEach(c => {
           const v = valores[c.id];
           if (c.tipo === 'opciones') { const o = c.opciones.find(([val]) => String(val) === String(v)); out[c.id] = o ? o[0] : c.opciones[0][0]; }
+          else if (/^(fecha|hora|texto)$/.test(c.tipo)) out[c.id] = v == null ? '' : String(v);
           else out[c.id] = Calc.leerNumero(v);
         });
         return out;
@@ -197,8 +209,9 @@
       function resultadoHTML(res) {
         if (!res || res.error) return `<div class="resultado"><p style="margin:0">${res ? res.error : 'Completá los datos para ver el resultado.'}</p></div>`;
         const p = res.principal;
-        let h = `<div class="resultado" aria-live="polite"><div class="principal-l">${p.l}</div><div class="principal">${mostrar(p.v, p.f || 'dinero')}</div>`;
-        if (res.filas) h += `<ul class="filas">${res.filas.map(r => `<li><span>${r.l}</span><span>${r.f === 'texto' ? esc(r.v) : mostrar(r.v, r.f || 'dinero')}</span></li>`).join('')}</ul>`;
+        const u = r => r.u ? ' ' + r.u : '';
+        let h = `<div class="resultado" aria-live="polite"><div class="principal-l">${p.l}</div><div class="principal">${mostrar(p.v, p.f || 'dinero')}${u(p)}</div>`;
+        if (res.filas) h += `<ul class="filas">${res.filas.map(r => `<li><span>${r.l}</span><span>${mostrar(r.v, r.f || 'dinero')}${u(r)}</span></li>`).join('')}</ul>`;
         if (res.barra) {
           const tot = res.barra.reduce((a, b) => a + Math.max(0, b.v), 0) || 1;
           h += `<div class="barra">${res.barra.map(b => `<i style="width:${(Math.max(0, b.v) / tot * 100).toFixed(2)}%;background:${b.c}"></i>`).join('')}</div>
@@ -225,12 +238,12 @@
         const caja = $('diferencia');
         if (escenarios.length < 2) { caja.innerHTML = ''; return; }
         const a = calcular(0), b = calcular(1);
-        if (!a || !b || a.error || b.error) { caja.innerHTML = ''; return; }
+        if (!a || !b || a.error || b.error || typeof a.principal.v !== 'number' || typeof b.principal.v !== 'number') { caja.innerHTML = ''; return; }
         const d = b.principal.v - a.principal.v;
         const f = a.principal.f || 'dinero';
         const pct = a.principal.v ? (d / Math.abs(a.principal.v)) * 100 : null;
         caja.innerHTML = `<div class="diferencia">${d === 0 ? `Los dos escenarios dan <strong>el mismo resultado</strong>.` :
-          `En el escenario B, el resultado (${a.principal.l.replace(/ ·.*/, '')}) da <strong>${mostrar(Math.abs(d), f)} ${d > 0 ? 'más' : 'menos'}</strong> que en el A${pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %)` : ''}.`}</div>`;
+          `En el escenario B, el resultado (${a.principal.l.replace(/ ·.*/, '')}) da <strong>${mostrar(Math.abs(d), f)}${a.principal.u ? ' ' + a.principal.u : ''} ${d > 0 ? 'más' : 'menos'}</strong> que en el A${pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %)` : ''}.`}</div>`;
       }
 
       function pintar() {
@@ -288,7 +301,7 @@
       $('copiar').addEventListener('click', async () => {
         const r = calcular(0); if (!r || r.error) return;
         const txt = [def.titulo, r.principal.l + ': ' + mostrar(r.principal.v, r.principal.f || 'dinero')]
-          .concat((r.filas || []).map(f => f.l + ': ' + (f.f === 'texto' ? f.v : mostrar(f.v, f.f || 'dinero')))).join('\n')
+          .concat((r.filas || []).map(f => f.l + ': ' + mostrar(f.v, f.f || 'dinero') + (f.u ? ' ' + f.u : ''))).join('\n')
           .replace(/&nbsp;/g, ' ');
         try { await navigator.clipboard.writeText(txt); $('copiar').textContent = '¡Copiado!'; }
         catch (e) { $('copiar').textContent = 'No se pudo copiar'; }
@@ -316,7 +329,7 @@
           escenarios.forEach((_, i) => pintarResultado(i)); pintarDiferencia();
         });
         pintarMoneda();
-        Calc.cargarDolar().then(c => { if (c && Object.keys(c).length) { cotizaciones = c; pintarMoneda(); } });
+        Calc.cargarDolar().then(c => { if (c && Object.keys(c).length) { cotizaciones = c; pintarMoneda(); escenarios.forEach((_, i) => pintarResultado(i)); pintarDiferencia(); } });
       }
 
       pintar();
@@ -404,7 +417,9 @@
         </div>
       </div></section>
       ${tablero}
-      <section class="seccion" id="todas"><div class="envoltura">${grupos}
+      <section class="seccion" id="todas"><div class="envoltura">
+        <div class="filtro"><label for="filtro">Buscar entre las ${visibles.length} calculadoras</label><input id="filtro" type="search" placeholder="Ej.: IMC, indemnización, regla de tres, pintura…" autocomplete="off"></div>
+        <div id="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>No hay calculadoras con ese nombre. Probá con otra palabra.</p>
         <p class="aviso">Mostrando calculadoras para ${pais.nombre}. Las de finanzas personales sirven en cualquier país.</p>
       </div></section>` + Calc.pie();
       Calc.conectarPais();
@@ -416,6 +431,17 @@
         try { sessionStorage.setItem('calc:prellenar', JSON.stringify({ clave: r.def.clave, valores: r.valores })); } catch (e) {}
         location.href = Calc.url(r.def.clave, raiz);
       };
+      const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      document.getElementById('filtro').addEventListener('input', e => {
+        const q = normal(e.target.value.trim());
+        let total = 0;
+        document.querySelectorAll('#grupos .grupo').forEach(g => {
+          let n = 0;
+          g.querySelectorAll('.tarjeta').forEach(t => { const ok = !q || normal(t.textContent).includes(q); t.hidden = !ok; if (ok) n++; });
+          g.hidden = !n; total += n;
+        });
+        document.getElementById('sin-res').hidden = total > 0;
+      });
       document.getElementById('form-pregunta').addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('pregunta').value.trim(); if (v) responder(v); });
       document.querySelector('.ej').addEventListener('click', e => { const b = e.target.closest('button[data-ej]'); if (b) { document.getElementById('pregunta').value = b.dataset.ej; responder(b.dataset.ej); } });
     },

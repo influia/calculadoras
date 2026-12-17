@@ -11,13 +11,14 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `ar/*.html`, `general/*.html`: una página por calculadora.
 - `assets/js/core.js`: lo común a todas (formulario, resultados, escenarios "¿y si…?", ver en dólares, perfil, buscador).
 - `assets/js/paises/ar.js`: cifras oficiales de Argentina y sus calculadoras.
-- `assets/js/general.js`: calculadoras que sirven en cualquier país (interés compuesto, préstamos, plazo fijo, porcentajes).
+- `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
+- `herramientas/generar-paginas.js`: crea una página HTML por calculadora, la portada, el perfil y el sitemap. Correrlo con `node herramientas/generar-paginas.js` después de agregar o renombrar una calculadora.
 
 ## Agregar un país
 
 1. Crear `assets/js/paises/<codigo>.js` con `Calc.datosPais(...)` y sus `Calc.registrar(...)`.
 2. Marcar el país como `activo: true` en la lista `PAISES` de `core.js`.
-3. Crear una página por calculadora en `<codigo>/`.
+3. Sumar el archivo a la lista `ARCHIVOS` de `herramientas/generar-paginas.js` y correrlo.
 
 ## Actualizar cifras
 

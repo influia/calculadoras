@@ -108,12 +108,12 @@
       'préstamo de 5 millones en 24 cuotas al 45%'
     ],
     perfiles: {
-      empleado: { nombre: 'Empleado en relación de dependencia', calcs: ['ar/sueldo-neto', 'ar/ganancias', 'ar/aguinaldo'] },
-      monotributista: { nombre: 'Monotributista', calcs: ['ar/monotributo', 'ar/iva', 'general/porcentajes'] },
-      emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'general/prestamo', 'general/porcentajes'] },
+      empleado: { nombre: 'Empleado en relación de dependencia', calcs: ['ar/sueldo-neto', 'ar/ganancias', 'ar/aguinaldo', 'ar/vacaciones', 'ar/horas-extra', 'ar/indemnizacion', 'general/poder-adquisitivo'] },
+      monotributista: { nombre: 'Monotributista', calcs: ['ar/monotributo', 'ar/iva', 'general/tarifa-freelance', 'general/recargo-tarjeta', 'general/porcentajes'] },
+      emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'general/plazo-fijo'] },
       futuroJubilado: { nombre: 'Me quiero jubilar pronto', calcs: ['ar/jubilacion', 'ar/sueldo-neto'] },
-      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'general/interes-compuesto', 'general/prestamo'] }
+      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/conversor-dolar', 'general/libertad-financiera'] }
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },
@@ -379,5 +379,188 @@
     },
     claves: [/jubil|retir/],
     desdeTexto(h) { return { sueldo: h.montos[0], anios: h.anios || undefined, genero: /mujer/.test(h.texto) ? 'mujer' : /hombre|varon/.test(h.texto) ? 'varon' : undefined }; }
+  });
+})();
+
+/* ---------- Trabajo: despido, vacaciones, horas extra, renuncia, dólar ---------- */
+(function () {
+  'use strict';
+  const C = window.Calc;
+  const $f = n => C.fmt(n, 'dinero', 'ar');
+  const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const fecha = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  const mesesEntre = (a, b) => { let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() < a.getDate()) m--; return Math.max(0, m); };
+  const diasVacaciones = anios => anios < 5 ? 14 : anios < 10 ? 21 : anios < 20 ? 28 : 35;
+  const LCT = { t: 'Ley de Contrato de Trabajo 20.744', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-20744-25552/actualizacion' };
+  const L27802 = { t: 'Ley 27.802 de Modernización Laboral (Boletín Oficial)', url: 'https://www.boletinoficial.gob.ar/' };
+
+  function proporcionales(sueldo, ingreso, egreso) {
+    const inicioAnio = new Date(egreso.getFullYear(), 0, 1);
+    const desde = ingreso > inicioAnio ? ingreso : inicioAnio;
+    const diasAnio = Math.max(0, (egreso - desde) / 864e5 + 1);
+    const anios = mesesEntre(ingreso, new Date(egreso.getFullYear(), 11, 31)) / 12;
+    const vac = diasVacaciones(anios) * diasAnio / 365 * sueldo / 25;
+    const inicioSem = new Date(egreso.getFullYear(), egreso.getMonth() < 6 ? 0 : 6, 1);
+    const desdeS = ingreso > inicioSem ? ingreso : inicioSem;
+    const diasSem = Math.max(0, (egreso - desdeS) / 864e5 + 1);
+    const sac = sueldo / 2 * diasSem / (egreso.getMonth() < 6 ? 181 : 184);
+    const diasMes = egreso.getDate();
+    const mes = sueldo / 30 * diasMes;
+    return { vac: vac * (1 + 1 / 12), sac, mes, diasMes };
+  }
+
+  C.registrar({
+    pais: 'ar', id: 'indemnizacion', cat: 'trabajo', prioridad: 7,
+    titulo: 'Calculadora de indemnización por despido',
+    corto: 'Cuánto te corresponde si te despiden sin causa.',
+    desc: 'Estimá la indemnización por antigüedad, el preaviso y lo proporcional de aguinaldo y vacaciones si te despiden sin causa, con las reglas de la Ley de Modernización Laboral.',
+    actualizado: '2026-12-17', fuentes: [LCT, L27802],
+    ayuda: 'Indemnización por antigüedad: un mes de la mejor remuneración mensual, normal y habitual del último año por cada año trabajado o fracción mayor a 3 meses, nunca menos de un sueldo. Desde la Ley 27.802 no entran en la base el aguinaldo, las vacaciones ni los premios no mensuales. Si hay tope de convenio (3 veces el salario promedio), la base no puede bajar más de un 33 %. Preaviso: 1 mes con menos de 5 años de antigüedad y 2 meses con 5 o más; en período de prueba no corresponde. No incluimos la integración del mes de despido ni multas: hay planteos judiciales sobre la reforma, así que ante un despido real consultá con un abogado laboralista.',
+    campos: [
+      { id: 'ingreso', label: 'Fecha de ingreso', tipo: 'fecha', valor: '2020-03-01' },
+      { id: 'egreso', label: 'Fecha de despido', tipo: 'fecha', valor: hoyISO() },
+      { id: 'sueldo', label: 'Mejor sueldo bruto mensual del último año', tipo: 'dinero', valor: 1500000, nota: 'Sin aguinaldo, vacaciones ni premios que no sean mensuales.' },
+      { id: 'tope', label: 'Tope del convenio', tipo: 'dinero', valor: 0, nota: 'Dejalo en 0 si no estás en convenio o no lo sabés.' },
+      { id: 'prueba', label: '¿Estás en período de prueba?', tipo: 'opciones', valor: 'no', opciones: [['no', 'No'], ['si', 'Sí']] }
+    ],
+    calcular(v) {
+      const a = fecha(v.ingreso), b = fecha(v.egreso);
+      if (!a || !b || b < a) return { error: 'Revisá las fechas de ingreso y de despido.' };
+      if (!(v.sueldo > 0)) return { error: 'Ingresá tu mejor sueldo mensual.' };
+      const meses = mesesEntre(a, b), anios = Math.floor(meses / 12), resto = meses % 12;
+      const periodos = Math.max(1, anios + (resto > 3 ? 1 : 0));
+      let base = v.sueldo;
+      if (v.tope > 0 && v.tope < v.sueldo) base = Math.max(v.tope, v.sueldo * 0.67);
+      const prueba = v.prueba === 'si';
+      const indem = prueba ? 0 : Math.max(base * periodos, v.sueldo);
+      const preaviso = prueba ? 0 : v.sueldo * (anios >= 5 ? 2 : 1);
+      const sacPre = preaviso / 12;
+      const p = proporcionales(v.sueldo, a, b);
+      const total = indem + preaviso + sacPre + p.sac + p.vac + p.mes;
+      return {
+        principal: { l: 'Total estimado a cobrar', v: total },
+        filas: [
+          { l: `Antigüedad: ${anios} año${anios === 1 ? '' : 's'} y ${resto} mes${resto === 1 ? '' : 'es'}`, v: indem },
+          { l: `Preaviso (${prueba ? 'no corresponde' : anios >= 5 ? '2 meses' : '1 mes'})`, v: preaviso },
+          { l: 'Aguinaldo sobre el preaviso', v: sacPre },
+          { l: 'Aguinaldo proporcional', v: p.sac },
+          { l: 'Vacaciones no gozadas (con aguinaldo)', v: p.vac },
+          { l: `Días trabajados del mes (${p.diasMes})`, v: p.mes }
+        ],
+        barra: [{ l: 'Antigüedad', v: indem, c: '#e8452c' }, { l: 'Preaviso', v: preaviso + sacPre, c: '#f7e463' }, { l: 'Proporcionales', v: p.sac + p.vac + p.mes, c: '#4fc1c6' }],
+        explicacion: prueba
+          ? ['En período de prueba no corresponde indemnización por antigüedad ni preaviso. Igual te tienen que pagar los días trabajados, el aguinaldo y las vacaciones proporcionales.']
+          : [`Trabajaste ${anios} año${anios === 1 ? '' : 's'} y ${resto} mes${resto === 1 ? '' : 'es'}: eso cuenta como <strong>${periodos} período${periodos > 1 ? 's' : ''}</strong>${resto > 3 ? ' (la fracción de más de 3 meses suma un año)' : ''}. Por eso la indemnización por antigüedad es de ${$f(indem)}.`,
+            `Si no te avisaron con anticipación, te deben además ${$f(preaviso)} de preaviso. Sumando aguinaldo, vacaciones y días del mes, el total ronda <strong>${$f(total)}</strong>. Pedí que te lo detallen por escrito en la liquidación final.`]
+      };
+    },
+    claves: [/indemniz|despid|echaron|echan/],
+    desdeTexto(h) { return { sueldo: h.montos[0] }; }
+  });
+
+  C.registrar({
+    pais: 'ar', id: 'renuncia', cat: 'trabajo', prioridad: 6,
+    titulo: 'Liquidación final por renuncia',
+    corto: 'Lo que te tienen que pagar si renunciás.',
+    desc: 'Si renunciás no hay indemnización, pero sí te corresponden los días trabajados del mes, el aguinaldo proporcional y las vacaciones no tomadas.',
+    actualizado: '2026-12-17', fuentes: [LCT],
+    ayuda: 'Días del mes = sueldo ÷ 30 × días trabajados. Aguinaldo proporcional = medio sueldo × días del semestre ÷ días del semestre completo. Vacaciones no gozadas = días que te corresponden según antigüedad × proporción del año trabajado × sueldo ÷ 25, más su aguinaldo.',
+    campos: [
+      { id: 'ingreso', label: 'Fecha de ingreso', tipo: 'fecha', valor: '2022-05-01' },
+      { id: 'egreso', label: 'Último día de trabajo', tipo: 'fecha', valor: hoyISO() },
+      { id: 'sueldo', label: 'Sueldo bruto mensual', tipo: 'dinero', valor: 1200000 }
+    ],
+    calcular(v) {
+      const a = fecha(v.ingreso), b = fecha(v.egreso);
+      if (!a || !b || b < a) return { error: 'Revisá las fechas.' };
+      if (!(v.sueldo > 0)) return { error: 'Ingresá tu sueldo.' };
+      const p = proporcionales(v.sueldo, a, b), total = p.mes + p.sac + p.vac;
+      return {
+        principal: { l: 'Liquidación final bruta', v: total },
+        filas: [{ l: `Días trabajados del mes (${p.diasMes})`, v: p.mes }, { l: 'Aguinaldo proporcional', v: p.sac }, { l: 'Vacaciones no gozadas (con aguinaldo)', v: p.vac }, { l: 'En mano aprox. (menos 17 % de aportes)', v: total * 0.83 }],
+        explicacion: [`Al renunciar no cobrás indemnización, pero sí <strong>${$f(total)}</strong> brutos por lo que ya generaste. Acordate de enviar el telegrama de renuncia (es gratuito) y pedir el certificado de trabajo.`]
+      };
+    },
+    claves: [/renunci/]
+  });
+
+  C.registrar({
+    pais: 'ar', id: 'vacaciones', cat: 'trabajo', prioridad: 6,
+    titulo: 'Calculadora de vacaciones',
+    corto: 'Cuántos días te tocan y cuánto cobrás por ellos.',
+    desc: 'Según tu antigüedad te corresponden 14, 21, 28 o 35 días corridos. Calculá cuántos te tocan y el plus vacacional, que se calcula dividiendo el sueldo por 25.',
+    actualizado: '2026-12-17', fuentes: [LCT],
+    ayuda: 'Hasta 5 años de antigüedad: 14 días; de 5 a 10: 21 días; de 10 a 20: 28 días; más de 20: 35 días. La antigüedad se cuenta al 31 de diciembre. El día de vacaciones vale sueldo ÷ 25 (no ÷ 30), por eso cobrás un poco más que en un mes normal. Si trabajaste menos de medio año, te toca 1 día cada 20 trabajados.',
+    campos: [
+      { id: 'sueldo', label: 'Sueldo bruto mensual', tipo: 'dinero', valor: 1200000 },
+      { id: 'anios', label: 'Años de antigüedad al 31 de diciembre', tipo: 'num', valor: 3 }
+    ],
+    calcular(v) {
+      if (!(v.sueldo > 0) || !(v.anios >= 0)) return { error: 'Completá sueldo y antigüedad.' };
+      const dias = diasVacaciones(v.anios), porDia = v.sueldo / 25, total = porDia * dias, normal = v.sueldo / 30 * dias;
+      return {
+        principal: { l: `Pago por ${dias} días de vacaciones`, v: total },
+        filas: [{ l: 'Días que te corresponden', v: dias, f: 'entero', u: 'días' }, { l: 'Valor de cada día (sueldo ÷ 25)', v: porDia }, { l: 'Plus vacacional frente a días comunes', v: total - normal }],
+        explicacion: [`Con ${v.anios} año${v.anios == 1 ? '' : 's'} de antigüedad te tocan <strong>${dias} días corridos</strong>. Cada día se paga ${$f(porDia)}, así que por las vacaciones cobrás ${$f(total)}: ${$f(total - normal)} más que si hubieras trabajado esos días.`]
+      };
+    },
+    claves: [/vacacion/],
+    desdeTexto(h) { return { sueldo: h.montos[0], anios: h.anios ?? undefined }; }
+  });
+
+  C.registrar({
+    pais: 'ar', id: 'horas-extra', cat: 'trabajo', prioridad: 6,
+    titulo: 'Calculadora de horas extra',
+    corto: 'Cuánto cobrás por horas extra al 50 % y al 100 %.',
+    desc: 'Calculá el valor de tu hora y cuánto te tienen que pagar por las horas extra de días hábiles (50 % más) y de sábados después de las 13, domingos y feriados (100 % más).',
+    actualizado: '2026-12-17', fuentes: [LCT, { t: 'Ley 11.544 de jornada de trabajo', url: 'https://www.argentina.gob.ar/normativa/nacional/ley-11544-63368' }],
+    ayuda: 'Valor hora = sueldo mensual ÷ horas que trabajás por mes (por ejemplo 200 para 48 horas semanales; muchos convenios usan ese divisor). Horas al 50 %: valor hora × 1,5. Horas al 100 %: valor hora × 2. Si tu convenio tiene un banco de horas, las horas extra pueden compensarse con francos.',
+    campos: [
+      { id: 'sueldo', label: 'Sueldo bruto mensual', tipo: 'dinero', valor: 1200000 },
+      { id: 'horas', label: 'Horas normales por mes', tipo: 'num', valor: 200 },
+      { id: 'h50', label: 'Horas extra al 50 %', tipo: 'num', valor: 10 },
+      { id: 'h100', label: 'Horas extra al 100 %', tipo: 'num', valor: 4 }
+    ],
+    calcular(v) {
+      if (!(v.sueldo > 0 && v.horas > 0)) return { error: 'Completá sueldo y horas por mes.' };
+      const hora = v.sueldo / v.horas, a = hora * 1.5 * (v.h50 || 0), b = hora * 2 * (v.h100 || 0);
+      return {
+        principal: { l: 'Total por horas extra', v: a + b },
+        filas: [{ l: 'Valor de tu hora normal', v: hora }, { l: 'Hora al 50 %', v: hora * 1.5 }, { l: 'Hora al 100 %', v: hora * 2 }, { l: 'Sueldo con horas extra', v: v.sueldo + a + b }],
+        explicacion: [`Tu hora normal vale ${$f(hora)}. Las ${v.h50 || 0} horas al 50 % suman ${$f(a)} y las ${v.h100 || 0} al 100 % suman ${$f(b)}: en total <strong>${$f(a + b)}</strong> extra este mes.`]
+      };
+    },
+    claves: [/horas? extra/],
+    desdeTexto(h) { return { sueldo: h.montos[0] }; }
+  });
+
+  const cache = C.leer('dolar', null);
+  const cot = cache && cache.v && (cache.v.oficial || {}).venta;
+  C.registrar({
+    pais: 'ar', id: 'conversor-dolar', cat: 'finanzas', prioridad: 5,
+    titulo: 'Conversor de pesos a dólares',
+    corto: 'Pasá de pesos a dólares y al revés con la cotización que elijas.',
+    desc: 'Convertí pesos a dólares o dólares a pesos. Podés usar la cotización oficial, blue o MEP del día, o escribir la tuya.',
+    actualizado: '2026-12-17', fuentes: [{ t: 'BCRA — Tipo de cambio', url: 'https://www.bcra.gob.ar/' }],
+    ayuda: 'La cotización del día se toma automáticamente cuando hay conexión (fuente: DolarApi, que replica cotizaciones públicas). Si no aparece, escribí la cotización de venta que te ofrezcan.',
+    campos: [
+      { id: 'monto', label: 'Monto', tipo: 'num', valor: 100000 },
+      { id: 'dir', label: 'Convertir', tipo: 'opciones', valor: 'ars-usd', opciones: [['ars-usd', 'Pesos a dólares'], ['usd-ars', 'Dólares a pesos']] },
+      { id: 'cot', label: 'Cotización del dólar en pesos', tipo: 'num', valor: cot || '', nota: 'Precio de venta. Arriba podés ver los montos con cada tipo de dólar.' }
+    ],
+    calcular(v) {
+      if (!(v.monto > 0)) return { error: 'Ingresá un monto.' };
+      if (!(v.cot > 0)) { const c = C.leer('dolar', null); v.cot = c && c.v && c.v.oficial && c.v.oficial.venta; }
+      if (!(v.cot > 0)) return { error: 'Escribí la cotización del dólar (precio de venta).' };
+      const usd = v.dir === 'ars-usd';
+      const r = usd ? v.monto / v.cot : v.monto * v.cot;
+      return {
+        principal: usd ? { l: `${C.fmt(v.monto, 'dinero', 'ar')} son`, v: r, f: 'usd' } : { l: `US$ ${v.monto.toLocaleString('es-AR')} son`, v: r, f: 'dinero' },
+        filas: [{ l: 'Cotización usada', v: v.cot }],
+        explicacion: [usd ? `Dividimos ${C.fmt(v.monto, 'dinero', 'ar')} por ${C.fmt(v.cot, 'dinero', 'ar')}.` : `Multiplicamos US$ ${v.monto.toLocaleString('es-AR')} por ${C.fmt(v.cot, 'dinero', 'ar')}.`]
+      };
+    },
+    claves: [/dolar|dolares|usd/],
+    desdeTexto(h) { return { monto: h.montos[0], dir: /a pesos|en pesos/.test(h.texto) ? 'usd-ars' : undefined }; }
   });
 })();
