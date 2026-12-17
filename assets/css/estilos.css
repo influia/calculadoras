@@ -1,0 +1,117 @@
+:root{
+  color-scheme:dark;
+  --bg:#0b1433;--sup:#131f4a;--sup2:#1a2858;--linea:#2a3a73;
+  --ink:#eef1ff;--suave:#aab4dc;
+  --azul:#3b4fd8;--agua:#4fc1c6;--sol:#f7e463;--rojo:#e8452c;
+  --radio:14px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,52px)}
+h2{font-size:clamp(24px,3.5vw,32px)}
+h3{font-size:19px;line-height:1.2}
+a{color:var(--agua)}
+p{margin:0 0 1em}
+.envoltura{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+
+/* Encabezado */
+.cabecera{position:sticky;top:0;z-index:10;background:rgba(11,20,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+.cabecera .envoltura{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.marca{font:800 22px "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.marca i{display:inline-grid;grid-template-columns:repeat(2,9px);gap:3px}
+.marca i b{width:9px;height:9px;border-radius:2px}
+.marca i b:nth-child(1){background:var(--azul)}.marca i b:nth-child(2){background:var(--agua)}
+.marca i b:nth-child(3){background:var(--sol)}.marca i b:nth-child(4){background:var(--rojo)}
+.nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600}
+.nav a:hover{background:var(--sup)}
+.pais-btn{display:flex;align-items:center;gap:8px}
+select,input,button{font:inherit;font-size:16px}
+select,input[type=text],input[type=number],input[type=search],input[type=date]{
+  width:100%;min-height:46px;padding:10px 12px;border-radius:10px;
+  background:var(--bg);color:var(--ink);border:1px solid var(--linea)}
+select:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+button{cursor:pointer;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--azul);color:#fff;font-weight:700}
+button.sec{background:transparent;border:1px solid var(--linea);color:var(--ink)}
+button.sec:hover{background:var(--sup2)}
+
+/* Portada */
+.portada{padding:clamp(28px,5vw,56px) 0;background:
+  linear-gradient(90deg,var(--azul) 0 25%,var(--agua) 25% 50%,var(--sol) 50% 75%,var(--rojo) 75%) bottom/100% 6px no-repeat}
+.portada .envoltura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.portada p.lead{font-size:18px;color:var(--suave);max-width:46ch}
+.paises{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.paises button{background:var(--sup);border:1px solid var(--linea);color:var(--ink);font-weight:600}
+.paises button[aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
+.paises button:disabled{opacity:.55;cursor:not-allowed;font-size:14px;min-height:36px;padding:6px 10px;font-weight:500}
+.preguntar{background:var(--sup);border-radius:var(--radio);padding:18px;border:1px solid var(--linea)}
+.preguntar label{font-weight:700;display:block;margin-bottom:8px}
+.preguntar form{display:flex;gap:8px}
+.preguntar .ej{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.preguntar .ej button{background:transparent;border:1px dashed var(--linea);color:var(--suave);font-weight:500;font-size:14px;min-height:36px;padding:6px 10px}
+.respuesta{margin-top:10px;color:var(--sol);min-height:1.5em}
+
+/* Grilla de calculadoras */
+.seccion{padding:clamp(28px,5vw,48px) 0}
+.grupo{margin-bottom:32px}
+.grupo h2 small{font:500 15px "Red Hat Text";color:var(--suave);margin-left:8px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tarjeta{display:block;text-decoration:none;color:var(--ink);background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:18px;transition:transform .15s,border-color .15s}
+.tarjeta:hover{border-color:var(--agua);transform:translateY(-2px)}
+.tarjeta p{color:var(--suave);font-size:15px;margin:0}
+.tarjeta .chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;margin-bottom:8px;color:#0b1433}
+
+/* Calculadora */
+.calc-cab{padding:28px 0 12px}
+.calc-cab p{color:var(--suave);max-width:70ch}
+.migas{font-size:14px;color:var(--suave);margin-bottom:10px}
+.migas a{color:var(--suave)}
+.escenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.escenario{background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:clamp(16px,3vw,24px);display:grid;gap:18px;align-content:start}
+.escenario header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.escenario header h2{font-size:20px;margin:0}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.campo label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.campo small{display:block;color:var(--suave);font-size:13px;margin-top:4px}
+.segmentos{display:flex;flex-wrap:wrap;gap:6px}
+.segmentos button{flex:1 1 auto;background:var(--bg);border:1px solid var(--linea);color:var(--ink);font-weight:600}
+.segmentos button[aria-pressed=true]{background:var(--agua);border-color:var(--agua);color:#0b1433}
+.resultado{background:var(--bg);border-radius:12px;padding:18px;border:1px solid var(--linea)}
+.principal{font:800 clamp(30px,5vw,44px)/1.05 "Red Hat Display",sans-serif;color:var(--sol);overflow-wrap:anywhere}
+.principal-l{color:var(--suave);font-size:15px;margin-bottom:4px}
+.filas{list-style:none;margin:14px 0 0;padding:0}
+.filas li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--linea)}
+.filas li span:last-child{font-weight:700;text-align:right;white-space:nowrap}
+.barra{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:14px;background:var(--sup2)}
+.barra i{display:block;height:100%}
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--suave);margin-top:6px}
+.leyenda b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.explicacion{border-left:4px solid var(--agua);padding:4px 0 4px 14px;color:var(--ink)}
+.explicacion p:last-child{margin:0}
+.moneda-ver{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--suave)}
+.moneda-ver button{min-height:36px;padding:6px 10px;font-size:14px;background:var(--bg);border:1px solid var(--linea);color:var(--ink);font-weight:600}
+.moneda-ver button[aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
+.diferencia{background:var(--sup2);border-radius:var(--radio);padding:16px 20px;margin-top:16px;font-size:17px}
+.diferencia strong{color:var(--sol)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.fuente{font-size:14px;color:var(--suave);background:var(--sup);border-radius:var(--radio);padding:14px 18px;margin:24px 0;border:1px solid var(--linea)}
+.fuente strong{color:var(--ink)}
+.sello{display:inline-flex;align-items:center;gap:6px;background:rgba(79,193,198,.15);color:var(--agua);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px;margin-bottom:12px}
+
+/* Perfil */
+.perfiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.perfiles label{display:flex;gap:10px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:14px;cursor:pointer;font-weight:600}
+.perfiles input{width:20px;height:20px;accent-color:var(--sol)}
+.vencimientos{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.vencimientos li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--sup);border-radius:12px;padding:12px 16px;border:1px solid var(--linea)}
+.vencimientos time{font:800 18px "Red Hat Display";color:var(--sol)}
+.vencimientos small{display:block;color:var(--suave)}
+
+.pie{border-top:1px solid var(--linea);padding:28px 0 40px;color:var(--suave);font-size:14px;margin-top:40px}
+.aviso{font-size:13px;color:var(--suave)}
+
+@media(max-width:820px){.portada .envoltura{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav a{padding:8px}.preguntar form{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
