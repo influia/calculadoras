@@ -77,7 +77,14 @@
     },
 
     /* ---------- Piezas de página ---------- */
+    /* Página de texto fijo (privacidad): conserva el contenido y agrega encabezado y pie */
+    paginaTexto() {
+      const main = document.querySelector('main');
+      document.body.innerHTML = Calc.cabecera('./') + (main ? main.outerHTML : '') + Calc.pie();
+      Calc.conectarPais();
+    },
     cabecera(raiz) {
+      Calc._raiz = raiz;
       const opciones = PAISES.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (muy pronto)'}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Calculadoras</a>
@@ -100,7 +107,7 @@
       }[cat] || 'verificá los datos antes de tomar decisiones importantes';
       return `<footer class="pie"><div class="envoltura">
         <p>Calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
-        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
+        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="${Calc._raiz || './'}privacidad.html">Privacidad y cookies</a></p>
       </div></footer>`;
     },
     conectarPais() {

@@ -31,3 +31,10 @@ Al cambiarlas, actualizar también el campo `actualizado` de la calculadora corr
 python3 -m http.server
 ```
 y abrir http://localhost:8000
+
+## Configuración (Analytics, AdSense, dominio)
+
+Todo está en `config.json`: el ID de Google Analytics (`G-…`), el de AdSense (`ca-pub-…`),
+el código de verificación de Search Console y el dominio propio. Después de cambiarlo,
+correr `node herramientas/generar-paginas.js`: agrega las etiquetas a todas las páginas y
+genera `ads.txt`, `CNAME`, `robots.txt` y `sitemap.xml`.

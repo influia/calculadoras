@@ -5,7 +5,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const RAIZ = path.join(__dirname, '..');
-const BASE = 'https://influia.github.io/calculadoras/';
+const CONFIG = JSON.parse(fs.readFileSync(path.join(RAIZ, 'config.json'), 'utf8'));
+const BASE = CONFIG.dominioPropio ? `https://${CONFIG.dominioPropio}/` : CONFIG.urlBase;
 const ARCHIVOS = ['paises/ar.js', 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
 const HOY = new Date().toISOString().slice(0, 10);
 
@@ -22,6 +23,15 @@ for (const f of ARCHIVOS) { actual = f; cargar(f); }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sinHtml = s => String(s).replace(/<[^>]+>/g, '');
 const icono = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3Crect width='9' height='9' rx='2' fill='%233b4fd8'/%3E%3Crect x='12' width='9' height='9' rx='2' fill='%234fc1c6'/%3E%3Crect y='12' width='9' height='9' rx='2' fill='%23f7e463'/%3E%3Crect x='12' y='12' width='9' height='9' rx='2' fill='%23e8452c'/%3E%3C/svg%3E";
+
+/* Analytics, AdSense y verificación de Search Console, según config.json */
+function terceros() {
+  let h = '';
+  if (CONFIG.googleVerificacion) h += `<meta name="google-site-verification" content="${esc(CONFIG.googleVerificacion)}">\n`;
+  if (CONFIG.adsenseCliente) h += `<meta name="google-adsense-account" content="${esc(CONFIG.adsenseCliente)}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(CONFIG.adsenseCliente)}" crossorigin="anonymous"></script>\n`;
+  if (CONFIG.googleAnalytics) h += `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(CONFIG.googleAnalytics)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(CONFIG.googleAnalytics)}');</script>\n`;
+  return h;
+}
 
 function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '' }) {
   const url = BASE + (ruta === 'index.html' ? '' : ruta);
@@ -41,6 +51,7 @@ ${extraHead}<link rel="canonical" href="${url}">
 <meta property="og:locale" content="es_AR">
 <meta name="theme-color" content="#0b1433">
 <link rel="icon" href="${icono}">
+${terceros()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${raiz}assets/css/estilos.css">
@@ -82,7 +93,16 @@ fs.writeFileSync(path.join(RAIZ, 'perfil.html'), pagina({
   cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>'
 }));
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [BASE, ...urls].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  [BASE, ...urls, BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+fs.writeFileSync(path.join(RAIZ, 'privacidad.html'), pagina({
+  ruta: 'privacidad.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Política de privacidad y cookies | Calculadoras', desc: 'Qué datos usa el sitio, qué cookies usan Google Analytics y Google AdSense, y cómo desactivarlas.',
+  cuerpo: fs.readFileSync(path.join(__dirname, 'privacidad.html'), 'utf8').replace(/{{FECHA}}/g, HOY)
+}));
+const pub = CONFIG.adsenseCliente.replace(/^ca-/, '');
+if (pub) fs.writeFileSync(path.join(RAIZ, 'ads.txt'), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
+if (CONFIG.dominioPropio) fs.writeFileSync(path.join(RAIZ, 'CNAME'), CONFIG.dominioPropio + '\n');
+fs.writeFileSync(path.join(RAIZ, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
 const porCat = {};
 defs.forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + 1; });
 console.log(`Generadas ${defs.length} calculadoras`, porCat);

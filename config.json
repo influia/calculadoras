@@ -1,0 +1,8 @@
+{
+  "_ayuda": "Configuración del sitio. Después de cambiar algo, correr: node herramientas/generar-paginas.js",
+  "urlBase": "https://influia.github.io/calculadoras/",
+  "dominioPropio": "",
+  "googleAnalytics": "",
+  "adsenseCliente": "",
+  "googleVerificacion": ""
+}
