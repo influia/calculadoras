@@ -88,9 +88,18 @@
             <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto">${opciones}</select></label>
         </nav></div></header>`;
     },
-    pie() {
+    pie(cat) {
+      const consejo = {
+        impuestos: 'para decisiones importantes consultá con un contador o con el organismo oficial',
+        jubilacion: 'para iniciar un trámite consultá con ANSES o con un especialista previsional',
+        trabajo: 'ante un despido o un reclamo consultá con un abogado laboralista o con tu sindicato',
+        finanzas: 'antes de invertir o endeudarte, revisá las condiciones finales con tu banco o un asesor',
+        negocios: 'para decisiones importantes de tu negocio, apoyate en un contador o asesor',
+        salud: 'no reemplazan la consulta con un médico, nutricionista o profesional de la salud',
+        hogar: 'para obras o instalaciones, confirmá las cantidades con un profesional o tu proveedor'
+      }[cat] || 'verificá los datos antes de tomar decisiones importantes';
       return `<footer class="pie"><div class="envoltura">
-        <p>Calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: para decisiones importantes consultá con un contador o con el organismo oficial.</p>
+        <p>Calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
         <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
       </div></footer>`;
     },
@@ -158,7 +167,7 @@
         </div>
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
         ${fuente.length ? `<section class="fuente"><strong>Fuentes oficiales:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
-      </main>` + Calc.pie();
+      </main>` + Calc.pie(def.cat);
       Calc.conectarPais();
 
       const cont = document.getElementById('escenarios');
