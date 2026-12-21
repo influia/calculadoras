@@ -67,16 +67,31 @@ ${['core.js', ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script
 `;
 }
 
+const GUIAS = require('./guias.js');
+function guiaHTML(g) {
+  let h = '<section class="guia" id="guia"><h2>Cómo funciona</h2>' + g.intro.map(t => `<p>${esc(t)}</p>`).join('');
+  if (g.pasos) h += '<h3>Paso a paso</h3><ol>' + g.pasos.map(t => `<li>${esc(t)}</li>`).join('') + '</ol>';
+  if (g.ejemplo) h += `<h2>Ejemplo</h2><p>${esc(g.ejemplo)}</p>`;
+  if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
+  return h + '</section>';
+}
+function faqLD(g) {
+  if (!g.faq) return '';
+  const datos = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>\n`;
+}
+
 const defs = C.orden.map(k => C.defs[k]);
 const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
   const desc = sinHtml(d.desc).slice(0, 300);
-  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p></main>`;
+  const g = GUIAS[d.clave];
+  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? guiaHTML(g) : ''}</main>`;
   const scripts = d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
   fs.mkdirSync(path.join(RAIZ, d.pais), { recursive: true });
-  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz: '../', cuerpo, scripts, llamada: 'Calc.montar()', atributos: ` data-calc="${d.clave}" data-raiz="../"` }));
+  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz: '../', cuerpo, scripts, llamada: 'Calc.montar()', extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="../"` }));
   urls.push(BASE + ruta);
 }
 

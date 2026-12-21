@@ -156,6 +156,8 @@
       const fuente = def.fuentes || [];
       const fecha = def.actualizado ? new Date(def.actualizado + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
+      const guiaFija = document.getElementById('guia');
+      const guia = guiaFija ? guiaFija.outerHTML : '';
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
         <section class="calc-cab">
@@ -174,6 +176,7 @@
         </div>
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
         ${fuente.length ? `<section class="fuente"><strong>Fuentes oficiales:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
+        ${guia}
       </main>` + Calc.pie(def.cat);
       Calc.conectarPais();
 

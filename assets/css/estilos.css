@@ -117,3 +117,9 @@ button.sec:hover{background:var(--sup2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .filtro{max-width:560px;margin-bottom:28px}.filtro label{display:block;font-weight:700;margin-bottom:8px}
 .tarjeta[hidden],.grupo[hidden]{display:none}
+.guia{max-width:760px;margin:40px 0 24px;color:var(--suave)}
+.guia h2{font:800 24px/1.2 "Red Hat Display",sans-serif;color:var(--ink);margin:32px 0 10px}
+.guia h2:first-child{margin-top:0}
+.guia h3{font-size:17px;color:var(--ink);margin:20px 0 6px}
+.guia p,.guia li{margin:0 0 10px}
+.guia ol{padding-left:22px;margin:0 0 10px}
