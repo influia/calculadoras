@@ -44,7 +44,7 @@ function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos 
 <meta name="description" content="${esc(desc)}">
 ${extraHead}<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Calculadoras">
+<meta property="og:site_name" content="Todacuenta">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
@@ -70,7 +70,7 @@ const defs = C.orden.map(k => C.defs[k]);
 const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
-  const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Calculadoras';
+  const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
   const desc = sinHtml(d.desc).slice(0, 300);
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p></main>`;
   const scripts = d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
@@ -82,27 +82,34 @@ for (const d of defs) {
 const lista = defs.map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}</a></li>`).join('');
 fs.writeFileSync(path.join(RAIZ, 'index.html'), pagina({
   ruta: 'index.html', raiz: './', scripts: ARCHIVOS, llamada: 'Calc.portada()',
-  titulo: `${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
+  titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
   desc: `${defs.length} calculadoras gratuitas en español: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
   extraHead: `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,
   cuerpo: `<main class="envoltura"><h1>Calculadoras</h1><ul>${lista}</ul></main>`
 }));
 fs.writeFileSync(path.join(RAIZ, 'perfil.html'), pagina({
   ruta: 'perfil.html', raiz: './', scripts: ARCHIVOS, llamada: 'Calc.paginaPerfil()',
-  titulo: 'Mi perfil | Calculadoras', desc: 'Armá tu tablero con las calculadoras que te sirven y tus próximos vencimientos.',
+  titulo: 'Mi perfil | Todacuenta', desc: 'Armá tu tablero con las calculadoras que te sirven y tus próximos vencimientos.',
   cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>'
 }));
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   [BASE, ...urls, BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(RAIZ, 'privacidad.html'), pagina({
   ruta: 'privacidad.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
-  titulo: 'Política de privacidad y cookies | Calculadoras', desc: 'Qué datos usa el sitio, qué cookies usan Google Analytics y Google AdSense, y cómo desactivarlas.',
+  titulo: 'Política de privacidad y cookies | Todacuenta', desc: 'Qué datos usa el sitio, qué cookies usan Google Analytics y Google AdSense, y cómo desactivarlas.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'privacidad.html'), 'utf8').replace(/{{FECHA}}/g, HOY)
 }));
 const pub = CONFIG.adsenseCliente.replace(/^ca-/, '');
 if (pub) fs.writeFileSync(path.join(RAIZ, 'ads.txt'), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
 if (CONFIG.dominioPropio) fs.writeFileSync(path.join(RAIZ, 'CNAME'), CONFIG.dominioPropio + '\n');
 fs.writeFileSync(path.join(RAIZ, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
+fs.writeFileSync(path.join(RAIZ, '404.html'), `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada | Todacuenta</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="${BASE}assets/css/estilos.css"></head>
+<body><main class="envoltura" style="padding:60px 16px"><h1>No encontramos esa página</h1>
+<p><a href="${BASE}">Volver a todas las calculadoras</a></p></main></body></html>
+`);
 const porCat = {};
 defs.forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + 1; });
 console.log(`Generadas ${defs.length} calculadoras`, porCat);

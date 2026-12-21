@@ -87,7 +87,7 @@
       Calc._raiz = raiz;
       const opciones = PAISES.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (muy pronto)'}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
-        <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Calculadoras</a>
+        <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="Principal">
           <a href="${raiz}index.html#todas">Todas</a>
           <a href="${raiz}perfil.html">Mi perfil</a>
@@ -106,7 +106,7 @@
         hogar: 'para obras o instalaciones, confirmá las cantidades con un profesional o tu proveedor'
       }[cat] || 'verificá los datos antes de tomar decisiones importantes';
       return `<footer class="pie"><div class="envoltura">
-        <p>Calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
+        <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
         <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="${Calc._raiz || './'}privacidad.html">Privacidad y cookies</a></p>
       </div></footer>`;
     },
