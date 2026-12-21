@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://influia.github.io/calculadoras/sitemap.xml
+Sitemap: https://todacuenta.com/sitemap.xml
