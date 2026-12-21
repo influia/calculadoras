@@ -93,11 +93,16 @@ fs.writeFileSync(path.join(RAIZ, 'perfil.html'), pagina({
   cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>'
 }));
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [BASE, ...urls, BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  [BASE, ...urls, BASE + 'acerca.html', BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(RAIZ, 'privacidad.html'), pagina({
   ruta: 'privacidad.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
   titulo: 'Política de privacidad y cookies | Todacuenta', desc: 'Qué datos usa el sitio, qué cookies usan Google Analytics y Google AdSense, y cómo desactivarlas.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'privacidad.html'), 'utf8').replace(/{{FECHA}}/g, HOY)
+}));
+fs.writeFileSync(path.join(RAIZ, 'acerca.html'), pagina({
+  ruta: 'acerca.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Acerca de y contacto | Todacuenta', desc: 'Quiénes somos, de dónde salen las cifras de las calculadoras y cómo contactarnos.',
+  cuerpo: fs.readFileSync(path.join(__dirname, 'acerca.html'), 'utf8')
 }));
 const pub = CONFIG.adsenseCliente.replace(/^ca-/, '');
 if (pub) fs.writeFileSync(path.join(RAIZ, 'ads.txt'), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);

@@ -107,7 +107,7 @@
       }[cat] || 'verificá los datos antes de tomar decisiones importantes';
       return `<footer class="pie"><div class="envoltura">
         <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
-        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="${Calc._raiz || './'}privacidad.html">Privacidad y cookies</a></p>
+        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="${Calc._raiz || './'}acerca.html">Acerca de y contacto</a> · <a href="${Calc._raiz || './'}privacidad.html">Privacidad y cookies</a></p>
       </div></footer>`;
     },
     conectarPais() {
