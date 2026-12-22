@@ -24,12 +24,12 @@
       ['K', 126610838.75, 1368514.20, 456171.40, 158049.02, 87882.82]
     ],
 
-    /* ARCA, deducciones art. 30 (acumulado a diciembre, período 2026) y escala art. 94 anual 2026 */
+    /* ARCA, deducciones art. 30 para la liquidación anual 2026 (valores jul-dic 2026, anuales) y escala art. 94 anual 2026 */
     ganancias: {
-      noImponible: 5585736.93,
-      especialEmpleado: 26811537.29,
-      conyuge: 5260643.86,
-      hijo: 2652961.90,
+      noImponible: 6019671.36,
+      especialEmpleado: 28894422.56,
+      conyuge: 5669323.06,
+      hijo: 2859060.31,
       escala: [ // [desde, cuota fija, % sobre el excedente]
         [0, 0, 5],
         [2336953.69, 116847.68, 9],
@@ -231,7 +231,7 @@
     titulo: 'Calculadora de Ganancias para empleados',
     corto: 'Cuánto te retienen de Ganancias según tu sueldo bruto y tu familia.',
     desc: 'Estimá el impuesto a las Ganancias de un empleado en relación de dependencia para 2026, con las deducciones y la escala oficiales de ARCA.',
-    actualizado: '2026-12-17', fuentes: [FUENTES.arcaDed, FUENTES.arcaEscala],
+    actualizado: '2026-12-22', fuentes: [FUENTES.arcaDed, FUENTES.arcaEscala],
     ayuda: 'Tomamos 13 sueldos (12 + aguinaldo), restamos los aportes (17 % con tope), el mínimo no imponible, la deducción especial de empleados y las cargas de familia, y a lo que queda le aplicamos la escala progresiva del artículo 94 (del 5 % al 35 %). No incluye deducciones como alquiler, prepaga, intereses hipotecarios o servicio doméstico, que bajan el impuesto. No contempla la zona patagónica. Es una estimación del impuesto anual 2026: la retención mes a mes puede variar porque ARCA actualiza las deducciones cada semestre.',
     campos: [{ id: 'sueldo', label: 'Sueldo bruto mensual', tipo: 'dinero', valor: 4000000 }].concat(camposFamilia),
     calcular(v) {

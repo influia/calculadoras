@@ -114,9 +114,9 @@ module.exports = {
       'Indicá si tenés cónyuge e hijos a cargo.',
       'La calculadora toma 13 sueldos (12 más el aguinaldo), resta aportes y deducciones y aplica la escala del artículo 94.'
     ],
-    ejemplo: 'Con un sueldo bruto de $ 4.000.000 y sin cargas de familia, el bruto anual es $ 52.000.000. Después de restar $ 8.840.000 de aportes y $ 32.397.274 de deducciones personales, quedan $ 10.762.726 sujetos al impuesto. El impuesto anual es de unos $ 1.180.245, cerca de $ 98.354 por mes, y el tramo de la escala es el 19 %.',
+    ejemplo: 'Con un sueldo bruto de $ 4.000.000 y sin cargas de familia, el bruto anual es $ 52.000.000. Después de restar $ 8.840.000 de aportes y $ 34.914.094 de deducciones personales, quedan $ 8.245.906 sujetos al impuesto. El impuesto anual es de unos $ 792.865, cerca de $ 66.072 por mes, y el tramo de la escala es el 15 %.',
     faq: [
-      ['¿Desde qué sueldo se paga Ganancias en 2026?', 'Para un empleado soltero y sin hijos, a partir de un bruto mensual de alrededor de $ 3.000.000. Con cónyuge o hijos a cargo, el umbral es más alto.'],
+      ['¿Desde qué sueldo se paga Ganancias en 2026?', 'Para un empleado soltero y sin hijos, a partir de un bruto mensual de alrededor de $ 3.236.000. Con cónyuge o hijos a cargo, el umbral es más alto.'],
       ['¿Qué gastos puedo deducir?', 'Además de las deducciones personales, podés deducir con límites el alquiler de tu vivienda, la prepaga, los intereses de un crédito hipotecario, el servicio doméstico y donaciones, entre otros. Se cargan en el formulario SIRADIG.'],
       ['¿El aguinaldo paga Ganancias?', 'Sí, el aguinaldo forma parte del ingreso anual y se considera en el cálculo del impuesto.'],
       ['¿Por qué me retienen distinto cada mes?', 'Porque el empleador ajusta la retención según lo acumulado en el año y según las deducciones que actualiza ARCA cada semestre.']
