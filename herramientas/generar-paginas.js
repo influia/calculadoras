@@ -90,8 +90,8 @@ const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
-  const desc = sinHtml(d.desc).slice(0, 300);
   const g = d.provincia ? PROV.calculadora(d) : GUIAS[d.clave];
+  const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const raiz = '../'.repeat(d.clave.split('/').length - 1);
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? g.html || guiaHTML(g) : ''}</main>`;
   const scripts = d.provincia ? ['paises/ar.js', ...PROVINCIAS] : d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
