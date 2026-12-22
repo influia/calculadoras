@@ -24,6 +24,7 @@
     jubilacion: { nombre: 'Jubilación', color: '#f7e463' },
     finanzas: { nombre: 'Finanzas personales', color: '#8c9bff' },
     negocios: { nombre: 'Negocios y ventas', color: '#ff9f6b' },
+    mercadopago: { nombre: 'Mercado Pago', color: '#7ee0c0' },
     matematica: { nombre: 'Matemática', color: '#b8f28c' },
     salud: { nombre: 'Salud y deporte', color: '#ff8fb8' },
     fechas: { nombre: 'Fechas y tiempo', color: '#9fd8ff' },
@@ -102,6 +103,7 @@
         jubilacion: 'para iniciar un trámite consultá con ANSES o con un especialista previsional',
         trabajo: 'ante un despido o un reclamo consultá con un abogado laboralista o con tu sindicato',
         finanzas: 'antes de invertir o endeudarte, revisá las condiciones finales con tu banco o un asesor',
+        mercadopago: 'las comisiones y tasas cambian seguido, así que confirmalas en la app de Mercado Pago',
         negocios: 'para decisiones importantes de tu negocio, apoyate en un contador o asesor',
         salud: 'no reemplazan la consulta con un médico, nutricionista o profesional de la salud',
         hogar: 'para obras o instalaciones, confirmá las cantidades con un profesional o tu proveedor'
@@ -176,7 +178,7 @@
           <button type="button" class="sec" id="reiniciar">Volver a los valores iniciales</button>
         </div>
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
-        ${fuente.length ? `<section class="fuente"><strong>${def.provincia ? 'Fuentes' : 'Fuentes oficiales'}:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
+        ${fuente.length ? `<section class="fuente"><strong>${def.fuentesTitulo || (def.provincia ? 'Fuentes' : 'Fuentes oficiales')}:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
         ${guia}
       </main>` + Calc.pie(def.cat);
       Calc.conectarPais();
@@ -231,7 +233,7 @@
       function rankingHTML(k) {
         const filas = k.filas.slice().sort((a, b) => b.v - a.v), max = filas[0] ? filas[0].v : 0;
         return `<details class="comparar" ${rankingAbierto ? 'open' : ''}><summary>${k.titulo}</summary><ol class="ranking">${filas.map(x =>
-          `<li class="${x.id === k.actual ? 'yo' : ''}"><a href="${raiz}${x.url}">${x.l}</a><i><b style="width:${max ? (x.v / max * 100).toFixed(1) : 0}%"></b></i><span>${mostrar(x.v, k.f || 'dinero')}</span></li>`).join('')}</ol>${k.nota ? `<p class="aviso">${k.nota}</p>` : ''}</details>`;
+          `<li class="${x.id === k.actual ? 'yo' : ''}">${x.url ? `<a href="${raiz}${x.url}">${x.l}</a>` : `<em>${x.l}</em>`}<i><b style="width:${max ? (x.v / max * 100).toFixed(1) : 0}%"></b></i><span>${mostrar(x.v, k.f || 'dinero')}</span></li>`).join('')}</ol>${k.nota ? `<p class="aviso">${k.nota}</p>` : ''}</details>`;
       }
 
       function resultadoHTML(res) {
@@ -239,7 +241,7 @@
         const p = res.principal;
         const u = r => r.u ? ' ' + r.u : '';
         let h = `<div class="resultado" aria-live="polite"><div class="principal-l">${p.l}</div><div class="principal">${mostrar(p.v, p.f || 'dinero')}${u(p)}</div>`;
-        if (res.filas) h += `<ul class="filas">${res.filas.map(r => `<li><span>${r.l}</span><span>${mostrar(r.v, r.f || 'dinero')}${u(r)}</span></li>`).join('')}</ul>`;
+        if (res.filas) h += `<ul class="filas">${res.filas.map(r => `<li><span>${r.l}</span><span${r.f === 'texto' ? '' : ' class="num"'}>${mostrar(r.v, r.f || 'dinero')}${u(r)}</span></li>`).join('')}</ul>`;
         if (res.barra) {
           const tot = res.barra.reduce((a, b) => a + Math.max(0, b.v), 0) || 1;
           h += `<div class="barra">${res.barra.map(b => `<i style="width:${(Math.max(0, b.v) / tot * 100).toFixed(2)}%;background:${b.c}"></i>`).join('')}</div>

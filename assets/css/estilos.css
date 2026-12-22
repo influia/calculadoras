@@ -179,6 +179,7 @@ button.sec:hover{background:var(--sup2)}
 .tabla-prov .ranking{max-width:760px}
 .ranking li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px;padding:3px 0}
 .ranking a{color:var(--ink);text-decoration:none}.ranking a:hover{text-decoration:underline}
+.ranking em{font-style:normal}.ranking .yo em{font-weight:700;color:var(--sol)}
 .ranking i{display:block;height:10px}
 .ranking i b{display:block;height:100%;background:#2b86a3;border-radius:0 4px 4px 0;min-width:2px}
 .ranking span{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:64px}
@@ -199,4 +200,4 @@ button.sec:hover{background:var(--sup2)}
 .tabla-ancha table{margin:0}
 .guia .enlaces li{margin:0}
 .guia .enlaces{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 18px}
-@media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span:first-child{min-width:0}}
+@media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span.num:last-child{white-space:nowrap}.filas li span:first-child{min-width:0}}
