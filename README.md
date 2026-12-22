@@ -11,6 +11,7 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `ar/*.html`, `general/*.html`: una página por calculadora.
 - `assets/js/core.js`: lo común a todas (formulario, resultados, escenarios "¿y si…?", ver en dólares, perfil, buscador).
 - `assets/js/paises/ar.js`: cifras oficiales de Argentina y sus calculadoras.
+- `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
 - `assets/js/paises/ar-mapa.js` (contornos, de Natural Earth, dominio público), `assets/js/mapa.js` (mapa interactivo) y `assets/js/provincias-ui.js` (`ar/provincias.html` y la portada de cada provincia).

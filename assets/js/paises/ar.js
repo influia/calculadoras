@@ -106,15 +106,16 @@
       'cuánto me queda si cobro 2 millones en relación de dependencia',
       'facturo 3 millones por mes, ¿qué categoría de monotributo?',
       '150 mil más IVA',
+      'cobro 50 mil con QR de Mercado Pago, ¿cuánto me queda?',
       'préstamo de 5 millones en 24 cuotas al 45%'
     ],
     perfiles: {
       empleado: { nombre: 'Empleado en relación de dependencia', calcs: ['ar/sueldo-neto', 'ar/ganancias', 'ar/aguinaldo', 'ar/vacaciones', 'ar/horas-extra', 'ar/indemnizacion', 'general/poder-adquisitivo'] },
-      monotributista: { nombre: 'Monotributista', calcs: ['ar/monotributo', 'ar/iva', 'general/tarifa-freelance', 'general/recargo-tarjeta', 'general/porcentajes'] },
-      emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
+      monotributista: { nombre: 'Monotributista', calcs: ['ar/monotributo', 'ar/iva', 'ar/mercado-pago-comision', 'general/tarifa-freelance', 'general/recargo-tarjeta', 'general/porcentajes'] },
+      emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'ar/mercado-pago-comision', 'ar/mercado-pago-costo-mensual', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'general/plazo-fijo'] },
       futuroJubilado: { nombre: 'Me quiero jubilar pronto', calcs: ['ar/jubilacion', 'ar/sueldo-neto'] },
-      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/conversor-dolar', 'general/libertad-financiera'] }
+      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/conversor-dolar', 'general/libertad-financiera'] }
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },

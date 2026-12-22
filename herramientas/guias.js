@@ -290,7 +290,7 @@ module.exports = {
   }
 };
 
-Object.assign(module.exports, require('./guias-dinero.js'), require('./guias-varios.js'));
+Object.assign(module.exports, require('./guias-dinero.js'), require('./guias-varios.js'), require('./guias-mercadopago.js'));
 
 /* Descripciones para Google cuando la de la calculadora queda muy corta o muy larga (ideal: 70 a 160 caracteres). */
 const META = {

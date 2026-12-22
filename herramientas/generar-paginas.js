@@ -10,7 +10,7 @@ const BASE = CONFIG.dominioPropio ? `https://${CONFIG.dominioPropio}/` : CONFIG.
 /* Datos y calculadoras provinciales; la portada y el mapa suman la parte visual */
 const PROVINCIAS = ['paises/ar-provincias-datos.js', 'paises/ar-provincias.js'];
 const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
-const ARCHIVOS = ['paises/ar.js', ...PROVINCIAS, 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
 const HOY = new Date().toISOString().slice(0, 10);
 
 const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, isFinite, parseFloat };
