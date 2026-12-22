@@ -12,6 +12,9 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `assets/js/core.js`: lo común a todas (formulario, resultados, escenarios "¿y si…?", ver en dólares, perfil, buscador).
 - `assets/js/paises/ar.js`: cifras oficiales de Argentina y sus calculadoras.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
+- `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
+- `assets/js/paises/ar-mapa.js` (contornos, de Natural Earth, dominio público), `assets/js/mapa.js` (mapa interactivo) y `assets/js/provincias-ui.js` (`ar/provincias.html` y la portada de cada provincia).
+- `herramientas/guias-provincias.js`: texto fijo de las páginas provinciales, sale de los mismos datos.
 - `herramientas/generar-paginas.js`: crea una página HTML por calculadora, la portada, el perfil y el sitemap. Correrlo con `node herramientas/generar-paginas.js` después de agregar o renombrar una calculadora.
 
 ## Agregar un país
@@ -24,6 +27,12 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 
 Todas las cifras de Argentina están al principio de `assets/js/paises/ar.js`, con su fuente.
 Al cambiarlas, actualizar también el campo `actualizado` de la calculadora correspondiente.
+
+### Provincias
+
+Las leyes impositivas provinciales cambian cada enero. Revisar `ar-provincias-datos.js` provincia por provincia,
+cambiar la ley citada y correr el generador. Si un valor no se puede confirmar, sacar el campo: la calculadora
+de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha visible es `revisado` (o la de `registrar`).
 
 ## Probar en tu computadora
 

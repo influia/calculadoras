@@ -1,0 +1,153 @@
+/* Mapa interactivo de provincias. Necesita window.MapaAR y Calc.provincias.
+   MapaProvincias.crear(elemento, opciones) -> { elegir(id), capa(id) }
+   opciones: alElegir(id), alPasar(id), enlace(id) (si está, cada provincia es un link), sinCapas */
+(function () {
+  'use strict';
+  const C = window.Calc, M = window.MapaAR;
+  const NS = 'http://www.w3.org/2000/svg';
+  const quieto = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Rampa de un solo tono, de menos a más */
+  const RAMPA = ['#17406a', '#1f6188', '#2b86a3', '#4fb0bd', '#97dcdc'];
+  const TODO = [-14, -8, M.w + 28, M.h + 20];
+  const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
+  const AJUSTE = { chaco: [2, 4], formosa: [-2, 2], misiones: [0, 6], 'santa-fe': [-2, 30], tucuman: [0, 2], jujuy: [0, 6], salta: [30, 16], 'tierra-del-fuego': [30, -34], neuquen: [2, 6], 'entre-rios': [0, 4], corrientes: [0, 4] };
+
+  function crear(caja, op) {
+    op = op || {};
+    const lista = C.provincias.lista, por = C.provincias.por;
+    let elegida = null, capa = null, vista = TODO.slice(), cuadro = 0;
+
+    const forma = p => {
+      const g = M.p[p.id];
+      const cuerpo = `<path class="prov" id="mp-${p.id}" data-p="${p.id}" d="${g.d}" vector-effect="non-scaling-stroke"/>`;
+      return op.enlace
+        ? `<a href="${op.enlace(p.id)}" aria-label="${p.nombre}">${cuerpo}</a>`
+        : `<g role="button" tabindex="0" aria-label="${p.nombre}" aria-pressed="false" data-b="${p.id}">${cuerpo}</g>`;
+    };
+    const orden = lista.slice().sort((a, b) => (a.id === 'caba') - (b.id === 'caba'));
+    const etiqueta = p => {
+      if (p.id === 'caba') return '';
+      const g = M.p[p.id], a = AJUSTE[p.id] || [0, 0];
+      return `<text class="rot" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${CORTO[p.id] || p.nombre}</text>`;
+    };
+    caja.classList.add('mapa');
+    caja.innerHTML = `<svg viewBox="${TODO.join(' ')}" role="group" aria-label="Mapa de la República Argentina. Elegí una provincia.">
+      <defs><filter id="mp-luz" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#020617" flood-opacity=".75"/></filter></defs>
+      <g class="base" aria-hidden="true" transform="translate(4 7)">${lista.map(p => `<path d="${M.p[p.id].d}"/>`).join('')}</g>
+      <g class="provs">${orden.map(forma).join('')}</g>
+      <g class="caba-ref">
+        <path class="guia-l" d="M324 387L388 372"/>
+        ${op.enlace ? `<a href="${op.enlace('caba')}" aria-label="Ciudad de Buenos Aires">` : '<g data-b="caba">'}
+        <rect class="prov ficha" data-p="caba" x="386" y="359" width="58" height="26" rx="13"/><text class="rot" data-p="caba" x="415" y="376">CABA</text>
+        ${op.enlace ? '</a>' : '</g>'}
+      </g>
+      <text class="mar" x="272" y="940">Islas Malvinas</text>
+      <g class="ant" transform="translate(390 748)">
+        <rect x="-68" y="-160" width="136" height="196" rx="12"/>
+        <g ${op.enlace ? '' : 'data-b="tierra-del-fuego"'}>
+          <path class="sector" d="${M.ant.sector}"/><path class="prov hielo" data-p="tierra-del-fuego" d="${M.ant.d}"/></g>
+        <text class="mar" x="0" y="22">Antártida Argentina</text>
+      </g>
+      <g class="alza" aria-hidden="true"><path id="mp-alza"/></g>
+      <g class="rotulos" aria-hidden="true">${lista.map(etiqueta).join('')}</g>
+    </svg>
+    <div class="globo" hidden></div>`;
+    const svg = caja.querySelector('svg'), alza = caja.querySelector('#mp-alza'), globo = caja.querySelector('.globo');
+
+    /* ---- Color ---- */
+    const valorDe = p => capa && capa.valor(p);
+    function escalon(v) { let i = 0; while (i < capa.cortes.length && v > capa.cortes[i]) i++; return i; }
+    function pintar() {
+      caja.querySelectorAll('.prov').forEach(el => {
+        const p = por[el.dataset.p];
+        const v = valorDe(p);
+        el.style.fill = capa ? (v == null ? '#26345f' : RAMPA[escalon(v)]) : (C.provincias.REGIONES[p.region] || {}).color;
+        el.classList.toggle('on', p.id === elegida);
+      });
+      caja.querySelectorAll('.rot').forEach(t => {
+        const v = valorDe(por[t.dataset.p]);
+        t.classList.toggle('osc', !!capa && v != null && escalon(v) >= 3);
+      });
+      caja.classList.toggle('con-capa', !!capa);
+    }
+
+    /* ---- Provincia levantada ---- */
+    function levantar(id) {
+      caja.querySelectorAll('.rot').forEach(t => t.classList.toggle('sube', t.dataset.p === id));
+      if (!id) { alza.removeAttribute('d'); alza.parentNode.classList.remove('ver'); return; }
+      alza.setAttribute('d', M.p[id].d);
+      alza.setAttribute('vector-effect', 'non-scaling-stroke');
+      alza.style.fill = caja.querySelector('#mp-' + id).style.fill;
+      alza.parentNode.classList.remove('ver'); void alza.getBoundingClientRect(); alza.parentNode.classList.add('ver');
+    }
+    function mostrarGlobo(id, e) {
+      if (!id) { globo.hidden = true; return; }
+      const p = por[id], v = valorDe(p);
+      globo.innerHTML = `<strong>${p.nombre}</strong>` + (capa ? `<span>${v == null ? (capa.sinDato || 'Sin dato') : capa.texto(p)}</span>` : `<span>${p.calcs.length} calculadoras</span>`);
+      globo.hidden = false;
+      const r = caja.getBoundingClientRect();
+      let x, y;
+      if (e && e.clientX != null && e.pointerType !== undefined) { x = e.clientX - r.left; y = e.clientY - r.top; }
+      else { const b = caja.querySelector('#mp-' + id).getBoundingClientRect(); x = b.left + b.width / 2 - r.left; y = b.top - r.top + 8; }
+      const w = globo.offsetWidth;
+      globo.style.left = Math.max(4, Math.min(r.width - w - 4, x - w / 2)) + 'px';
+      globo.style.top = Math.max(4, y - globo.offsetHeight - 16) + 'px';
+    }
+
+    /* ---- Acercar ---- */
+    function irA(d) {
+      cancelAnimationFrame(cuadro);
+      if (quieto()) { vista = d; svg.setAttribute('viewBox', d.join(' ')); return; }
+      const o = vista.slice(), t0 = performance.now(), T = 620;
+      (function paso(t) {
+        const k = Math.min(1, Math.max(0, (t - t0) / T)), e = 1 - Math.pow(1 - k, 3);
+        vista = o.map((v, i) => v + (d[i] - v) * e);
+        svg.setAttribute('viewBox', vista.map(n => n.toFixed(1)).join(' '));
+        svg.style.setProperty('--esc', (vista[3] / TODO[3]).toFixed(3));
+        if (k < 1) cuadro = requestAnimationFrame(paso);
+      })(t0);
+    }
+    function encuadre(id) {
+      const b = M.p[id].b, prop = TODO[2] / TODO[3];
+      let alto = Math.max(b[3] * 1.5, b[2] * 1.4 / prop, 250);
+      alto = Math.min(alto, TODO[3]);
+      const ancho = alto * prop, cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+      const lim = (v, min, max) => Math.max(min, Math.min(max, v));
+      return [lim(cx - ancho / 2, TODO[0] - 30, TODO[0] + TODO[2] - ancho + 30), lim(cy - alto / 2, TODO[1], TODO[1] + TODO[3] - alto), ancho, alto];
+    }
+
+    function elegir(id, sinZoom) {
+      elegida = id && por[id] ? id : null;
+      caja.querySelectorAll('[role=button]').forEach(g => g.setAttribute('aria-pressed', g.dataset.b === elegida));
+      caja.classList.toggle('cerca', !!elegida && !sinZoom);
+      pintar(); levantar(elegida); globo.hidden = true;
+      if (!sinZoom) irA(elegida ? encuadre(elegida) : TODO.slice());
+    }
+
+    const idDe = e => { const t = e.target.closest('[data-p]') || e.target.closest('[data-b]'); return t ? (t.dataset.p || t.dataset.b) : null; };
+    svg.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const id = idDe(e);
+      if (id !== svg._sobre) { svg._sobre = id; levantar(id || elegida); if (op.alPasar) op.alPasar(id); }
+      mostrarGlobo(id, e);
+    });
+    svg.addEventListener('pointerleave', () => { svg._sobre = null; levantar(elegida); globo.hidden = true; if (op.alPasar) op.alPasar(null); });
+    svg.addEventListener('focusin', e => { const id = idDe(e) || (e.target.querySelector('[data-p]') || { dataset: {} }).dataset.p; if (id && e.target.matches(':focus-visible')) { levantar(id); mostrarGlobo(id); } });
+    svg.addEventListener('focusout', () => { levantar(elegida); globo.hidden = true; });
+    if (!op.enlace) {
+      const tocar = id => { if (op.alElegir) op.alElegir(id === elegida ? null : id); };
+      svg.addEventListener('click', e => { const id = idDe(e); if (id) tocar(id); else if (elegida && op.alElegir) op.alElegir(null); });
+      svg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.b) { e.preventDefault(); tocar(e.target.dataset.b); } });
+    }
+    pintar();
+    return { elegir, capa(c) { capa = c; pintar(); levantar(elegida); }, RAMPA };
+  }
+
+  /* Silueta de una sola provincia */
+  function silueta(id) {
+    const g = M.p[id], b = g.b, m = Math.max(b[2], b[3]) * 0.06;
+    return `<svg class="silueta" viewBox="${b[0] - m} ${b[1] - m} ${b[2] + 2 * m} ${b[3] + 2 * m}" aria-hidden="true"><path d="${g.d}"/></svg>`;
+  }
+  window.MapaProvincias = { crear, silueta, RAMPA };
+})();
