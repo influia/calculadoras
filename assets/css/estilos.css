@@ -200,4 +200,4 @@ button.sec:hover{background:var(--sup2)}
 .tabla-ancha table{margin:0}
 .guia .enlaces li{margin:0}
 .guia .enlaces{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 18px}
-@media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span.num:last-child{white-space:nowrap}.filas li span:first-child{min-width:0}}
+@media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span:first-child{min-width:0}.filas li span.num:last-child{white-space:nowrap;overflow-wrap:normal;flex-shrink:0}}
