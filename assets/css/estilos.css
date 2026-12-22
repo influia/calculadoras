@@ -123,3 +123,4 @@ button.sec:hover{background:var(--sup2)}
 .guia h3{font-size:17px;color:var(--ink);margin:20px 0 6px}
 .guia p,.guia li{margin:0 0 10px}
 .guia ol{padding-left:22px;margin:0 0 10px}
+@media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span:first-child{min-width:0}}

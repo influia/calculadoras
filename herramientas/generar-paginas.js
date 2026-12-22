@@ -86,8 +86,8 @@ const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
-  const desc = sinHtml(d.desc).slice(0, 300);
   const g = GUIAS[d.clave];
+  const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? guiaHTML(g) : ''}</main>`;
   const scripts = d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
   fs.mkdirSync(path.join(RAIZ, d.pais), { recursive: true });

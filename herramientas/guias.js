@@ -289,3 +289,22 @@ module.exports = {
     ]
   }
 };
+
+Object.assign(module.exports, require('./guias-dinero.js'), require('./guias-varios.js'));
+
+/* Descripciones para Google cuando la de la calculadora queda muy corta o muy larga (ideal: 70 a 160 caracteres). */
+const META = {
+  'ar/indemnizacion': 'Calculá tu indemnización por despido sin causa en Argentina: antigüedad, preaviso, aguinaldo y vacaciones proporcionales, con la Ley 27.802.',
+  'general/anio-bisiesto': 'Averiguá si un año es bisiesto, cuántos días tiene y cuáles son los próximos años bisiestos. Con la regla explicada y ejemplos.',
+  'general/area-rectangulo': 'Calculá el área, el perímetro y la diagonal de un rectángulo o cuadrado. Ideal para saber los metros cuadrados de un ambiente o terreno.',
+  'general/longitud': 'Convertí pulgadas a centímetros, pies a metros, millas a kilómetros y más. Conversor de longitud gratis con todas las equivalencias.',
+  'general/potencia': 'Convertí HP a kW, CV a vatios y frigorías a BTU. Conversor de potencia gratis con todas las equivalencias.',
+  'general/presion': 'Convertí PSI a bar, atmósferas y kilopascales, por ejemplo para inflar las cubiertas del auto. Conversor de presión gratis.',
+  'general/regla-de-tres': 'Resolvé una regla de tres simple, directa o inversa, en segundos. Con la fórmula explicada y ejemplos paso a paso.',
+  'general/semanas-y-meses': 'Convertí días a semanas, meses y años, o al revés. También segundos, minutos y horas. Conversor de tiempo gratis.',
+  'general/superficie': 'Convertí hectáreas a metros cuadrados, acres y pies cuadrados. Conversor de superficie gratis para terrenos y campos.',
+  'general/volumen-cilindro': 'Calculá el volumen de un cilindro en metros cúbicos y litros, por ejemplo un tanque de agua, una maceta o un caño.',
+  'general/volumen-esfera': 'Calculá el volumen y la superficie de una esfera a partir del radio. Con la fórmula explicada y un ejemplo.',
+  'general/ovulacion': 'Calculá tus días fértiles, el día de ovulación estimado y la fecha de tu próxima menstruación según tu ciclo.'
+};
+for (const k in META) if (module.exports[k]) module.exports[k].meta = META[k];
