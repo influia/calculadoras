@@ -69,12 +69,13 @@
     return { imp: t[1] + (neta - t[0]) * t[2] / 100, tramo: t };
   }
 
-  /* Ganancias anual de un empleado (sueldo mensual bruto, 13 sueldos con aguinaldo) */
-  function ganancias(bruto, conyuge, hijos) {
+  /* Ganancias anual de un empleado (sueldo mensual bruto, 13 sueldos con aguinaldo).
+     zona: multiplica las deducciones; 1.22 en la zona patagónica */
+  function ganancias(bruto, conyuge, hijos, zona) {
     const G = D.ganancias;
     const brutoAnual = bruto * 13;
     const aportes = aportesMensuales(bruto).total * 13;
-    const deducciones = G.noImponible + G.especialEmpleado + (conyuge ? G.conyuge : 0) + (hijos || 0) * G.hijo;
+    const deducciones = (G.noImponible + G.especialEmpleado + (conyuge ? G.conyuge : 0) + (hijos || 0) * G.hijo) * (zona || 1);
     const neta = brutoAnual - aportes - deducciones;
     const r = impuestoEscala(neta);
     return { brutoAnual, aportes, deducciones, neta, impuesto: r.imp, tramo: r.tramo };

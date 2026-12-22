@@ -7,7 +7,10 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const RAIZ = path.join(__dirname, '..');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(RAIZ, 'config.json'), 'utf8'));
 const BASE = CONFIG.dominioPropio ? `https://${CONFIG.dominioPropio}/` : CONFIG.urlBase;
-const ARCHIVOS = ['paises/ar.js', 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
+/* Datos y calculadoras provinciales; la portada y el mapa suman la parte visual */
+const PROVINCIAS = ['paises/ar-provincias-datos.js', 'paises/ar-provincias.js'];
+const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
+const ARCHIVOS = ['paises/ar.js', ...PROVINCIAS, 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
 const HOY = new Date().toISOString().slice(0, 10);
 
 const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, isFinite, parseFloat };
@@ -75,6 +78,7 @@ function guiaHTML(g) {
   if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   return h + '</section>';
 }
+const PROV = require('./guias-provincias.js')(C);
 function faqLD(g) {
   if (!g.faq) return '';
   const datos = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -86,18 +90,39 @@ const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
-  const g = GUIAS[d.clave];
+  const g = d.provincia ? PROV.calculadora(d) : GUIAS[d.clave];
   const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
-  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? guiaHTML(g) : ''}</main>`;
-  const scripts = d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
-  fs.mkdirSync(path.join(RAIZ, d.pais), { recursive: true });
-  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz: '../', cuerpo, scripts, llamada: 'Calc.montar()', extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="../"` }));
+  const raiz = '../'.repeat(d.clave.split('/').length - 1);
+  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? g.html || guiaHTML(g) : ''}</main>`;
+  const scripts = d.provincia ? ['paises/ar.js', ...PROVINCIAS] : d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
+  fs.mkdirSync(path.dirname(path.join(RAIZ, ruta)), { recursive: true });
+  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada: 'Calc.montar()', extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
 }
 
-const lista = defs.map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}</a></li>`).join('');
+/* Mapa general y portada de cada provincia */
+const DE_PROV = ['paises/ar.js', ...PROVINCIAS, ...MAPA];
+fs.writeFileSync(path.join(RAIZ, 'ar/provincias.html'), pagina({
+  ruta: 'ar/provincias.html', raiz: '../', scripts: DE_PROV, llamada: 'Calc.paginaProvincias()',
+  titulo: 'Calculadoras por provincia: mapa de impuestos de Argentina | Todacuenta',
+  desc: 'Elegí tu provincia en el mapa y calculá Ingresos Brutos, sellos, patente, tasa de justicia y más con sus reglas. Compará las 24 jurisdicciones.',
+  cuerpo: `<main class="envoltura"><h1>Calculadoras por provincia</h1>${PROV.mapa()}</main>`
+}));
+urls.push(BASE + 'ar/provincias.html');
+for (const p of C.provincias.lista) {
+  const ruta = `ar/${p.id}/`;
+  fs.writeFileSync(path.join(RAIZ, ruta, 'index.html'), pagina({
+    ruta, raiz: '../../', scripts: DE_PROV, llamada: 'Calc.paginaProvincia()', atributos: ` data-provincia="${p.id}"`,
+    titulo: `Calculadoras de ${p.de}: impuestos provinciales 2026 | Todacuenta`,
+    desc: `Calculá los impuestos de ${p.de}: ${p.calcs.map(k => C.defs[k].tituloCorto).join(', ')}. Valores 2026 con su fuente.`,
+    cuerpo: `<main class="envoltura"><h1>Calculadoras de ${esc(p.de)}</h1>${PROV.provincia(p)}</main>`
+  }));
+  urls.push(BASE + ruta);
+}
+
+const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}</a></li>`)).join('');
 fs.writeFileSync(path.join(RAIZ, 'index.html'), pagina({
-  ruta: 'index.html', raiz: './', scripts: ARCHIVOS, llamada: 'Calc.portada()',
+  ruta: 'index.html', raiz: './', scripts: [...ARCHIVOS, ...MAPA], llamada: 'Calc.portada()',
   titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
   desc: `${defs.length} calculadoras gratuitas en español: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
   extraHead: `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,

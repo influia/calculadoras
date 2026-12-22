@@ -90,6 +90,7 @@
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="Principal">
           <a href="${raiz}index.html#todas">Todas</a>
+          <a href="${raiz}ar/provincias.html">Provincias</a>
           <a href="${raiz}perfil.html">Mi perfil</a>
           <label class="pais-btn"><span class="aviso">País</span>
             <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto">${opciones}</select></label>
@@ -161,7 +162,7 @@
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
         <section class="calc-cab">
-          <div class="migas"><a href="${raiz}index.html">Inicio</a> › ${cat.nombre}${def.pais === 'general' ? '' : ' › ' + pais.nombre}</div>
+          <div class="migas"><a href="${raiz}index.html">Inicio</a> › ${def.provincia ? `<a href="${raiz}ar/provincias.html">Provincias</a> › <a href="${raiz}ar/${def.provincia.id}/index.html">${def.provincia.nombre}</a>` : cat.nombre + (def.pais === 'general' ? '' : ' › ' + pais.nombre)}</div>
           <h1>${def.titulo}</h1>
           <p>${def.desc}</p>
           ${fecha ? `<div class="sello">Valores actualizados al ${fecha}</div>` : ''}
@@ -175,7 +176,7 @@
           <button type="button" class="sec" id="reiniciar">Volver a los valores iniciales</button>
         </div>
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
-        ${fuente.length ? `<section class="fuente"><strong>Fuentes oficiales:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
+        ${fuente.length ? `<section class="fuente"><strong>${def.provincia ? 'Fuentes' : 'Fuentes oficiales'}:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
         ${guia}
       </main>` + Calc.pie(def.cat);
       Calc.conectarPais();
@@ -225,6 +226,14 @@
         return out;
       }
 
+      /* Comparación con las demás provincias: barras ordenadas, la actual resaltada */
+      let rankingAbierto = false;
+      function rankingHTML(k) {
+        const filas = k.filas.slice().sort((a, b) => b.v - a.v), max = filas[0] ? filas[0].v : 0;
+        return `<details class="comparar" ${rankingAbierto ? 'open' : ''}><summary>${k.titulo}</summary><ol class="ranking">${filas.map(x =>
+          `<li class="${x.id === k.actual ? 'yo' : ''}"><a href="${raiz}${x.url}">${x.l}</a><i><b style="width:${max ? (x.v / max * 100).toFixed(1) : 0}%"></b></i><span>${mostrar(x.v, k.f || 'dinero')}</span></li>`).join('')}</ol>${k.nota ? `<p class="aviso">${k.nota}</p>` : ''}</details>`;
+      }
+
       function resultadoHTML(res) {
         if (!res || res.error) return `<div class="resultado"><p style="margin:0">${res ? res.error : 'Completá los datos para ver el resultado.'}</p></div>`;
         const p = res.principal;
@@ -237,6 +246,7 @@
                 <div class="leyenda">${res.barra.map(b => `<span><b style="background:${b.c}"></b>${b.l} ${(Math.max(0, b.v) / tot * 100).toFixed(0)}%</span>`).join('')}</div>`;
         }
         h += `</div>`;
+        if (res.ranking) h += rankingHTML(res.ranking);
         if (res.explicacion && res.explicacion.length) h += `<div class="explicacion">${res.explicacion.map(t => `<p>${t}</p>`).join('')}</div>`;
         return h;
       }
@@ -296,6 +306,7 @@
           escenarios[i][t.dataset.campo] = t.value; actualizar(i);
         }
       });
+      cont.addEventListener('toggle', e => { if (e.target.classList.contains('comparar')) rankingAbierto = e.target.open; }, true);
       cont.addEventListener('focusout', e => {
         const t = e.target, c = def.campos.find(x => x.id === t.dataset.campo);
         if (c && c.tipo === 'dinero') { const n = Calc.leerNumero(t.value); if (isFinite(n)) t.value = n.toLocaleString(pais.locale, { maximumFractionDigits: 2 }); }
@@ -398,7 +409,8 @@
       const paisId = Calc.paisActual(), pais = Calc.pais(paisId);
       const perfil = leer('perfil', []);
       const datos = Calc.paises[paisId] || {};
-      const visibles = Calc.orden.map(k => Calc.defs[k]).filter(d => d.pais === paisId || d.pais === 'general');
+      const visibles = Calc.orden.map(k => Calc.defs[k]).filter(d => (d.pais === paisId || d.pais === 'general') && !d.provincia);
+      const provinciales = Calc.orden.filter(k => Calc.defs[k].provincia).length;
       const tarjeta = d => {
         const c = CATEGORIAS[d.cat] || CATEGORIAS.utiles;
         return `<a class="tarjeta" href="${Calc.url(d.clave, raiz)}"><span class="chip" style="background:${c.color}">${c.nombre}</span><h3>${d.titulo}</h3><p>${d.corto || d.desc}</p></a>`;
@@ -436,12 +448,15 @@
         </div>
       </div></section>
       ${tablero}
+      ${Calc.seccionMapa && paisId === 'ar' ? Calc.seccionMapa.html(raiz) : ''}
       <section class="seccion" id="todas"><div class="envoltura">
-        <div class="filtro"><label for="filtro">Buscar entre las ${visibles.length} calculadoras</label><input id="filtro" type="search" placeholder="Ej.: IMC, indemnización, regla de tres, pintura…" autocomplete="off"></div>
+        <div class="filtro"><label for="filtro">Buscar entre las ${visibles.length} calculadoras generales${provinciales ? ` (y ${provinciales} provinciales)` : ''}</label><input id="filtro" type="search" placeholder="Ej.: IMC, indemnización, regla de tres, pintura…" autocomplete="off"></div>
+        <p class="aviso" id="res-prov" hidden></p>
         <div id="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>No hay calculadoras con ese nombre. Probá con otra palabra.</p>
         <p class="aviso">Mostrando calculadoras para ${pais.nombre}. Las de finanzas personales sirven en cualquier país.</p>
       </div></section>` + Calc.pie();
       Calc.conectarPais();
+      if (Calc.seccionMapa) Calc.seccionMapa.montar(raiz);
 
       const responder = (texto) => {
         const r = Calc.interpretar(texto), out = document.getElementById('respuesta');
@@ -459,7 +474,11 @@
           g.querySelectorAll('.tarjeta').forEach(t => { const ok = !q || normal(t.textContent).includes(q); t.hidden = !ok; if (ok) n++; });
           g.hidden = !n; total += n;
         });
-        document.getElementById('sin-res').hidden = total > 0;
+        const prov = q.length > 2 && Calc.provincias ? Calc.provincias.lista.filter(p => normal(p.nombre).includes(q)) : [];
+        const caja = document.getElementById('res-prov');
+        caja.hidden = !prov.length;
+        caja.innerHTML = prov.map(p => `<a href="${raiz}ar/${p.id}/index.html">Ver las calculadoras de ${p.nombre}</a>`).join(' · ');
+        document.getElementById('sin-res').hidden = total > 0 || prov.length > 0;
       });
       document.getElementById('form-pregunta').addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('pregunta').value.trim(); if (v) responder(v); });
       document.querySelector('.ej').addEventListener('click', e => { const b = e.target.closest('button[data-ej]'); if (b) { document.getElementById('pregunta').value = b.dataset.ej; responder(b.dataset.ej); } });
