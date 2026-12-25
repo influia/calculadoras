@@ -37,8 +37,9 @@ function terceros() {
   return h;
 }
 
-function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '' }) {
+function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '', cat }) {
   const url = BASE + (ruta === 'index.html' ? '' : ruta);
+  C._raiz = raiz; // el pie va también en el HTML fijo, para buscadores que no ejecutan JavaScript
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -62,6 +63,7 @@ ${terceros()}
 </head>
 <body${atributos}>
 ${cuerpo}
+${C.pie(cat)}
 <noscript><p>Esta página necesita JavaScript activado.</p></noscript>
 ${['core.js', ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script>`).join('\n')}
 <script>${llamada}</script>
@@ -96,7 +98,7 @@ for (const d of defs) {
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? g.html || guiaHTML(g) : ''}</main>`;
   const scripts = d.provincia ? ['paises/ar.js', ...PROVINCIAS] : d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
   fs.mkdirSync(path.dirname(path.join(RAIZ, ruta)), { recursive: true });
-  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada: 'Calc.montar()', extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
+  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada: 'Calc.montar()', cat: d.cat, extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
 }
 
@@ -134,16 +136,21 @@ fs.writeFileSync(path.join(RAIZ, 'perfil.html'), pagina({
   cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>'
 }));
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [BASE, ...urls, BASE + 'acerca.html', BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  [BASE, ...urls, BASE + 'acerca.html', BASE + 'contacto.html', BASE + 'privacidad.html'].map(u => `  <url><loc>${u}</loc><lastmod>${HOY}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(RAIZ, 'privacidad.html'), pagina({
   ruta: 'privacidad.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
-  titulo: 'Política de privacidad y cookies | Todacuenta', desc: 'Qué datos usa el sitio, qué cookies usan Google Analytics y Google AdSense, y cómo desactivarlas.',
+  titulo: 'Política de privacidad y cookies | Todacuenta', desc: 'Qué datos usa el sitio, qué cookies usan los anuncios de Google y cómo desactivarlas.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'privacidad.html'), 'utf8').replace(/{{FECHA}}/g, HOY)
 }));
 fs.writeFileSync(path.join(RAIZ, 'acerca.html'), pagina({
   ruta: 'acerca.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
-  titulo: 'Acerca de y contacto | Todacuenta', desc: 'Quiénes somos, de dónde salen las cifras de las calculadoras y cómo contactarnos.',
+  titulo: 'Quiénes somos | Todacuenta', desc: 'Qué es Todacuenta, para quién es y de dónde salen las cifras de sus calculadoras gratis.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'acerca.html'), 'utf8')
+}));
+fs.writeFileSync(path.join(RAIZ, 'contacto.html'), pagina({
+  ruta: 'contacto.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Contacto | Todacuenta', desc: 'Cómo escribirnos para avisar de un error, proponer una calculadora o hacer una consulta sobre el sitio.',
+  cuerpo: fs.readFileSync(path.join(__dirname, 'contacto.html'), 'utf8')
 }));
 const pub = CONFIG.adsenseCliente.replace(/^ca-/, '');
 if (pub) fs.writeFileSync(path.join(RAIZ, 'ads.txt'), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
@@ -154,7 +161,8 @@ fs.writeFileSync(path.join(RAIZ, '404.html'), `<!DOCTYPE html>
 <title>Página no encontrada | Todacuenta</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="${BASE}assets/css/estilos.css"></head>
 <body><main class="envoltura" style="padding:60px 16px"><h1>No encontramos esa página</h1>
-<p><a href="${BASE}">Volver a todas las calculadoras</a></p></main></body></html>
+<p><a href="${BASE}">Volver a todas las calculadoras</a></p>
+<p><a href="${BASE}acerca.html">Quiénes somos</a> · <a href="${BASE}contacto.html">Contacto</a> · <a href="${BASE}privacidad.html">Privacidad y cookies</a></p></main></body></html>
 `);
 const porCat = {};
 defs.forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + 1; });
