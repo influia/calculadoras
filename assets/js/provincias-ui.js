@@ -41,6 +41,7 @@
     const raiz = '../', fija = document.getElementById('guia');
     const guia = fija ? fija.outerHTML : '';
     const regiones = Object.entries(P.REGIONES);
+    C.fijarPais('ar');
     document.body.innerHTML = C.cabecera(raiz) + `
     <main class="envoltura">
       <section class="calc-cab"><div class="migas"><a href="${raiz}index.html">Inicio</a> › Provincias</div>
@@ -119,6 +120,7 @@
     const raiz = '../../', p = P.por[document.body.dataset.provincia], fija = document.getElementById('guia');
     const guia = fija ? fija.outerHTML : '';
     C.guardar('provincia', p.id);
+    C.fijarPais('ar');
     document.body.innerHTML = C.cabecera(raiz) + `
     <main class="envoltura">
       <section class="calc-cab prov-cab"><div>
@@ -135,7 +137,8 @@
   };
 
   /* ---------- Sección del mapa en la portada del sitio ---------- */
-  C.seccionMapa = {
+  C.seccionMapa = C.seccionMapa || {};
+  C.seccionMapa.ar = {
     html: raiz => {
       const suya = P.por[C.leer('provincia', '')];
       return `<section class="seccion mapa-portada" id="provincias"><div class="envoltura dos">

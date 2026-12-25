@@ -154,7 +154,7 @@
       if (!(v.gasto > 0)) return { error: 'Ingresá el gasto.' };
       const roas = v.ventas / v.gasto, cpa = v.cant > 0 ? v.gasto / v.cant : 0, gan = v.ventas * v.margen / 100 - v.gasto;
       return { principal: { l: 'ROAS', v: roas, f: 'num', u: 'x' }, filas: [{ l: 'Costo por venta', v: cpa }, { l: 'Ganancia después de la publicidad', v: gan }, { l: 'ROAS mínimo para no perder', v: 100 / v.margen, f: 'num', u: 'x' }],
-        explicacion: [`Cada peso en publicidad trajo ${n(roas)} en ventas. ${gan >= 0 ? `Con tu margen, la campaña <strong>deja ${x.fmt(gan, 'dinero')}</strong>.` : `Con tu margen, la campaña <strong>pierde ${x.fmt(-gan, 'dinero')}</strong>: necesitás un ROAS de al menos ${n(100 / v.margen)}.`}`] };
+        explicacion: [`Por cada 1 que pusiste en publicidad entraron ${n(roas)} en ventas. ${gan >= 0 ? `Con tu margen, la campaña <strong>deja ${x.fmt(gan, 'dinero')}</strong>.` : `Con tu margen, la campaña <strong>pierde ${x.fmt(-gan, 'dinero')}</strong>: necesitás un ROAS de al menos ${n(100 / v.margen)}.`}`] };
     },
     claves: [/roas|publicidad|anuncios/]
   });
@@ -184,7 +184,7 @@
       if (!(v.antes > 0)) return { error: 'Ingresá las ventas anteriores.' };
       const nom = (v.ahora / v.antes - 1) * 100, real = (v.ahora / v.antes / (1 + (v.inf || 0) / 100) - 1) * 100;
       return { principal: { l: 'Crecimiento real', v: real, f: 'pct' }, filas: [{ l: 'Crecimiento nominal', v: nom, f: 'pct' }],
-        explicacion: [`En pesos crecieron ${n(nom)} %, pero descontando la inflación el crecimiento real es <strong>${n(real)} %</strong>.${real < 0 ? ' Vendés más pesos pero menos unidades de lo que creés.' : ''}`] };
+        explicacion: [`Las ventas crecieron ${n(nom)} %, pero descontando la inflación el crecimiento real es <strong>${n(real)} %</strong>.${real < 0 ? ' Facturás más, pero vendés menos unidades de lo que creés.' : ''}`] };
     },
     claves: [/crecimiento de ventas|crecieron las ventas/]
   });

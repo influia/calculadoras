@@ -390,6 +390,7 @@
   }
 
   C.provincias = { lista, por, REGIONES, ACTIVIDADES, tasaIIBB, sellosCasa, patente, pct };
+  C.zonas = Object.assign(C.zonas || {}, { ar: C.provincias });
   for (const p of lista) {
     p.calcs = [];
     iibb(p);
