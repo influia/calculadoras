@@ -119,7 +119,7 @@
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },
-      { perfiles: ['monotributista', 'emprendedor'], titulo: 'Recategorización del monotributo', detalle: 'Se revisa lo facturado en los últimos 12 meses. Ventana: del 20 de enero al 5 de febrero y del 20 de julio al 5 de agosto.', proxima: primera(proxDia(5, 1), proxDia(5, 7)) },
+      { perfiles: ['monotributista', 'emprendedor'], titulo: 'Recategorización del monotributo', detalle: 'Se revisa lo facturado en los últimos 12 meses. Se hace dos veces por año: hasta el 5 de febrero y hasta el 5 de agosto (si es feriado o inhábil, pasa al siguiente día hábil).', proxima: primera(proxDia(5, 1), proxDia(5, 7)) },
       { perfiles: ['emprendedor'], titulo: 'Declaración y pago de IVA (responsables inscriptos)', detalle: 'Mensual, entre el 18 y el 24 según la terminación de tu CUIT.', cuando: 'Mitad de mes', proxima: () => null },
       { perfiles: ['empleado'], titulo: 'Aguinaldo: primera cuota', detalle: 'Se paga hasta el 30 de junio (con 4 días hábiles de tolerancia).', proxima: proxDia(30, 5) },
       { perfiles: ['empleado'], titulo: 'Aguinaldo: segunda cuota', detalle: 'Se paga hasta el 18 de diciembre.', proxima: proxDia(18, 11) },
