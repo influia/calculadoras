@@ -48,7 +48,7 @@ module.exports = {
   'ar/monotributo': {
     intro: [
       'El monotributo es el régimen simplificado para personas que facturan montos chicos o medianos. Se paga una cuota fija por mes que incluye el impuesto integrado, el aporte jubilatorio (SIPA) y la obra social.',
-      'La categoría va de la A a la K y depende de lo que facturaste en los últimos 12 meses. También cuentan la superficie del local, la energía que consumís y el alquiler que pagás. Cada enero y cada julio tenés que revisar si te corresponde otra categoría: eso es la recategorización.'
+      'La categoría va de la A a la K y depende de lo que facturaste en los últimos 12 meses. También cuentan la superficie del local, la energía que consumís y el alquiler que pagás. Cada febrero y cada agosto, hasta el día 5, tenés que revisar si te corresponde otra categoría: eso es la recategorización.'
     ],
     pasos: [
       'Escribí lo que facturaste en los últimos 12 meses, o tu promedio mensual.',
@@ -58,7 +58,7 @@ module.exports = {
     ejemplo: 'Si prestás servicios y facturaste $ 20.000.000 en el año, te corresponde la categoría C. La cuota mensual es $ 66.020,12: $ 18.246,86 de impuesto integrado, $ 22.078,71 de aporte jubilatorio y $ 25.694,55 de obra social. El tope de la categoría C es $ 24.670.494,31 por año.',
     faq: [
       ['¿Cuándo vence la cuota del monotributo?', 'El día 20 de cada mes. Si cae en fin de semana o feriado, pasa al día hábil siguiente.'],
-      ['¿Cuándo hay que recategorizarse?', 'Dos veces por año, en enero y en julio, mirando lo que facturaste en los 12 meses anteriores. Si seguís en la misma categoría, no tenés que hacer nada.'],
+      ['¿Cuándo hay que recategorizarse?', 'Dos veces por año, en febrero y en agosto, y el trámite se puede hacer hasta el día 5. Se miran los 12 meses anteriores: el año cerrado en diciembre para la de febrero, y el cerrado en junio para la de agosto. Si seguís en la misma categoría, no tenés que hacer nada.'],
       ['¿Qué pasa si me paso del tope de la categoría K?', 'Quedás excluido del monotributo y tenés que pasar al régimen general (autónomos, IVA y Ganancias). Conviene consultarlo con un contador.'],
       ['¿Si trabajo en relación de dependencia pago todo el monotributo?', 'No necesariamente. Si ya aportás como empleado, podés quedar exento del aporte jubilatorio y, en algunos casos, de la obra social.']
     ]
