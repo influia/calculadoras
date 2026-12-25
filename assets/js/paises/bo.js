@@ -120,7 +120,8 @@
       'general/interes-compuesto': { tasa: 5 }, 'general/interes-simple': { tasa: 5 }, 'general/prestamo': { tna: 15 }, 'general/plazo-fijo': { tna: 4 },
       'general/conversor-tasas': { tna: 15 }, 'general/inflacion-acumulada': { mensual: 1 }, 'general/poder-adquisitivo': { inf: 12 },
       'general/cuotas-o-contado': { inf: 1 }, 'general/ahorro-objetivo': { tasa: 4 }, 'general/sistema-aleman': { tna: 12 },
-      'general/tarjeta-pago-minimo': { tna: 24, iva: 0 }, 'general/recargo-tarjeta': { com: 3, iva: 0 }, 'general/crecimiento-ventas': { inf: 12 }
+      'general/tarjeta-pago-minimo': { tna: 24, iva: 0 }, 'general/recargo-tarjeta': { com: 3, iva: 0 }, 'general/crecimiento-ventas': { inf: 12 }, 'general/ganancia-por-venta': { imp: 16 },
+      'general/costo-viaje': { precio: 7 }, 'general/rendimiento-auto': { precio: 7 }, 'general/consumo-electrico': { precio: 0.9 }
     },
     ejemplos: [
       'cuánto me queda si gano 8000 al mes',
@@ -204,7 +205,7 @@
           c ? `Tus compras con factura te ahorraron ${$f(credito)} de IVA.` : 'Si tenés compras de tu actividad con factura, cargalas: el 13 % de esas compras se descuenta del IVA.']
       };
     },
-    claves: [/factur|\bit\b|transacciones/],
+    claves: [{ test: t => /factur|\bit\b|transacciones/.test(t) && !(/\biva\b/.test(t) && !/\bit\b/.test(t)) }],
     desdeTexto(h) { return { monto: h.montos[0], modo: /quede|recibir|limpio/.test(h.texto) ? 'neto' : 'factura' }; }
   });
 
@@ -261,7 +262,7 @@
       };
       return {
         principal: { l: 'RC-IVA que te retienen', v: r.aPagar },
-        filas: [{ l: 'Sueldo después de aportes', v: v.sueldo - d.total }, { l: 'Dos salarios mínimos no imponibles', v: -r.minimo }, { l: 'Base del impuesto', v: r.base }, { l: 'Impuesto (13 %)', v: r.impuesto }, { l: '13 % de un salario mínimo', v: -r.compensa }, { l: '13 % de tus facturas', v: -r.credito }, { l: 'Facturas necesarias para no pagar', v: r.faltan }],
+        filas: [{ l: 'Sueldo después de aportes', v: v.sueldo - d.total }, { l: 'Dos salarios mínimos no imponibles', v: -r.minimo }, { l: 'Base del impuesto', v: r.base }, { l: 'Impuesto (13 %)', v: r.impuesto }, { l: '13 % de un salario mínimo', v: -r.compensa }, { l: '13 % de tus facturas', v: 0 - r.credito }, { l: 'Facturas necesarias para no pagar', v: r.faltan }],
         explicacion: [r.aPagar > 0
           ? `Te retienen <strong>${$f(r.aPagar)}</strong> este mes. Para no pagar nada tenés que presentar facturas por <strong>${$f(r.faltan)}</strong> en total${v.facturas > 0 ? `: te faltan ${$f(r.faltan - v.facturas)}` : ''}.`
           : `Con esas facturas <strong>no te retienen RC-IVA</strong>.${favor > 0.5 ? ` Además te queda un saldo a favor de unos ${$f(favor)} para el mes siguiente.` : ''}`,
@@ -399,7 +400,7 @@
       const d = descuentos(tg), r = rcIva(tg - d.total, v.facturas), liq = tg - d.total - r.aPagar;
       return {
         principal: { l: 'Líquido pagable', v: liq },
-        filas: [{ l: 'Total ganado', v: tg }, ...(bono ? [{ l: 'Incluye bono de antigüedad', v: bono }] : []), { l: 'Cuenta de vejez (10 %)', v: -d.vejez }, { l: 'Riesgo común (1,71 %)', v: -d.riesgo }, { l: 'Comisión (0,5 %)', v: -d.comision }, { l: 'Aporte solidario (0,5 %)', v: -d.solidario }, ...(d.ans ? [{ l: 'Aporte Nacional Solidario', v: -d.ans }] : []), { l: 'RC-IVA', v: -r.aPagar }],
+        filas: [{ l: 'Total ganado', v: tg }, ...(bono ? [{ l: 'Incluye bono de antigüedad', v: bono }] : []), { l: 'Cuenta de vejez (10 %)', v: -d.vejez }, { l: 'Riesgo común (1,71 %)', v: -d.riesgo }, { l: 'Comisión (0,5 %)', v: -d.comision }, { l: 'Aporte solidario (0,5 %)', v: -d.solidario }, ...(d.ans ? [{ l: 'Aporte Nacional Solidario', v: -d.ans }] : []), { l: 'RC-IVA', v: 0 - r.aPagar }],
         barra: [{ l: 'En mano', v: liq, c: '#4fc1c6' }, { l: 'Aportes', v: d.total, c: '#f7e463' }, { l: 'RC-IVA', v: r.aPagar, c: '#e8452c' }],
         explicacion: [`De ${$f(tg)} de total ganado <strong>te quedan ${$f(liq)}</strong> en mano, el ${n(liq / tg * 100, 1)} %. ${$f(d.total)} son aportes a la Gestora.`,
           r.aPagar > 0 ? `También te retienen ${$f(r.aPagar)} de RC-IVA. Presentando facturas a tu nombre por ${$f(r.faltan)} no pagarías nada.` : r.faltan > 0 ? 'Con tus facturas no te retienen RC-IVA.' : 'Con este sueldo no pagás RC-IVA.',

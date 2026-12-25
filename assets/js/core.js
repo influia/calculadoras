@@ -176,7 +176,9 @@
       const fecha = def.actualizado ? new Date(def.actualizado + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
       const guiaFija = document.getElementById('guia');
-      const guia = guiaFija ? guiaFija.outerHTML : '';
+      /* Las guías de las calculadoras generales tienen sus ejemplos en pesos argentinos */
+      const enPesos = def.pais === 'general' && paisId !== 'ar' && guiaFija && /(^|[^S])\$ ?\d/.test(guiaFija.textContent);
+      const guia = guiaFija ? (enPesos ? '<p class="aviso">Los ejemplos de abajo están en pesos argentinos. Las cuentas son las mismas en cualquier moneda.</p>' : '') + guiaFija.outerHTML : '';
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
         <section class="calc-cab">
