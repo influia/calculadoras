@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Empieza por Argentina.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina y Bolivia.
 
 ## Cómo está armado
 
@@ -8,9 +8,10 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 
 - `index.html`: portada con selector de país, "Preguntale a la calculadora" y el listado.
 - `perfil.html`: "Mi perfil", tablero personal con vencimientos (se guarda en el navegador).
-- `ar/*.html`, `general/*.html`: una página por calculadora.
+- `ar/*.html`, `bo/*.html`, `general/*.html`: una página por calculadora.
 - `assets/js/core.js`: lo común a todas (formulario, resultados, escenarios "¿y si…?", ver en dólares, perfil, buscador).
 - `assets/js/paises/ar.js`: cifras oficiales de Argentina y sus calculadoras.
+- `assets/js/paises/bo.js`: cifras oficiales de Bolivia y sus calculadoras nacionales. `bo-departamentos.js`: feriados, herencias y lo propio de cada departamento.
 - `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
@@ -26,7 +27,7 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 
 ## Actualizar cifras
 
-Todas las cifras de Argentina están al principio de `assets/js/paises/ar.js`, con su fuente.
+Todas las cifras de Argentina están al principio de `assets/js/paises/ar.js`, con su fuente. Las de Bolivia, al principio de `assets/js/paises/bo.js`.
 Al cambiarlas, actualizar también el campo `actualizado` de la calculadora correspondiente.
 
 ### Provincias
@@ -34,6 +35,11 @@ Al cambiarlas, actualizar también el campo `actualizado` de la calculadora corr
 Las leyes impositivas provinciales cambian cada enero. Revisar `ar-provincias-datos.js` provincia por provincia,
 cambiar la ley citada y correr el generador. Si un valor no se puede confirmar, sacar el campo: la calculadora
 de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha visible es `revisado` (o la de `registrar`).
+
+### Bolivia
+
+Revisar en enero (salario mínimo, categorías y fechas) y cuando salga la escala anual del impuesto a vehículos.
+Guías: `herramientas/guias-bolivia.js` y `guias-departamentos.js`. Mapa: `bo-mapa.js` y `bo-departamentos-ui.js`.
 
 ## Probar en tu computadora
 

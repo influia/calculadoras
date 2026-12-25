@@ -1,21 +1,27 @@
-/* Mapa interactivo de provincias. Necesita window.MapaAR y Calc.provincias.
+/* Mapa interactivo de provincias o departamentos. Necesita Calc.zonas[pais] y window.MapaAR o window.MapaBO.
    MapaProvincias.crear(elemento, opciones) -> { elegir(id), capa(id) }
-   opciones: alElegir(id), alPasar(id), enlace(id) (si está, cada provincia es un link), sinCapas */
+   opciones: pais ('ar' si no se indica), alElegir(id), alPasar(id), enlace(id) (si está, cada provincia es un link), sinCapas */
 (function () {
   'use strict';
-  const C = window.Calc, M = window.MapaAR;
+  const C = window.Calc;
   const NS = 'http://www.w3.org/2000/svg';
   const quieto = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Rampa de un solo tono, de menos a más */
   const RAMPA = ['#17406a', '#1f6188', '#2b86a3', '#4fb0bd', '#97dcdc'];
-  const TODO = [-14, -8, M.w + 28, M.h + 20];
+  /* Lo propio de cada país: contornos, nombre y rótulos */
+  const PAISES = {
+    ar: { mapa: () => window.MapaAR, titulo: 'Mapa de la República Argentina. Elegí una provincia.' },
+    bo: { mapa: () => window.MapaBO, titulo: 'Mapa del Estado Plurinacional de Bolivia. Elegí un departamento.' }
+  };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
-  const AJUSTE = { chaco: [2, 4], formosa: [-2, 2], misiones: [0, 6], 'santa-fe': [-2, 30], tucuman: [0, 2], jujuy: [0, 6], salta: [30, 16], 'tierra-del-fuego': [30, -34], neuquen: [2, 6], 'entre-rios': [0, 4], corrientes: [0, 4] };
+  const AJUSTE = { chaco: [2, 4], formosa: [-2, 2], misiones: [0, 6], 'santa-fe': [-2, 30], tucuman: [0, 2], jujuy: [0, 6], salta: [30, 16], 'tierra-del-fuego': [30, -34], neuquen: [2, 6], 'entre-rios': [0, 4], corrientes: [0, 4], 'la-paz': [0, 40], oruro: [0, 6], potosi: [0, 30], chuquisaca: [-22, 0], tarija: [6, 8], cochabamba: [-4, 6] };
 
   function crear(caja, op) {
     op = op || {};
-    const lista = C.provincias.lista, por = C.provincias.por;
+    const pais = op.pais || 'ar', M = PAISES[pais].mapa(), Z = C.zonas[pais], esAR = pais === 'ar';
+    const TODO = [-14, -8, M.w + 28, M.h + 20];
+    const lista = Z.lista, por = Z.por;
     let elegida = null, capa = null, vista = TODO.slice(), cuadro = 0;
 
     const forma = p => {
@@ -32,11 +38,11 @@
       return `<text class="rot" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${CORTO[p.id] || p.nombre}</text>`;
     };
     caja.classList.add('mapa');
-    caja.innerHTML = `<svg viewBox="${TODO.join(' ')}" role="group" aria-label="Mapa de la República Argentina. Elegí una provincia.">
+    caja.innerHTML = `<svg viewBox="${TODO.join(' ')}" role="group" aria-label="${PAISES[pais].titulo}">
       <defs><filter id="mp-luz" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#020617" flood-opacity=".75"/></filter></defs>
       <g class="base" aria-hidden="true" transform="translate(4 7)">${lista.map(p => `<path d="${M.p[p.id].d}"/>`).join('')}</g>
       <g class="provs">${orden.map(forma).join('')}</g>
-      <g class="caba-ref">
+      ${esAR ? `<g class="caba-ref">
         <path class="guia-l" d="M324 387L388 372"/>
         ${op.enlace ? `<a href="${op.enlace('caba')}" aria-label="Ciudad de Buenos Aires">` : '<g data-b="caba">'}
         <rect class="prov ficha" data-p="caba" x="386" y="359" width="58" height="26" rx="13"/><text class="rot" data-p="caba" x="415" y="376">CABA</text>
@@ -48,7 +54,7 @@
         <g ${op.enlace ? '' : 'data-b="tierra-del-fuego"'}>
           <path class="sector" d="${M.ant.sector}"/><path class="prov hielo" data-p="tierra-del-fuego" d="${M.ant.d}"/></g>
         <text class="mar" x="0" y="22">Antártida Argentina</text>
-      </g>
+      </g>` : ''}
       <g class="alza" aria-hidden="true"><path id="mp-alza"/></g>
       <g class="rotulos" aria-hidden="true">${lista.map(etiqueta).join('')}</g>
     </svg>
@@ -62,7 +68,7 @@
       caja.querySelectorAll('.prov').forEach(el => {
         const p = por[el.dataset.p];
         const v = valorDe(p);
-        el.style.fill = capa ? (v == null ? '#26345f' : RAMPA[escalon(v)]) : (C.provincias.REGIONES[p.region] || {}).color;
+        el.style.fill = capa ? (v == null ? '#26345f' : RAMPA[escalon(v)]) : (Z.REGIONES[p.region] || {}).color;
         el.classList.toggle('on', p.id === elegida);
       });
       caja.querySelectorAll('.rot').forEach(t => {
@@ -145,8 +151,8 @@
   }
 
   /* Silueta de una sola provincia */
-  function silueta(id) {
-    const g = M.p[id], b = g.b, m = Math.max(b[2], b[3]) * 0.06;
+  function silueta(id, pais) {
+    const g = PAISES[pais || 'ar'].mapa().p[id], b = g.b, m = Math.max(b[2], b[3]) * 0.06;
     return `<svg class="silueta" viewBox="${b[0] - m} ${b[1] - m} ${b[2] + 2 * m} ${b[3] + 2 * m}" aria-hidden="true"><path d="${g.d}"/></svg>`;
   }
   window.MapaProvincias = { crear, silueta, RAMPA };

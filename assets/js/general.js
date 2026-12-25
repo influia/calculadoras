@@ -59,7 +59,7 @@
         principal: { l: 'Cuota mensual', v: cuota },
         filas: [{ l: 'Total a devolver', v: total }, { l: 'Intereses', v: intereses }, { l: 'Tasa efectiva anual (TEA)', v: tea, f: 'pct' }],
         barra: [{ l: 'Capital', v: P, c: '#4fc1c6' }, { l: 'Intereses', v: intereses, c: '#e8452c' }],
-        explicacion: [`Pedís ${ctx.fmt(P, 'dinero')} y pagás ${n} cuotas de <strong>${ctx.fmt(cuota, 'dinero')}</strong>. En total devolvés ${ctx.fmt(total, 'dinero')}: por cada $100 que te prestan, devolvés $${(total / P * 100).toLocaleString('es', { maximumFractionDigits: 0 })}.`,
+        explicacion: [`Pedís ${ctx.fmt(P, 'dinero')} y pagás ${n} cuotas de <strong>${ctx.fmt(cuota, 'dinero')}</strong>. En total devolvés ${ctx.fmt(total, 'dinero')}: por cada 100 que te prestan, devolvés ${(total / P * 100).toLocaleString('es', { maximumFractionDigits: 0 })}.`,
           `La tasa efectiva anual es ${tea.toLocaleString('es', { maximumFractionDigits: 1 })} %, más alta que la nominal (${v.tna} %) porque los intereses se cobran mes a mes.`]
       };
     },

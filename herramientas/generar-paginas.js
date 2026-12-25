@@ -10,10 +10,12 @@ const BASE = CONFIG.dominioPropio ? `https://${CONFIG.dominioPropio}/` : CONFIG.
 /* Datos y calculadoras provinciales; la portada y el mapa suman la parte visual */
 const PROVINCIAS = ['paises/ar-provincias-datos.js', 'paises/ar-provincias.js'];
 const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
-const ARCHIVOS = ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
+const DEPARTAMENTOS = 'paises/bo-departamentos.js';
+const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, 'general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
 const HOY = new Date().toISOString().slice(0, 10);
 
-const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, isFinite, parseFloat };
+const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, Map, isFinite, parseFloat };
 ctx.window = ctx;
 vm.createContext(ctx);
 const cargar = f => vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/js', f), 'utf8'), ctx, { filename: f });
@@ -37,8 +39,9 @@ function terceros() {
   return h;
 }
 
-function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '', cat }) {
+function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '', cat, pais = 'ar' }) {
   const url = BASE + (ruta === 'index.html' ? '' : ruta);
+  C._paisPagina = pais; C.elegirPais(pais);
   C._raiz = raiz; // el pie va también en el HTML fijo, para buscadores que no ejecutan JavaScript
   return `<!DOCTYPE html>
 <html lang="es">
@@ -53,7 +56,7 @@ ${extraHead}<link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:locale" content="es_AR">
+<meta property="og:locale" content="${pais === 'bo' ? 'es_BO' : 'es_AR'}">
 <meta name="theme-color" content="#0b1433">
 <link rel="icon" href="${icono}">
 ${terceros()}
@@ -80,7 +83,15 @@ function guiaHTML(g) {
   if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   return h + '</section>';
 }
-const PROV = require('./guias-provincias.js')(C);
+const PROV = require('./guias-provincias.js')(C), DEPTO = require('./guias-departamentos.js')(C);
+const EN_PAIS = { ar: [/argentina/i, ' en Argentina'], bo: [/bolivia/i, ' en Bolivia'] };
+/* Archivos que necesita la página de una calculadora */
+function scriptsDe(d) {
+  if (d.pais === 'general') return ['paises/ar.js', 'paises/bo.js', d._archivo];
+  if (d.pais === 'bo') return d.provincia ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
+  if (d.provincia) return ['paises/ar.js', ...PROVINCIAS];
+  return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
+}
 function faqLD(g) {
   if (!g.faq) return '';
   const datos = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -91,14 +102,14 @@ const defs = C.orden.map(k => C.defs[k]);
 const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
-  const titulo = d.titulo + (d.pais === 'ar' && !/argentina/i.test(d.titulo) ? ' en Argentina' : '') + ' | Todacuenta';
-  const g = d.provincia ? PROV.calculadora(d) : GUIAS[d.clave];
+  const lugar = EN_PAIS[d.pais];
+  const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
+  const g = d.provincia ? (d.pais === 'bo' ? DEPTO : PROV).calculadora(d) : GUIAS[d.clave];
   const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const raiz = '../'.repeat(d.clave.split('/').length - 1);
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? g.html || guiaHTML(g) : ''}</main>`;
-  const scripts = d.provincia ? ['paises/ar.js', ...PROVINCIAS] : d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
   fs.mkdirSync(path.dirname(path.join(RAIZ, ruta)), { recursive: true });
-  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada: 'Calc.montar()', cat: d.cat, extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
+  fs.writeFileSync(path.join(RAIZ, ruta), pagina({ ruta, titulo, desc, raiz, cuerpo, scripts: scriptsDe(d), llamada: 'Calc.montar()', cat: d.cat, pais: d.pais === 'bo' ? 'bo' : 'ar', extraHead: g ? faqLD(g) : '', atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
 }
 
@@ -122,11 +133,31 @@ for (const p of C.provincias.lista) {
   urls.push(BASE + ruta);
 }
 
-const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}</a></li>`)).join('');
+/* Bolivia: mapa y portada de cada departamento */
+const DE_DEPTO = ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO];
+fs.writeFileSync(path.join(RAIZ, 'bo/departamentos.html'), pagina({
+  ruta: 'bo/departamentos.html', raiz: '../', scripts: DE_DEPTO, llamada: 'Calc.paginaDepartamentos()', pais: 'bo',
+  titulo: 'Calculadoras por departamento: mapa de Bolivia | Todacuenta',
+  desc: 'Elegí tu departamento en el mapa de Bolivia y calculá el impuesto a herencias y donaciones y los días hábiles con sus feriados.',
+  cuerpo: `<main class="envoltura"><h1>Calculadoras por departamento</h1>${DEPTO.mapa()}</main>`
+}));
+urls.push(BASE + 'bo/departamentos.html');
+for (const p of C.zonas.bo.lista) {
+  const ruta = `bo/${p.id}/`;
+  fs.writeFileSync(path.join(RAIZ, ruta, 'index.html'), pagina({
+    ruta, raiz: '../../', scripts: DE_DEPTO, llamada: 'Calc.paginaDepartamento()', atributos: ` data-departamento="${p.id}"`, pais: 'bo',
+    titulo: `Calculadoras de ${p.nombre}, Bolivia: herencias y feriados | Todacuenta`,
+    desc: `Calculadoras para ${p.nombre}: ${p.calcs.map(k => C.defs[k].tituloCorto.toLowerCase().replace('cobija', 'Cobija')).join(', ')}, con el feriado del ${p.fecha}.`,
+    cuerpo: `<main class="envoltura"><h1>Calculadoras de ${esc(p.nombre)}</h1>${DEPTO.departamento(p)}</main>`
+  }));
+  urls.push(BASE + ruta);
+}
+
+const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
 fs.writeFileSync(path.join(RAIZ, 'index.html'), pagina({
-  ruta: 'index.html', raiz: './', scripts: [...ARCHIVOS, ...MAPA], llamada: 'Calc.portada()',
+  ruta: 'index.html', raiz: './', scripts: [...ARCHIVOS, ...MAPA, ...MAPA_BO.filter(f => !MAPA.includes(f))], llamada: 'Calc.portada()',
   titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
-  desc: `${defs.length} calculadoras gratuitas en español: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
+  desc: `${defs.length} calculadoras gratuitas en español para Argentina y Bolivia: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
   extraHead: `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,
   cuerpo: `<main class="envoltura"><h1>Calculadoras</h1><ul>${lista}</ul></main>`
 }));

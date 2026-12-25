@@ -100,7 +100,9 @@
 
   C.datosPais('ar', {
     datos: D,
-    dolar: true,
+    dolar: { url: 'https://dolarapi.com/v1/dolares', local: 'Pesos', tipos: [['oficial', 'Dólar oficial'], ['blue', 'Dólar blue'], ['bolsa', 'Dólar MEP']], ejemplo: 1450 },
+    temas: 'IVA, sueldo, monotributo, préstamo, plazo fijo',
+    notaVencimientos: 'Fechas generales. Algunas dependen de la terminación de tu CUIT o DNI: confirmalas en ARCA o ANSES.',
     ganancias, aportesMensuales,
     ejemplos: [
       'cuánto me queda si cobro 2 millones en relación de dependencia',
