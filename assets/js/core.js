@@ -92,7 +92,8 @@
     cabecera(raiz) {
       Calc._raiz = raiz;
       const zonas = Calc.pais().zonas;
-      const opciones = PAISES.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (muy pronto)'}</option>`).join('');
+      const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
+      const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ' (muy pronto)'}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="Principal">
