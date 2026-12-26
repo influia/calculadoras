@@ -38,6 +38,9 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const Calc = {
+    /* Título y bajada de la portada: van también en el HTML fijo para que se vean antes de cargar el resto */
+    BIENVENIDA: `<h1>Calculadoras de impuestos, sueldo, jubilación y finanzas</h1>
+          <p class="lead">Cifras oficiales con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>`,
     PAISES, CATEGORIAS, defs: {}, orden: [], paises: {}, esc, guardar, leer,
 
     pais(id) { return PAISES.find(p => p.id === (id || Calc.paisActual())) || PAISES[0]; },
@@ -81,9 +84,9 @@
 
     /* ---------- Piezas de página ---------- */
     /* Página de texto fijo (privacidad): conserva el contenido y agrega encabezado y pie */
-    paginaTexto() {
+    paginaTexto(raiz = './') {
       const main = document.querySelector('main');
-      document.body.innerHTML = Calc.cabecera('./') + (main ? main.outerHTML : '') + Calc.pie();
+      document.body.innerHTML = Calc.cabecera(raiz) + (main ? main.outerHTML : '') + Calc.pie();
       Calc.conectarPais();
     },
     cabecera(raiz) {
@@ -93,12 +96,14 @@
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="Principal">
-          <a href="${raiz}index.html#todas">Todas</a>
+          <a href="${raiz}index.html#todas">Calculadoras</a>
           ${zonas ? `<a href="${raiz}${zonas.url}">${zonas.nombre}</a>` : ''}
+          <a href="${raiz}articulos/index.html">Artículos</a>
           <a href="${raiz}perfil.html">Mi perfil</a>
-          <label class="pais-btn"><span class="aviso">País</span>
-            <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto">${opciones}</select></label>
-        </nav></div></header>`;
+        </nav>
+        <label class="pais-btn"><span class="aviso">País</span>
+          <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto">${opciones}</select></label>
+      </div></header>`;
     },
     pie(cat) {
       const consejo = {
@@ -113,7 +118,8 @@
       }[cat] || 'verificá los datos antes de tomar decisiones importantes';
       return `<footer class="pie"><div class="envoltura">
         <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
-        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="${Calc._raiz || './'}acerca.html">Quiénes somos</a> · <a href="${Calc._raiz || './'}contacto.html">Contacto</a> · <a href="${Calc._raiz || './'}privacidad.html">Privacidad y cookies</a></p>
+        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
+        <nav class="pie-nav" aria-label="Pie de página">${[['index.html#todas', 'Calculadoras'], ['articulos/index.html', 'Artículos y novedades'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']].map(([u, t]) => `<a href="${Calc._raiz || './'}${u}">${t}</a>`).join('')}</nav>
       </div></footer>`;
     },
     conectarPais() {
@@ -146,6 +152,18 @@
       return Calc._dolar;
     },
 
+    /* Portada: carga solo los archivos del país elegido (y los generales), en orden, y después la arma */
+    abrirPortada(porPais, generales) {
+      const archivos = (porPais[Calc.paisActual()] || porPais.ar).concat(generales);
+      archivos.forEach((f, i) => {
+        const s = document.createElement('script');
+        s.src = './assets/js/' + f;
+        s.async = false;
+        if (i === archivos.length - 1) s.onload = () => Calc.portada();
+        document.head.appendChild(s);
+      });
+    },
+
     /* ---------- Página de una calculadora ---------- */
     montar() {
       const body = document.body;
@@ -176,13 +194,14 @@
       const fecha = def.actualizado ? new Date(def.actualizado + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
       const guiaFija = document.getElementById('guia');
+      const relacionadas = (document.getElementById('relacionadas') || { outerHTML: '' }).outerHTML;
       /* Las guías de las calculadoras generales tienen sus ejemplos en pesos argentinos */
       const enPesos = def.pais === 'general' && paisId !== 'ar' && guiaFija && /(^|[^S])\$ ?\d/.test(guiaFija.textContent);
       const guia = guiaFija ? (enPesos ? '<p class="aviso">Los ejemplos de abajo están en pesos argentinos. Las cuentas son las mismas en cualquier moneda.</p>' : '') + guiaFija.outerHTML : '';
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
         <section class="calc-cab">
-          <div class="migas"><a href="${raiz}index.html">Inicio</a> › ${def.provincia ? `<a href="${raiz}${pais.zonas.url}">${pais.zonas.nombre}</a> › <a href="${raiz}${def.pais}/${def.provincia.id}/index.html">${def.provincia.nombre}</a>` : cat.nombre + (def.pais === 'general' ? '' : ' › ' + pais.nombre)}</div>
+          <div class="migas"><a href="${raiz}index.html">Inicio</a> › ${def.provincia ? `<a href="${raiz}${pais.zonas.url}">${pais.zonas.nombre}</a> › <a href="${raiz}${def.pais}/${def.provincia.id}/index.html">${def.provincia.nombre}</a>` : `<a href="${raiz}index.html#cat-${def.cat}">${cat.nombre}</a>` + (def.pais === 'general' ? '' : ' › ' + pais.nombre)}</div>
           <h1>${def.titulo}</h1>
           <p>${def.desc}</p>
           ${fecha ? `<div class="sello">Valores actualizados al ${fecha}</div>` : ''}
@@ -198,6 +217,7 @@
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
         ${fuente.length ? `<section class="fuente"><strong>${def.fuentesTitulo || (def.provincia ? 'Fuentes' : 'Fuentes oficiales')}:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
         ${guia}
+        ${relacionadas}
       </main>` + Calc.pie(def.cat);
       Calc.conectarPais();
 
@@ -437,7 +457,7 @@
       };
       const grupos = Object.keys(CATEGORIAS).map(cat => {
         const ds = visibles.filter(d => d.cat === cat);
-        return ds.length ? `<div class="grupo"><h2>${CATEGORIAS[cat].nombre}<small>${ds.length} calculadora${ds.length > 1 ? 's' : ''}</small></h2><div class="tarjetas">${ds.map(tarjeta).join('')}</div></div>` : '';
+        return ds.length ? `<div class="grupo" id="cat-${cat}"><h2>${CATEGORIAS[cat].nombre}<small>${ds.length} calculadora${ds.length > 1 ? 's' : ''}</small></h2><div class="tarjetas">${ds.map(tarjeta).join('')}</div></div>` : '';
       }).join('');
 
       let tablero = '';
@@ -452,13 +472,16 @@
         </div></section>`;
       }
 
+      const chips = Object.keys(CATEGORIAS).filter(cat => visibles.some(d => d.cat === cat))
+        .map(cat => `<a href="#cat-${cat}">${CATEGORIAS[cat].nombre}</a>`).join('');
+      const articulos = (document.getElementById('articulos') || { outerHTML: '' }).outerHTML;
+
       const mapa = (Calc.seccionMapa || {})[paisId], zonas = (Calc.zonas || {})[paisId];
       const ejemplos = datos.ejemplos || ['préstamo de 1 millón en 12 cuotas al 60%', 'ahorro 100 mil por mes durante 5 años al 30%'];
-      document.body.innerHTML = Calc.cabecera(raiz) + `
+      document.body.innerHTML = Calc.cabecera(raiz) + `<main>
       <section class="portada"><div class="envoltura">
         <div>
-          <h1>Calculadoras de impuestos, sueldo, jubilación y finanzas</h1>
-          <p class="lead">Cifras oficiales con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>
+          ${Calc.BIENVENIDA}
           ${perfil.length ? '' : `<p><a href="perfil.html">Armá tu perfil</a> y te mostramos solo lo que te sirve, con tus próximos vencimientos.</p>`}
         </div>
         <div class="preguntar">
@@ -472,11 +495,16 @@
       ${mapa ? mapa.html(raiz) : ''}
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">Buscar entre las ${visibles.length} calculadoras generales${provinciales ? ` (y ${provinciales} ${pais.zonas.adjetivo})` : ''}</label><input id="filtro" type="search" placeholder="Ej.: IMC, indemnización, regla de tres, pintura…" autocomplete="off"></div>
+        <nav class="chips" id="categorias" aria-label="Categorías">${chips}</nav>
         <p class="aviso" id="res-prov" hidden></p>
         <div id="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>No hay calculadoras con ese nombre. Probá con otra palabra.</p>
         <p class="aviso">Mostrando calculadoras para ${pais.nombre}. Las de finanzas personales sirven en cualquier país.</p>
-      </div></section>` + Calc.pie();
+      </div></section>
+      ${articulos}</main>` + Calc.pie();
       Calc.conectarPais();
+      /* El listado se arma recién acá: si la dirección trae #todas o #cat-…, hay que ir a mano */
+      const destino = location.hash && document.getElementById(location.hash.slice(1));
+      if (destino) destino.scrollIntoView();
       if (mapa) mapa.montar(raiz);
 
       const responder = (texto) => {
@@ -495,6 +523,7 @@
           g.querySelectorAll('.tarjeta').forEach(t => { const ok = !q || normal(t.textContent).includes(q); t.hidden = !ok; if (ok) n++; });
           g.hidden = !n; total += n;
         });
+        document.getElementById('categorias').hidden = !!q;
         const prov = q.length > 2 && zonas ? zonas.lista.filter(p => normal(p.nombre).includes(q)) : [];
         const caja = document.getElementById('res-prov');
         caja.hidden = !prov.length;

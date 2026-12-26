@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de interés simple | Todacuenta</title>
 <meta name="description" content="Calculá cuánto interés genera un capital a una tasa anual durante un tiempo, sin capitalizar los intereses.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://todacuenta.com/"},{"@type":"ListItem","position":2,"name":"Calculadora de interés simple","item":"https://todacuenta.com/general/interes-simple.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuál es la fórmula del interés simple?","acceptedAnswer":{"@type":"Answer","text":"Interés = capital × tasa anual × días ÷ 365."}},{"@type":"Question","name":"¿En qué se diferencia del interés compuesto?","acceptedAnswer":{"@type":"Answer","text":"En el compuesto los intereses se suman al capital y generan nuevos intereses. Con el mismo capital y la misma tasa, el compuesto siempre termina dando más."}}]}</script>
 <link rel="canonical" href="https://todacuenta.com/general/interes-simple.html">
 <meta property="og:type" content="website">
@@ -13,21 +14,39 @@
 <meta property="og:description" content="Calculá cuánto interés genera un capital a una tasa anual durante un tiempo, sin capitalizar los intereses.">
 <meta property="og:url" content="https://todacuenta.com/general/interes-simple.html">
 <meta property="og:locale" content="es_AR">
+<meta property="og:image" content="https://todacuenta.com/assets/img/todacuenta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1433">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3Crect width='9' height='9' rx='2' fill='%233b4fd8'/%3E%3Crect x='12' width='9' height='9' rx='2' fill='%234fc1c6'/%3E%3Crect y='12' width='9' height='9' rx='2' fill='%23f7e463'/%3E%3Crect x='12' y='12' width='9' height='9' rx='2' fill='%23e8452c'/%3E%3C/svg%3E">
+<link rel="icon" href="../assets/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/icono-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="../assets/img/icono-180.png">
+<link rel="preload" href="../assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="google-adsense-account" content="ca-pub-2494436589308064">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2494436589308064" crossorigin="anonymous"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "96768a1259c94dc0a6075334322a48a9"}'></script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/estilos.css">
 </head>
 <body data-calc="general/interes-simple" data-raiz="../">
-<main class="envoltura"><h1>Calculadora de interés simple</h1><p>Calculá cuánto interés genera un capital a una tasa anual durante un tiempo, sin capitalizar los intereses.</p><section class="guia" id="guia"><h2>Cómo funciona</h2><p>En el interés simple los intereses se calculan siempre sobre el capital inicial, sin sumarse al capital. Por eso la ganancia es la misma en cada período.</p><p>Es la forma de calcular, por ejemplo, el interés de un plazo fijo que no se renueva.</p><h2>Ejemplo</h2><p>Un capital de $ 1.000.000 a una tasa anual del 30 % durante 180 días genera $ 147.945 de interés (1.000.000 × 0,30 × 180 ÷ 365). El monto final es $ 1.147.945.</p><h2>Preguntas frecuentes</h2><h3>¿Cuál es la fórmula del interés simple?</h3><p>Interés = capital × tasa anual × días ÷ 365.</p><h3>¿En qué se diferencia del interés compuesto?</h3><p>En el compuesto los intereses se suman al capital y generan nuevos intereses. Con el mismo capital y la misma tasa, el compuesto siempre termina dando más.</p></section></main>
+<header class="cabecera"><div class="envoltura">
+        <a class="marca" href="../index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
+        <nav class="nav" aria-label="Principal">
+          <a href="../index.html#todas">Calculadoras</a>
+          <a href="../ar/provincias.html">Provincias</a>
+          <a href="../articulos/index.html">Artículos</a>
+          <a href="../perfil.html">Mi perfil</a>
+        </nav>
+        <label class="pais-btn"><span class="aviso">País</span>
+          <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto"><option value="ar" selected >Argentina</option><option value="mx"  disabled>México (muy pronto)</option><option value="es"  disabled>España (muy pronto)</option><option value="co"  disabled>Colombia (muy pronto)</option><option value="cl"  disabled>Chile (muy pronto)</option><option value="pe"  disabled>Perú (muy pronto)</option><option value="uy"  disabled>Uruguay (muy pronto)</option><option value="py"  disabled>Paraguay (muy pronto)</option><option value="ec"  disabled>Ecuador (muy pronto)</option><option value="bo"  >Bolivia</option></select></label>
+      </div></header>
+<main class="envoltura"><h1>Calculadora de interés simple</h1><p>Calculá cuánto interés genera un capital a una tasa anual durante un tiempo, sin capitalizar los intereses.</p><section class="guia" id="guia"><h2>Cómo funciona</h2><p>En el interés simple los intereses se calculan siempre sobre el capital inicial, sin sumarse al capital. Por eso la ganancia es la misma en cada período.</p><p>Es la forma de calcular, por ejemplo, el interés de un plazo fijo que no se renueva.</p><h2>Ejemplo</h2><p>Un capital de $ 1.000.000 a una tasa anual del 30 % durante 180 días genera $ 147.945 de interés (1.000.000 × 0,30 × 180 ÷ 365). El monto final es $ 1.147.945.</p><h2>Preguntas frecuentes</h2><h3>¿Cuál es la fórmula del interés simple?</h3><p>Interés = capital × tasa anual × días ÷ 365.</p><h3>¿En qué se diferencia del interés compuesto?</h3><p>En el compuesto los intereses se suman al capital y generan nuevos intereses. Con el mismo capital y la misma tasa, el compuesto siempre termina dando más.</p></section><section class="relacionadas" id="relacionadas"><h2>También te puede servir</h2><div class="tarjetas"><a class="tarjeta" href="../general/conversor-tasas.html"><h3>Conversor de tasas: TNA, TEA y mensual</h3><p>Pasá de tasa nominal a efectiva y mensual.</p></a><a class="tarjeta" href="../general/inflacion-acumulada.html"><h3>Calculadora de inflación acumulada</h3><p>Sumá correctamente la inflación de varios meses.</p></a><a class="tarjeta" href="../general/poder-adquisitivo.html"><h3>Calculadora de poder adquisitivo</h3><p>¿Tu sueldo le ganó a la inflación?</p></a><a class="tarjeta" href="../general/cuotas-o-contado.html"><h3>¿Conviene pagar en cuotas o de contado?</h3><p>Compará cuotas con el precio de contado según la inflación.</p></a></div></section></main>
 <footer class="pie"><div class="envoltura">
         <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: antes de invertir o endeudarte, revisá las condiciones finales con tu banco o un asesor.</p>
-        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="../acerca.html">Quiénes somos</a> · <a href="../contacto.html">Contacto</a> · <a href="../privacidad.html">Privacidad y cookies</a></p>
+        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
+        <nav class="pie-nav" aria-label="Pie de página"><a href="../index.html#todas">Calculadoras</a><a href="../articulos/index.html">Artículos y novedades</a><a href="../acerca.html">Quiénes somos</a><a href="../contacto.html">Contacto</a><a href="../privacidad.html">Privacidad y cookies</a></nav>
       </div></footer>
 <noscript><p>Esta página necesita JavaScript activado.</p></noscript>
 <script src="../assets/js/core.js"></script>
