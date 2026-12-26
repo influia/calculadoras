@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversor de consumo de combustible | Todacuenta</title>
 <meta name="description" content="Convertí el consumo de un auto entre kilómetros por litro, litros cada 100 km y millas por galón.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://todacuenta.com/"},{"@type":"ListItem","position":2,"name":"Conversor de consumo de combustible","item":"https://todacuenta.com/general/consumo-combustible.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cómo paso de km/l a litros cada 100 km?","acceptedAnswer":{"@type":"Answer","text":"Dividí 100 por los km por litro. 100 ÷ 12 = 8,33 L/100 km."}},{"@type":"Question","name":"¿Qué consumo es bueno?","acceptedAnswer":{"@type":"Answer","text":"En autos nafteros chicos, entre 13 y 16 km por litro en ruta."}}]}</script>
 <link rel="canonical" href="https://todacuenta.com/general/consumo-combustible.html">
 <meta property="og:type" content="website">
@@ -13,21 +14,39 @@
 <meta property="og:description" content="Convertí el consumo de un auto entre kilómetros por litro, litros cada 100 km y millas por galón.">
 <meta property="og:url" content="https://todacuenta.com/general/consumo-combustible.html">
 <meta property="og:locale" content="es_AR">
+<meta property="og:image" content="https://todacuenta.com/assets/img/todacuenta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1433">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3Crect width='9' height='9' rx='2' fill='%233b4fd8'/%3E%3Crect x='12' width='9' height='9' rx='2' fill='%234fc1c6'/%3E%3Crect y='12' width='9' height='9' rx='2' fill='%23f7e463'/%3E%3Crect x='12' y='12' width='9' height='9' rx='2' fill='%23e8452c'/%3E%3C/svg%3E">
+<link rel="icon" href="../assets/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/icono-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="../assets/img/icono-180.png">
+<link rel="preload" href="../assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="google-adsense-account" content="ca-pub-2494436589308064">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2494436589308064" crossorigin="anonymous"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "96768a1259c94dc0a6075334322a48a9"}'></script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/estilos.css">
 </head>
 <body data-calc="general/consumo-combustible" data-raiz="../">
-<main class="envoltura"><h1>Conversor de consumo de combustible</h1><p>Convertí el consumo de un auto entre kilómetros por litro, litros cada 100 km y millas por galón.</p><section class="guia" id="guia"><h2>Cómo funciona</h2><p>El consumo de un auto se expresa de distintas formas: en Argentina se suele usar kilómetros por litro, en Europa litros cada 100 km y en Estados Unidos millas por galón.</p><h2>Ejemplo</h2><p>Un auto que hace 12 km por litro consume 8,33 litros cada 100 km, o 28,23 millas por galón.</p><h2>Preguntas frecuentes</h2><h3>¿Cómo paso de km/l a litros cada 100 km?</h3><p>Dividí 100 por los km por litro. 100 ÷ 12 = 8,33 L/100 km.</p><h3>¿Qué consumo es bueno?</h3><p>En autos nafteros chicos, entre 13 y 16 km por litro en ruta.</p></section></main>
+<header class="cabecera"><div class="envoltura">
+        <a class="marca" href="../index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
+        <nav class="nav" aria-label="Principal">
+          <a href="../index.html#todas">Calculadoras</a>
+          <a href="../ar/provincias.html">Provincias</a>
+          <a href="../articulos/index.html">Artículos</a>
+          <a href="../perfil.html">Mi perfil</a>
+        </nav>
+        <label class="pais-btn"><span class="aviso">País</span>
+          <select id="pais-cab" aria-label="País" style="min-height:40px;width:auto"><option value="ar" selected >Argentina</option><option value="mx"  disabled>México (muy pronto)</option><option value="es"  disabled>España (muy pronto)</option><option value="co"  disabled>Colombia (muy pronto)</option><option value="cl"  disabled>Chile (muy pronto)</option><option value="pe"  disabled>Perú (muy pronto)</option><option value="uy"  disabled>Uruguay (muy pronto)</option><option value="py"  disabled>Paraguay (muy pronto)</option><option value="ec"  disabled>Ecuador (muy pronto)</option><option value="bo"  >Bolivia</option></select></label>
+      </div></header>
+<main class="envoltura"><h1>Conversor de consumo de combustible</h1><p>Convertí el consumo de un auto entre kilómetros por litro, litros cada 100 km y millas por galón.</p><section class="guia" id="guia"><h2>Cómo funciona</h2><p>El consumo de un auto se expresa de distintas formas: en Argentina se suele usar kilómetros por litro, en Europa litros cada 100 km y en Estados Unidos millas por galón.</p><h2>Ejemplo</h2><p>Un auto que hace 12 km por litro consume 8,33 litros cada 100 km, o 28,23 millas por galón.</p><h2>Preguntas frecuentes</h2><h3>¿Cómo paso de km/l a litros cada 100 km?</h3><p>Dividí 100 por los km por litro. 100 ÷ 12 = 8,33 L/100 km.</p><h3>¿Qué consumo es bueno?</h3><p>En autos nafteros chicos, entre 13 y 16 km por litro en ruta.</p></section><section class="relacionadas" id="relacionadas"><h2>También te puede servir</h2><div class="tarjetas"><a class="tarjeta" href="../general/longitud.html"><h3>Conversor de longitud</h3><p>Convertí entre milímetros, centímetros, metros, kilómetros, pulgadas, pies, yardas y millas.</p></a><a class="tarjeta" href="../general/peso.html"><h3>Conversor de peso</h3><p>Convertí entre gramos, kilos, toneladas, onzas y libras.</p></a><a class="tarjeta" href="../general/volumen.html"><h3>Conversor de volumen y medidas de cocina</h3><p>Convertí entre mililitros, litros, metros cúbicos, galones, tazas y cucharadas.</p></a><a class="tarjeta" href="../general/superficie.html"><h3>Conversor de superficie</h3><p>Convertí entre metros cuadrados, hectáreas, kilómetros cuadrados, pies cuadrados y acres.</p></a></div></section></main>
 <footer class="pie"><div class="envoltura">
         <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: verificá los datos antes de tomar decisiones importantes.</p>
-        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron. <a href="../acerca.html">Quiénes somos</a> · <a href="../contacto.html">Contacto</a> · <a href="../privacidad.html">Privacidad y cookies</a></p>
+        <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
+        <nav class="pie-nav" aria-label="Pie de página"><a href="../index.html#todas">Calculadoras</a><a href="../articulos/index.html">Artículos y novedades</a><a href="../acerca.html">Quiénes somos</a><a href="../contacto.html">Contacto</a><a href="../privacidad.html">Privacidad y cookies</a></nav>
       </div></footer>
 <noscript><p>Esta página necesita JavaScript activado.</p></noscript>
 <script src="../assets/js/core.js"></script>

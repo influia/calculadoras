@@ -19,11 +19,17 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `herramientas/guias-provincias.js`: texto fijo de las páginas provinciales, sale de los mismos datos.
 - `herramientas/generar-paginas.js`: crea una página HTML por calculadora, la portada, el perfil y el sitemap. Correrlo con `node herramientas/generar-paginas.js` después de agregar o renombrar una calculadora.
 
+## Artículos y novedades
+
+`herramientas/articulos.js` tiene los artículos (`ARTICULOS`) y los cambios del sitio (`NOVEDADES`), del más nuevo al más viejo.
+Los números salen de las mismas calculadoras. Después de sumar uno: `node herramientas/generar-imagenes.js`
+(crea la portada, necesita Playwright) y `node herramientas/generar-paginas.js`. Si se corrige un artículo, agregarle `actualizado`.
+
 ## Agregar un país
 
 1. Crear `assets/js/paises/<codigo>.js` con `Calc.datosPais(...)` y sus `Calc.registrar(...)`.
 2. Marcar el país como `activo: true` en la lista `PAISES` de `core.js`.
-3. Sumar el archivo a la lista `ARCHIVOS` de `herramientas/generar-paginas.js` y correrlo.
+3. Sumar el archivo a las listas `ARCHIVOS` y `PORTADA` de `herramientas/generar-paginas.js` y correrlo.
 
 ## Actualizar cifras
 
