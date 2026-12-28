@@ -132,7 +132,7 @@ module.exports = function (C) {
     const r = d.calcular(Object.fromEntries(d.campos.map(c => [c.id, c.valor])));
     if (r.error) throw new Error('Exemplo com erro em ' + d.id);
     const dados = d.campos.filter(c => c.valor !== '' && !(c.valor === 0 && c.tipo !== 'opciones') && c.valor !== 'nao').slice(0, 5).map(c => `${c.label.replace(/\?$/, '')}: ${mostra(c)}`).join('; ');
-    return { intro: g[0], ejemplo: `${dados}. ${limpo(r.explicacion.join(' ')) || `${r.principal.l}: ${C.fmt(r.principal.v, r.principal.f, 'br')}.`}`, extra: `<h2>Como calculamos</h2><p>${limpo(d.ayuda || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`, faq: g[1] };
+    return { intro: g[0], ejemplo: `${dados}. ${limpo(r.explicacion.join(' ')) || `${r.principal.l}: ${C.fmt(r.principal.v, r.principal.f, 'br')}.`}`, faq: g[1] };
   }
   return { guia, conferir() { const s = Object.keys(G).filter(k => !usadas[k]); if (s.length) throw new Error('Brasil: guia sem calculadora: ' + s.join(', ')); } };
 };

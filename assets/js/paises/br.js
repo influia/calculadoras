@@ -87,7 +87,11 @@
   /* ---------- Montagem das calculadoras ---------- */
   const fila = f => Array.isArray(f) ? { l: f[0], v: f[1], f: f[2], u: f[3] } : f;
   /* saida(rótulo, valor, linhas, explicação, { f, u, barra }) */
-  const saida = (l, v, filas, explicacion, o = {}) => ({ principal: { l, v, f: o.f, u: o.u }, filas: (filas || []).filter(Boolean).map(fila), explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })) });
+  const saida = (l, v, filas, explicacion, o = {}) => {
+    const fs = (filas || []).filter(Boolean).map(fila);
+    if ([v, ...fs.map(f => f.v)].some(x => typeof x === 'number' && !isFinite(x))) return erro('Confira os dados: falta preencher algum campo.');
+    return { principal: { l, v, f: o.f, u: o.u }, filas: fs, explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })) };
+  };
   const erro = t => ({ error: t });
   const R = d => C.registrar(Object.assign({ pais: 'br', actualizado: REVISADO }, d));
   const din = (id, label, valor, nota) => ({ id, label, tipo: 'dinero', valor, nota });
