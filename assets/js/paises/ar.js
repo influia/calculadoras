@@ -117,7 +117,7 @@
       emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'ar/mercado-pago-comision', 'ar/mercado-pago-costo-mensual', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'general/plazo-fijo'] },
       futuroJubilado: { nombre: 'Me quiero jubilar pronto', calcs: ['ar/jubilacion', 'ar/sueldo-neto'] },
-      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/conversor-dolar', 'general/libertad-financiera'] }
+      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/comparar-dolar', 'ar/dolar-o-plazo-fijo', 'ar/conversor-dolar', 'general/libertad-financiera'] }
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },
@@ -541,7 +541,7 @@
   const cache = C.leer('dolar', null);
   const cot = cache && cache.v && (cache.v.oficial || {}).venta;
   C.registrar({
-    pais: 'ar', id: 'conversor-dolar', cat: 'finanzas', prioridad: 5,
+    pais: 'ar', id: 'conversor-dolar', cat: 'dolar', prioridad: 5,
     titulo: 'Conversor de pesos a dólares',
     corto: 'Pasá de pesos a dólares y al revés con la cotización que elijas.',
     desc: 'Convertí pesos a dólares o dólares a pesos. Podés usar la cotización oficial, blue o MEP del día, o escribir la tuya.',
@@ -552,6 +552,7 @@
       { id: 'dir', label: 'Convertir', tipo: 'opciones', valor: 'ars-usd', opciones: [['ars-usd', 'Pesos a dólares'], ['usd-ars', 'Dólares a pesos']] },
       { id: 'cot', label: 'Cotización del dólar en pesos', tipo: 'num', valor: cot || '', nota: 'Precio de venta. Arriba podés ver los montos con cada tipo de dólar.' }
     ],
+    cargar: () => C.cargarDolar('ar'),
     calcular(v) {
       if (!(v.monto > 0)) return { error: 'Ingresá un monto.' };
       if (!(v.cot > 0)) { const c = C.leer('dolar', null); v.cot = c && c.v && c.v.oficial && c.v.oficial.venta; }

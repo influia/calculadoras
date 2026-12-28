@@ -6,7 +6,7 @@
 
   /* ---------- Países ---------- */
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' } },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' } },
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: false },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
@@ -24,6 +24,7 @@
     impuestos: { nombre: 'Impuestos', color: '#e8452c' },
     trabajo: { nombre: 'Trabajo y sueldo', color: '#4fc1c6' },
     jubilacion: { nombre: 'Jubilación', color: '#f7e463' },
+    dolar: { nombre: 'Dólar y cambio', color: '#a5d6a0' },
     finanzas: { nombre: 'Finanzas personales', color: '#8c9bff' },
     negocios: { nombre: 'Negocios y ventas', color: '#ff9f6b' },
     mercadopago: { nombre: 'Mercado Pago', color: '#7ee0c0' },
@@ -45,6 +46,7 @@
     consejos: {
       impuestos: 'para decisiones importantes consultá con un contador o con el organismo oficial',
       trabajo: 'ante un despido o un reclamo consultá con un abogado laboralista o con tu sindicato',
+      dolar: 'los precios cambian durante el día, así que confirmalos con tu banco o broker antes de operar',
       finanzas: 'antes de invertir o endeudarte, revisá las condiciones finales con tu banco o un asesor',
       mercadopago: 'las comisiones y tasas cambian seguido, así que confirmalas en la app de Mercado Pago',
       negocios: 'para decisiones importantes de tu negocio, apoyate en un contador o asesor',
@@ -132,7 +134,7 @@
     },
     cabecera(raiz) {
       Calc._raiz = raiz;
-      const t = Calc.t, zonas = Calc.pais().zonas;
+      const t = Calc.t, { zonas, destacado } = Calc.pais();
       const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
       const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
@@ -140,6 +142,7 @@
         <nav class="nav" aria-label="${t.principal}">
           ${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
         </nav>
+        ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}
         <label class="pais-btn"><span class="aviso">${t.pais}</span>
           <select id="pais-cab" aria-label="${t.pais}" style="min-height:40px;width:auto">${opciones}</select></label>
       </div></header>`;
@@ -323,6 +326,7 @@
         }
         h += `</div>`;
         if (res.ranking) h += rankingHTML(res.ranking);
+        if (res.html) h += res.html;
         if (res.explicacion && res.explicacion.length) h += `<div class="explicacion">${res.explicacion.map(t => `<p>${t}</p>`).join('')}</div>`;
         return h;
       }
@@ -439,6 +443,8 @@
       }
 
       pintar();
+      /* Datos en vivo: la calculadora los trae y después se vuelve a pintar el resultado */
+      if (def.cargar) def.cargar().then(() => { escenarios.forEach((_, i) => pintarResultado(i)); pintarDiferencia(); });
     },
 
     /* ---------- "Preguntale a la calculadora" ---------- */
@@ -529,6 +535,7 @@
         </div>
       </div></section>
       ${tablero}
+      ${pais.destacado ? `<section class="seccion destacado"><div class="envoltura"><div><h2>${pais.destacado.titulo}</h2><p id="destacado-vivo">${pais.destacado.texto}</p></div><a class="boton" href="${raiz}${pais.destacado.url}">Ver todo sobre el dólar</a></div></section>` : ''}
       ${mapa ? mapa.html(raiz) : ''}
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
@@ -543,6 +550,7 @@
       const destino = location.hash && document.getElementById(location.hash.slice(1));
       if (destino) destino.scrollIntoView();
       if (mapa) mapa.montar(raiz);
+      if (pais.destacado) Calc.cargarDolar(paisId).then(c => { if (c) document.getElementById('destacado-vivo').innerHTML = datos.dolar.tipos.filter(([k]) => c[k]).map(([k, n]) => `${n}: <strong>${Calc.fmt(c[k].venta, 'dinero', paisId)}</strong>`).join(' · ') || pais.destacado.texto; });
 
       const responder = (texto) => {
         const r = Calc.interpretar(texto), out = document.getElementById('respuesta');

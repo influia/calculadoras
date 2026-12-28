@@ -13,8 +13,8 @@ const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
 const DEPARTAMENTOS = 'paises/bo-departamentos.js';
 const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
 const GENERALES = ['general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
-const ARCHIVOS = ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
-const PORTADA = { ar: ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
+const PORTADA = { ar: ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
 /* Brasil va aparte, en portugués y con su propia portada: no se mezcla con los listados en español */
 const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
 const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
@@ -169,6 +169,16 @@ for (const d of defs) {
   urls.push(BASE + ruta);
 }
 
+/* Sección del dólar */
+const DOLAR = require('./dolar.js')(C, { esc, fechaLarga, tarjetaCalc });
+escribir('ar/dolar.html', pagina({
+  ruta: 'ar/dolar.html', raiz: '../', scripts: ['paises/ar.js', 'paises/ar-dolar.js', 'dolar-ui.js'], llamada: 'Calc.paginaDolar()', cat: 'dolar',
+  titulo: 'Dólar hoy en Argentina: oficial, blue, MEP, tarjeta y bancos | Todacuenta',
+  desc: 'El precio de todos los dólares en Argentina, banco por banco, con su evolución, noticias explicadas y calculadoras para comparar y convertir.',
+  extraHead: migasLD([['Inicio', ''], ['Dólar', 'ar/dolar.html']]) + faqLD(DOLAR), cuerpo: DOLAR.html
+}));
+urls.push(BASE + 'ar/dolar.html');
+
 /* Mapa general y portada de cada provincia */
 const DE_PROV = ['paises/ar.js', ...PROVINCIAS, ...MAPA];
 escribir('ar/provincias.html', pagina({
@@ -287,6 +297,7 @@ const TEMAS_INTRO = {
   impuestos: 'Lo que pagás al fisco nacional y a tu provincia: IVA, monotributo, Ganancias, Ingresos Brutos, sellos y patente. Cada una muestra la fuente y la fecha de los valores.',
   trabajo: 'Para entender tu recibo y saber qué te corresponde: sueldo en mano, aguinaldo, vacaciones, horas extra, renuncia y despido.',
   jubilacion: 'Estimá cuánto cobrarías y si te alcanzan los años de aportes, según las reglas de cada país.',
+  dolar: 'Convertir, comparar bancos y tipos de dólar, y saber cuánto valía en una fecha. Con precios del día.',
   finanzas: 'Préstamos, plazos fijos, ahorro, tarjetas y tasas. Sirven en cualquier país, porque la matemática es la misma.',
   negocios: 'Para ponerle precio a lo que vendés, saber cuánto te queda y cuántas ventas necesitás para cubrir los gastos.',
   mercadopago: 'Comisiones, plazos para recibir la plata, cuotas y rendimiento de Mercado Pago en Argentina.',
