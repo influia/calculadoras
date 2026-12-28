@@ -112,7 +112,7 @@ const EN_PAIS = { ar: [/argentina/i, ' en Argentina'], bo: [/bolivia/i, ' en Bol
 function scriptsDe(d) {
   if (d.pais === 'general') return ['paises/ar.js', 'paises/bo.js', d._archivo];
   if (d.pais === 'bo') return d.provincia ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
-  if (d.provincia) return ['paises/ar.js', ...PROVINCIAS];
+  if (d.provincia || d._archivo === 'paises/ar-provincias.js') return ['paises/ar.js', ...PROVINCIAS];
   return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
 }
 function faqLD(g) {
@@ -139,7 +139,7 @@ const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const lugar = EN_PAIS[d.pais];
-  const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
+  const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) && !(d.pais === 'ar' && (d.provincia || /patagonia/i.test(d.titulo))) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
   const g = d.provincia ? (d.pais === 'bo' ? DEPTO : PROV).calculadora(d) : GUIAS[d.clave];
   const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const raiz = '../'.repeat(d.clave.split('/').length - 1);
@@ -158,6 +158,15 @@ escribir('ar/provincias.html', pagina({
   cuerpo: `<main class="envoltura"><h1>Calculadoras por provincia</h1>${PROV.mapa()}</main>`
 }));
 urls.push(BASE + 'ar/provincias.html');
+for (const c of PROV.comparativas) {
+  escribir(c.ruta, pagina({ ruta: c.ruta, raiz: '../', scripts: [], llamada: "Calc.paginaTexto('../')", titulo: c.titulo + ' | Todacuenta', desc: c.desc, extraHead: migasLD([['Inicio', ''], ['Provincias', 'ar/provincias.html'], [c.corto, c.ruta]]) + faqLD(c), cuerpo: `<main class="envoltura">${c.html}</main>`, cat: 'impuestos' }));
+  urls.push(BASE + c.ruta);
+}
+/* Direcciones viejas: la calculadora de zona patagónica era una por provincia */
+for (const p of C.provincias.lista.filter(p => p.patagonia)) {
+  const a = BASE + 'ar/ganancias-patagonia.html';
+  fs.writeFileSync(path.join(RAIZ, `ar/${p.id}/ganancias.html`), `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>Ganancias en la zona patagónica | Todacuenta</title><meta name="robots" content="noindex"><link rel="canonical" href="${a}"><meta http-equiv="refresh" content="0; url=${a}"></head><body><p>Esta calculadora se mudó: <a href="${a}">Ganancias en la zona patagónica</a>.</p></body></html>\n`);
+}
 for (const p of C.provincias.lista) {
   const ruta = `ar/${p.id}/`;
   escribir(ruta + 'index.html', pagina({
