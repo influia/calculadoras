@@ -198,7 +198,7 @@
     calcular(v) {
       if (!(v.usd > 0) || !(v.tc > 0)) return error('Completa valor y tipo de cambio.');
       const t = v.o === 'x' ? 33.5 : v.usd <= 50 ? 0 : v.usd <= 117 ? 17 : 19, p = v.usd * v.tc, i = p * t / 100;
-      return salida('Impuestos', i, [['Compra en pesos', p], ['Tasa', t, 'pct'], ['Total', p + i]], [`Tu compra termina costando <strong>${$f(p + i)}</strong>.`, v.o === 't' && v.usd > 50 && v.usd < 58 ? 'Si bajas la compra a 50 dólares, no pagas nada.' : '', v.usd > 1000 ? 'Arriba de 1,000 dólares puede hacer falta un agente aduanal.' : '']);
+      return salida('Impuestos', i, [['Compra en pesos', p], ['Tasa', t, 'pct'], ['Total', p + i]], [`Tu compra termina costando <strong>${$f(p + i)}</strong>.`, v.o === 't' && v.usd > 50 && v.usd < 58 ? 'Si bajas la compra a 50 dólares, no pagas nada.' : '']);
     },
     claves: [/shein|temu|aliexpress|import|compr.*(internacional|estados unidos|china)/], desdeTexto: h => ({ usd: primero(h), o: /amazon|estados unidos|usa/.test(h.texto) ? 't' : undefined })
   });

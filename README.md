@@ -17,6 +17,7 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `assets/js/idioma-pt.js`: textos de la interfaz en portugués. Los de español están en `core.js` (`ES`), con las mismas claves.
 - `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
 - `assets/js/paises/ar-dolar.js`: precios, historia y calculadoras del dólar. `assets/js/dolar-ui.js` arma la página `ar/dolar.html` y `herramientas/dolar.js` tiene su texto fijo y las noticias (`NOTICIAS`, escritas por nosotros con enlace a la fuente).
+- `ar/changuito.html`: comparador de supermercados. `herramientas/changuito.py` resume cada día la base SEPA y `.github/workflows/changuito.yml` deja el resultado en la rama `datos` (un solo commit que se pisa). `assets/js/changuito-ui.js` arma la página, `herramientas/changuito-pagina.js` tiene el texto fijo y `herramientas/changuito-canastas.json` las listas armadas.
 - `assets/js/paises/ar-anses.js`: calendario y montos de ANSES. `assets/js/anses-ui.js` arma `ar/cuando-cobro.html` y `herramientas/anses.js` tiene su texto fijo.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).

@@ -1,0 +1,45 @@
+# Resume cada día los precios de supermercados (SEPA) para ar/changuito.html.
+# El resultado va a la rama "datos", con un solo commit que se pisa: main no se toca.
+name: Precios del changuito
+on:
+  schedule:
+    - cron: '7 17 * * *'   # el Estado publica cerca de las 13:20 de Argentina (16:20 UTC)
+    - cron: '7 21 * * *'   # segundo intento
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/changuito.py, herramientas/changuito-canastas.json, .github/workflows/changuito.yml]
+permissions:
+  contents: write
+concurrency: changuito
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes
+          if git fetch --depth=1 origin datos; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      - name: Bajar el archivo del día
+        run: |
+          url=$(python3 herramientas/changuito.py --url)
+          # El servidor a veces va lentísimo y no permite retomar: si se arrastra, cortar y empezar de nuevo
+          for i in $(seq 1 12); do
+            if curl -fsS --speed-limit 300000 --speed-time 20 --max-time 900 -o /tmp/sepa.zip "$url" && unzip -tq /tmp/sepa.zip; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - name: Resumir
+        run: python3 herramientas/changuito.py /tmp/sepa.zip /tmp/datos /tmp/antes
+      - name: Publicar en la rama datos
+        run: |
+          cd /tmp/datos
+          echo 'Resumen diario para https://todacuenta.com/ar/changuito.html. Fuente: Precios Claros, base SEPA, Secretaría de Comercio (CC BY 4.0). Lo genera .github/workflows/changuito.yml en main.' > LEEME.md
+          git init -q -b datos
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de $(python3 -c "import json;print(json.load(open('catalogo.json'))['fecha'])")"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos
+        env:
+          TOKEN: ${{ github.token }}
