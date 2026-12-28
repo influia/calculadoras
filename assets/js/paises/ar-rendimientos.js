@@ -190,7 +190,7 @@
       const bloque = (t, l, corte = 5) => l.length ? `<h3>${t}</h3>${tabla(l.slice(0, corte), l[0] === m ? 0 : 1)}${l.length > corte ? `<details class="comparar"><summary>Ver ${l.length - corte === 1 ? 'la otra' : `las otras ${l.length - corte}`}</summary>${tabla(l.slice(corte), 1)}</details>` : ''}` : '';
       const cuando = new Date(vivo.t).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' });
       return {
-        principal: { l: `Lo que más rinde: ${esc(nombre(m.o))}. En ${plazo} ganás`, v: m.g },
+        principal: { l: `De lo que comparamos, lo que más rinde: ${esc(nombre(m.o))}. En ${plazo} ganás`, v: m.g },
         filas,
         html: `<div class="explicacion">${exp.map(t => `<p>${t}</p>`).join('')}</div><section class="comparador">${bloque('Billeteras y cuentas', ops.filter(y => !y.o.pf))}${bloque('Plazos fijos', ops.filter(y => y.o.pf))}
           <p class="aviso">Tasas consultadas el ${cuando}. Las de plazo fijo no traen fecha. Confirmá la tasa antes de mover la plata. ¿Tu banco no está? Escribí su tasa arriba, en “Tasa que te pagan hoy”, y la comparamos.${dias < 30 && !libre ? ' El plazo fijo no aparece porque el mínimo es de 30 días.' : ''}${vivo.sinMP ? ' Hoy no pudimos traer la tasa de Mercado Pago.' : ''}</p></section>`
