@@ -29,6 +29,7 @@
     tablero: 'Seu painel', segunPerfil: 'Montado de acordo com o seu perfil', cambiarPerfil: 'Mudar perfil',
     armarPerfil: '<a href="perfil.html">Monte seu perfil</a> e mostramos só o que serve para você, com seus próximos vencimentos.',
     preguntale: 'Pergunte à calculadora', calcular: 'Calcular', buscar: (n, z) => `Buscar entre as ${n} calculadoras nacionais${z ? ` (e ${z})` : ''}`, buscarEj: 'Ex.: rescisão, IPVA, férias, MEI, financiamento…',
+    zocalo: { hoy: 'Hoje', nombre: 'Notícias e prazos', pausar: 'Pausar', seguir: 'Continuar', hasta: f => `até ${f}` },
     sinResultados: 'Nenhuma calculadora com esse nome. Tente outra palavra.', mostrando: () => 'Todas as calculadoras desta página usam as regras e os valores do Brasil.',
     noEntendi: t => `Não entendi bem. Tente dizer o tema: ${t}…`, teLlevo: 'Levando você para: ', verZona: n => `Ver as calculadoras: ${n}`,
     ejemplos: ['quanto sobra de um salário de 4000'], temas: 'salário, férias, rescisão, financiamento', cadaMes: 'Todo mês',

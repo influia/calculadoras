@@ -63,5 +63,11 @@
   /* Haber del mes a partir del bruto del mes anterior */
   const haberNuevo = (anterior, m) => Math.max(m.minimo, cent(anterior * (1 + m.movilidad / 100)));
 
+  /* Aviso para la franja de la portada: cuándo empieza el próximo mes de pagos */
+  C.paises.ar.avisos = hoy => {
+    const inicio = Object.keys(CALENDARIO).map(m => new Date(`${fecha(m, 'minima', 0)}T00:00`)).find(f => f >= hoy);
+    return inicio && inicio - hoy <= 31 * 864e5 ? [{ texto: `ANSES empieza a pagar las jubilaciones el ${inicio.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}`, url: 'ar/cuando-cobro.html' }] : [];
+  };
+
   C.anses = { CALENDARIO, AUH_CONFIRMADO, MONTOS, BENEFICIOS, grupoDe, fecha, proxima, pami, bono, haberNuevo };
 })();

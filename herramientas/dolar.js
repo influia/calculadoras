@@ -25,7 +25,7 @@ module.exports = (C, { esc, fechaLarga, tarjetaCalc }) => {
   const espera = '<p class="aviso">Buscando los datos de hoy…</p>';
   const calcs = C.orden.map(k => C.defs[k]).filter(d => d.pais === 'ar' && d.cat === 'dolar');
   const DIARIOS = C.dolar.DIARIOS;
-  return { faq, html: `<main class="envoltura dolar">
+  return { faq, NOTICIAS, html: `<main class="envoltura dolar">
 <section class="calc-cab"><div class="migas"><a href="../index.html">Inicio</a> › Dólar</div><h1>Dólar hoy en Argentina</h1><p>Todos los tipos de dólar, los bancos, otras monedas, la historia y las calculadoras para hacer tus cuentas, en un solo lugar.</p></section>
 <nav class="chips" aria-label="En esta página"><a href="#precios">Precios</a><a href="#noticias">Noticias</a><a href="#evolucion">Evolución</a><a href="#calculadoras">Calculadoras</a><a href="#bancos">Bancos</a><a href="#monedas">Otras monedas</a><a href="#tipos">Qué es cada uno</a></nav>
 <section id="precios"><h2>Precios de hoy</h2><div class="fichas-dolar" id="dolar-fichas">${espera}</div><div id="dolar-tipos"></div><p><a class="boton" href="comparar-dolar.html">Comparar con mi monto</a></p></section>
