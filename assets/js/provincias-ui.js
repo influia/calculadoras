@@ -145,7 +145,6 @@
         <div><h2>Impuestos según tu provincia</h2>
           <p>Ingresos Brutos, sellos, patente y tasa de justicia cambian de una provincia a otra. Elegí la tuya en el mapa y calculá con sus reglas.</p>
           ${suya ? `<p>La última que miraste: <a href="${urlProv(suya.id, raiz)}">${suya.nombre}</a></p>` : ''}
-          <div class="chips">${P.lista.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(p => `<a href="${urlProv(p.id, raiz)}">${p.nombre}</a>`).join('')}</div>
           <p style="margin-top:18px"><a class="boton" href="${raiz}ar/provincias.html">Abrir el mapa completo</a></p></div>
         <div id="mapa-inicio"></div></div></section>`;
     },
