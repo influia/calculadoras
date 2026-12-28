@@ -4,7 +4,7 @@
   const C = window.Calc, U = C.paises.uy.util;
   const { $f, n, D, F, entero, pos, liquido, pago, mensual, tasaDe, alAnio, error, salida, R, din, pct, num, op, siNo, COR, primero } = U;
   const T = d => R(Object.assign({ cat: 'finanzas' }, d)), us = x => C.fmt(x, 'usd', 'uy'), usd = (id, label, valor, nota) => num(id, label, valor, 'US$', nota);
-  const F_USURA = { t: 'BCU: tasas medias y topes de usura', url: 'https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/Tasas-Medias.aspx' }, F_LEY = { t: 'Ley 18.212: tasas de interés y usura', url: 'https://www.impo.com.uy/bases/leyes/18212-2007' };
+  const F_USURA = { t: 'BCU: tasas medias y topes de usura', url: 'https://usuariofinanciero.bcu.gub.uy/tasas/topes-de-tasas-de-interes-y-usura/' }, F_LEY = { t: 'Ley 18.212: tasas de interés y usura', url: 'https://www.impo.com.uy/bases/leyes/18212-2007' };
   const F_DOLAR = { t: 'DolarAPI Uruguay', url: 'https://uy.dolarapi.com' }, F_LRM = { t: 'BCU: licitaciones de letras', url: 'https://www.bcu.gub.uy/' };
   let hoy = null; const cargar = () => C.cargarDolar('uy').then(c => { if (c && c.USD) hoy = c.USD; });
   const cambio = v => v > 0 ? v : hoy ? hoy.venta : D.dolar, compra = v => v > 0 ? v : hoy ? hoy.compra : 40.25;

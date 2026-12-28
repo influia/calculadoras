@@ -56,7 +56,7 @@
       if (!(v.p > 0)) return error('Escribí el precio.'); const h = v.p * pos(v.e) / 100, es = h * 1.22, cj = h * 0.185, im = v.p * pos(v.i) / 100 * 1.22, itp = pos(v.cat) * 0.02, hi = v.h === 'si' ? pos(v.hm) * pos(v.hp) / 100 : 0, t = es + cj + im + itp + pos(v.c) + hi;
       return salida('Gastos de compra', t, [['Escribano con IVA', es, 'usd'], ['Caja Notarial', cj, 'usd'], ['Inmobiliaria con IVA', im, 'usd'], ['ITP (2 %)', itp, 'usd'], ['Certificados', pos(v.c), 'usd'], hi && ['Hipoteca', hi, 'usd'], ['Total con la casa', v.p + t, 'usd']], `Sumá <strong>${us(t)}</strong> al precio, un ${n(t / v.p * 100, 1)} % más.`, { f: 'usd' });
     },
-    claves: [/(gasto|escriban).*(compra|casa|apartamento)|comprar (casa|apartamento)/], desdeTexto: h => ({ p: primero(h) })
+    claves: [/(gasto|escriban).*(compra|casa|apartamento)|comprar (una |un )?(casa|apartamento)/], desdeTexto: h => ({ p: primero(h) })
   });
 
   T({
