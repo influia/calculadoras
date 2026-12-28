@@ -272,3 +272,7 @@ button.sec:hover{background:var(--sup2)}
 @media(max-width:480px){.nav:has(.boton-dolar){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav:has(.boton-dolar) a{font-size:13px;padding:10px 3px;white-space:nowrap;flex:none}.nav .boton-dolar{min-height:36px;padding:5px 10px 5px 6px!important;gap:5px;margin-right:6px}.nav .boton-dolar svg{width:19px;height:19px}}
 
 @media(max-width:380px){.nav:has(.boton-dolar){margin:4px -8px;width:calc(100% + 16px)}.nav:has(.boton-dolar) a{font-size:12.5px}}
+.campo[hidden]{display:none}
+.inflacion{margin:36px 0}.inflacion h2{margin:32px 0 10px}.inflacion .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.inflacion .mes{fill:var(--agua)}.inflacion .banda{fill:transparent}.inflacion g:hover .mes,.inflacion g:focus .mes{fill:var(--sol)}.inflacion g:focus{outline:none}
+.inflacion .valor{fill:var(--ink);font-weight:700}

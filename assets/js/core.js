@@ -290,7 +290,7 @@
           control = `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-campo="${c.id}" value="${esc(mostrarV)}" placeholder="${c.ph || ''}">`;
         }
         const etiqueta = c.tipo === 'opciones' && c.opciones.length <= 4 ? `<label>${c.label}</label>` : `<label for="${id}">${c.label}${c.tipo === 'dinero' ? ` (${pais.moneda})` : c.tipo === 'pct' ? ' (%)' : c.u ? ` (${c.u})` : ''}</label>`;
-        return `<div class="campo">${etiqueta}${control}${c.nota ? `<small>${c.nota}</small>` : ''}</div>`;
+        return `<div class="campo" data-de="${c.id}"${c.cuando && !c.cuando(valoresNum(valores)) ? ' hidden' : ''}>${etiqueta}${control}${c.nota ? `<small>${c.nota}</small>` : ''}</div>`;
       }
 
       function valoresNum(valores) {
@@ -366,8 +366,15 @@
         $('comparar').textContent = escenarios.length > 1 ? T.sinComparar : T.comparar;
       }
 
+      /* Campos que solo aparecen según lo elegido en otro: cuando(valores) */
+      function verCampos(i) {
+        const v = valoresNum(escenarios[i]);
+        def.campos.filter(c => c.cuando).forEach(c => { cont.querySelector(`[data-i="${i}"] [data-de="${c.id}"]`).hidden = !c.cuando(v); });
+      }
+
       function actualizar(i) {
         if (i === 0) guardar(claveValores, escenarios[0]);
+        verCampos(i);
         pintarResultado(i);
         pintarDiferencia();
       }

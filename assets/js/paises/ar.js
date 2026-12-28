@@ -117,7 +117,7 @@
       emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'ar/mercado-pago-comision', 'ar/mercado-pago-costo-mensual', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'general/plazo-fijo'] },
       futuroJubilado: { nombre: 'Me quiero jubilar pronto', calcs: ['ar/jubilacion', 'ar/sueldo-neto'] },
-      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/comparar-dolar', 'ar/dolar-o-plazo-fijo', 'ar/conversor-dolar', 'general/libertad-financiera'] }
+      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'ar/inflacion-entre-fechas', 'ar/comparar-dolar', 'ar/dolar-o-plazo-fijo', 'ar/conversor-dolar', 'general/libertad-financiera'] }
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },
