@@ -42,10 +42,10 @@
     fuentes: [F.auto, F.lgss],
     campos: [din('r', 'Lo que esperas ganar al mes, ya sin gastos', 1100), siNo('dos', '¿Has sido autónomo en los últimos 2 años (3 si tuviste la tarifa)?')],
     calcular(v) {
-      const c = cuotaDe(v.r || 0), t = 80 + 653.59 * 0.01, ok = v.dos === 'no', seg = (v.r || 0) * 0.93 * 14 / 14 * 12 < D.smiAnual;
+      const c = cuotaDe(v.r || 0), t = 80 + 950.98 * 0.01, ok = v.dos === 'no', seg = (v.r || 0) * 0.93 * 12 < D.smiAnual;
       if (!ok) return salida('Cuota al mes', c, [['Cuota normal al año', c * 12]], 'Para tener la tarifa plana no puedes haber sido autónomo en los dos años anteriores, o tres si ya la disfrutaste. Te toca la cuota de tu tramo.');
       return salida('Cuota al mes el primer año', t, [['Cuota normal de tu tramo', c], ['Ahorras el primer año', (c - t) * 12], ['¿Segundo año a 80 €?', seg ? 'Sí, si ganas menos del SMI' : 'No, ganas más del SMI', 'texto'], ['Rendimiento para ese límite', D.smiAnual]],
-        ['Son 80 € más el MEI, que deja la cuota en casi 87 €. Se pide al darte de alta: después ya no se puede.', 'Si durante el segundo año tu beneficio no llega al salario mínimo anual, puedes seguir con la tarifa. Hay que solicitarlo.', 'Varias comunidades devuelven estos 80 €, la llamada «cuota cero».']);
+        ['Son 80 € más el MEI, que deja la cuota en unos 90 €. Se pide al darte de alta: después ya no se puede.', 'Si durante el segundo año tu beneficio no llega al salario mínimo anual, puedes seguir con la tarifa. Hay que solicitarlo.', 'Varias comunidades devuelven estos 80 €, la llamada «cuota cero».']);
     },
     claves: [/tarifa plana/, /hacerme autonomo|darme de alta/], desdeTexto: h => ({ r: h.montos[0] })
   });
