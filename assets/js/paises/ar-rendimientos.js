@@ -1,9 +1,12 @@
 /* Dónde rinde más tu plata: compara billeteras, cuentas remuneradas y plazos fijos con las tasas del día.
-   Tasas: ArgentinaDatos. Los plazos fijos salen del Régimen de Transparencia del BCRA y los fondos, de su valor de cuotaparte.
+   Tasas: ArgentinaDatos. La de los fondos sale de su valor de cuotaparte.
+   El aviso legal del BCRA prohíbe el uso comercial de sus datos sin permiso, aunque su Régimen de Transparencia los deja usar
+   citando la fuente. Ante la duda, CON_BCRA deja afuera los plazos fijos que vienen de ahí.
    La API suma y saca entidades sin avisar: las conocidas tienen nombre propio en CUENTAS y BANCOS, y las nuevas entran igual. */
 (function () {
   'use strict';
   const C = window.Calc, API = 'https://api.argentinadatos.com/v1/finanzas/';
+  const CON_BCRA = false;   // si algún día hay permiso: true, y sumar el BCRA a fuentes, ayuda y aviso
   const HORAS = 3;          // cada cuánto se vuelven a pedir los datos (lo que recomienda ArgentinaDatos)
   const DIAS_VIGENTE = 10;  // una tasa con fecha más vieja no se muestra
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,12 +77,12 @@
     }).filter(Boolean);
   }
   function plazos(lista) {
-    return lista.filter(x => !DUDOSOS.includes(x.entidad) && !/tuplazofijo\.com/.test(x.enlace || '')).map(x => {
+    return lista.filter(x => (CON_BCRA || !/bcra\.gob\.ar/.test(x.logo || '')) && !DUDOSOS.includes(x.entidad) && !/tuplazofijo\.com/.test(x.enlace || '')).map(x => {
       /* Brubank paga según el plan: usamos el gratuito */
       const tasas = (x.tasas || []).filter(t => !t.etiqueta || !/plan (plus|ultra)/i.test(t.etiqueta)).map(t => ({ a: t.montoMinimo || 0, b: t.montoMaximo || Infinity, d1: t.plazoMinDias, d2: t.plazoMaxDias, tna: t.tna * 100 }));
       const cli = (x.tnaClientes || 0) * 100, no = (x.tnaNoClientes || 0) * 100, plan = tasas.length < (x.tasas || []).length;
       const base = plan ? 0 : Math.max(cli, no);
-      return { l: BANCOS[x.entidad] || prolijo(x.entidad), pf: true, base, tasas, web: web(x.enlace), nota: no > cli ? 'Tasa para quienes no son clientes' : no > 0 ? 'Podés hacerlo sin ser cliente' : 'Para clientes' };
+      return { l: BANCOS[x.entidad] || prolijo(x.entidad), pf: true, base, tasas, web: web(x.enlace), nota: !/bcra\.gob\.ar/.test(x.logo || '') ? 'Se hace desde su app' : no > cli ? 'Tasa para quienes no son clientes' : no > 0 ? 'Podés hacerlo sin ser cliente' : 'Para clientes' };
     }).filter(x => x.base > 0 || x.tasas.length);
   }
 
@@ -146,14 +149,14 @@
     corto: 'Poné cuánto tenés y mirá qué banco o billetera paga más hoy, y si le ganás a la inflación.',
     desc: 'Poné cuánto tenés y comparamos las billeteras, las cuentas que pagan intereses y los plazos fijos con las tasas de hoy. También te decimos si le ganás a la inflación.',
     fuentesTitulo: 'De dónde salen las tasas',
-    fuentes: [{ t: 'ArgentinaDatos', url: 'https://argentinadatos.com' }, { t: 'BCRA, Régimen de Transparencia (plazos fijos)', url: 'https://www.bcra.gob.ar/regimen-de-transparencia/' }, { t: 'INDEC (inflación)', url: 'https://www.indec.gob.ar/' }],
-    ayuda: `En las cuentas y billeteras sumamos el interés de cada día. En el plazo fijo usamos la tasa a 30 días y suponemos que lo renovás con los intereses, o un solo plazo más largo si el banco informa esa tasa y conviene más. Lo que pasa el tope de una cuenta lo contamos sin interés, salvo que sepamos cuánto paga. Mercado Pago, Personal Pay, Cocos, Lemon y Pellegrini+ invierten en un fondo: su tasa es la del último día con datos y puede cambiar. Es una selección de entidades, no todas las del país. No es una recomendación de inversión y ninguna empresa nos paga por aparecer.`,
+    fuentes: [{ t: 'ArgentinaDatos', url: 'https://argentinadatos.com' }, { t: 'INDEC (inflación)', url: 'https://www.indec.gob.ar/' }],
+    ayuda: `En las cuentas y billeteras sumamos el interés de cada día. En el plazo fijo usamos la tasa a 30 días y suponemos que lo renovás con los intereses, o un solo plazo más largo si el banco informa esa tasa y conviene más. Lo que pasa el tope de una cuenta lo contamos sin interés, salvo que sepamos cuánto paga. Mercado Pago, Personal Pay, Cocos, Lemon y Pellegrini+ invierten en un fondo: su tasa es la del último día con datos y puede cambiar. Es una selección: no están todos los bancos. No es una recomendación de inversión y ninguna empresa nos paga por aparecer.`,
     campos: [
       { id: 'monto', label: 'Cuánta plata tenés', tipo: 'dinero', valor: 1000000 },
       { id: 'dias', label: 'Cuánto tiempo la dejás', tipo: 'opciones', valor: '30', opciones: [['7', '1 semana'], ['30', '1 mes (30 días)'], ['60', '2 meses (60 días)'], ['90', '3 meses (90 días)'], ['180', '6 meses (180 días)'], ['365', '1 año']] },
       { id: 'mano', label: '¿Puede quedar fija?', tipo: 'opciones', valor: 'todo', opciones: [['todo', 'Sí, puede'], ['libre', 'No, la quiero a mano']], nota: 'En un plazo fijo no la podés sacar antes de que venza.' },
       { id: 'pide', label: 'Cuentas con requisitos', tipo: 'opciones', valor: 'no', opciones: [['no', 'No mostrar'], ['si', 'Mostrar']], nota: 'Por ejemplo, las que piden cobrar el sueldo ahí.' },
-      { id: 'tengo', label: 'Tasa que te pagan hoy (opcional)', tipo: 'pct', valor: '', ph: 'ej. 15', nota: 'La TNA de tu cuenta, para ver cuánto más ganarías.' },
+      { id: 'tengo', label: 'Tasa que te pagan hoy (opcional)', tipo: 'pct', valor: '', ph: 'ej. 15', nota: 'La TNA de tu cuenta o del plazo fijo de tu banco.' },
       { id: 'inf', label: 'Inflación por mes (opcional)', tipo: 'pct', valor: '', ph: 'ej. 2', nota: 'Vacío: el promedio de los últimos 3 meses.' }
     ],
     cargar,
@@ -190,7 +193,7 @@
         principal: { l: `Lo que más rinde: ${esc(nombre(m.o))}. En ${plazo} ganás`, v: m.g },
         filas,
         html: `<div class="explicacion">${exp.map(t => `<p>${t}</p>`).join('')}</div><section class="comparador">${bloque('Billeteras y cuentas', ops.filter(y => !y.o.pf))}${bloque('Plazos fijos', ops.filter(y => y.o.pf))}
-          <p class="aviso">Tasas consultadas el ${cuando}. Las de plazo fijo salen, casi todas, de lo que cada banco informa al BCRA, y no traen fecha. Confirmá la tasa antes de mover la plata.${dias < 30 && !libre ? ' El plazo fijo no aparece porque el mínimo es de 30 días.' : ''}${vivo.sinMP ? ' Hoy no pudimos traer la tasa de Mercado Pago.' : ''}</p></section>`
+          <p class="aviso">Tasas consultadas el ${cuando}. Las de plazo fijo no traen fecha. Confirmá la tasa antes de mover la plata. ¿Tu banco no está? Escribí su tasa arriba, en “Tasa que te pagan hoy”, y la comparamos.${dias < 30 && !libre ? ' El plazo fijo no aparece porque el mínimo es de 30 días.' : ''}${vivo.sinMP ? ' Hoy no pudimos traer la tasa de Mercado Pago.' : ''}</p></section>`
       };
     },
     claves: [/(donde|que banco|que billetera|cual|quien).*(rinde|paga|conviene).*(mas|plata|guardar|poner|dejar)|rinde mas|mejor (tasa|plazo fijo|billetera)|donde (pongo|dejo|invierto|guardo)/],

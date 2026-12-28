@@ -15,7 +15,8 @@ const faq = [
   ['¿Qué quiere decir TNA?', 'Es la tasa nominal anual: lo que pagarían en un año sin sumar los intereses al capital. Para saber cuánto es por 30 días, dividila por 365 y multiplicala por 30. Una TNA de 24 % da casi 2 % por mes.'],
   ['¿Es seguro dejar la plata en una billetera?', 'Depende de dónde quede. En un banco, los depósitos tienen un seguro que devuelve la plata hasta un límite si el banco cierra. Las billeteras como Mercado Pago la ponen en un fondo común de inversión, que es de bajo riesgo pero no tiene ese seguro. Las tasas mucho más altas que el resto merecen más cuidado.'],
   ['¿Por qué la cuenta que más paga no siempre es la primera?', 'Porque muchas pagan esa tasa solo hasta un tope. Si tenés más que eso, lo que sobra gana menos o nada. Por eso ordenamos por la plata que ganás con tu monto y no por la tasa.'],
-  ['¿Puedo hacer un plazo fijo en un banco donde no soy cliente?', 'En muchos sí. Se hace desde la web del banco y la plata sale de tu cuenta de otro banco. En la lista te decimos cuáles lo permiten.'],
+  ['¿Puedo hacer un plazo fijo en un banco donde no soy cliente?', 'En muchos sí. Se hace desde la web del banco y la plata sale de tu cuenta de otro banco.'],
+  ['¿Por qué no está el plazo fijo de mi banco?', 'Mostramos solo los que tenemos de una fuente que podemos publicar. Buscá la tasa en la web de tu banco, escribila en «Tasa que te pagan hoy» y te decimos cuánto ganás.'],
   ['¿Cada cuánto se actualizan las tasas?', 'Las volvemos a pedir cuando entrás, como mucho cada tres horas. Las de los fondos tienen unos días de demora, y al lado de cada una está su fecha.'],
   ['¿Cobran por aparecer en la lista?', 'No. Ninguna empresa nos paga por aparecer ni por estar más arriba. El orden sale de la cuenta.']
 ];
@@ -37,4 +38,4 @@ const html = `<section class="guia" id="guia">
 <ul><li><a href="../general/plazo-fijo.html">Calculadora de plazo fijo</a>, con la tasa que vos quieras.</li><li><a href="mercado-pago-rendimiento.html">Cuánto rinde tu plata en Mercado Pago</a>.</li><li><a href="dolar-o-plazo-fijo.html">¿Dólar o plazo fijo?</a> Hasta dónde tiene que subir el dólar para empatar.</li></ul>
 <h2>Preguntas frecuentes</h2>${faq.map(([p, r]) => `<h3>${p}</h3><p>${r}</p>`).join('')}</section>`;
 const fijo = t => t.replace(/\$ (?=\d)/g, '$\u00a0').replace(/(\d) %/g, '$1\u00a0%'); // que el signo no quede en otro renglón
-module.exports = { 'ar/donde-rinde-mas': { html: fijo(html), faq, meta: 'Compará cuánto pagan hoy Mercado Pago, Ualá, Naranja X, otras billeteras y los plazos fijos de los bancos. Poné tu monto y mirá si le ganás a la inflación.' } };
+module.exports = { 'ar/donde-rinde-mas': { html: fijo(html), faq, meta: 'Compará cuánto pagan hoy Mercado Pago, Ualá, Naranja X, otras billeteras, cuentas y plazos fijos. Poné tu monto y mirá si le ganás a la inflación.' } };
