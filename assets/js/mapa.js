@@ -1,4 +1,4 @@
-/* Mapa interactivo de provincias o departamentos. Necesita Calc.zonas[pais] y window.MapaAR, MapaBO o MapaBR.
+/* Mapa interactivo de provincias o departamentos. Necesita Calc.zonas[pais] y window.MapaAR, MapaBO, MapaMX o MapaBR.
    MapaProvincias.crear(elemento, opciones) -> { elegir(id), capa(id) }
    opciones: pais ('ar' si no se indica), alElegir(id), alPasar(id), enlace(id) (si está, cada provincia es un link), sinCapas */
 (function () {
@@ -13,6 +13,7 @@
   const PAISES = {
     ar: { mapa: () => window.MapaAR, titulo: 'Mapa de la República Argentina. Elegí una provincia.' },
     bo: { mapa: () => window.MapaBO, titulo: 'Mapa del Estado Plurinacional de Bolivia. Elegí un departamento.' },
+    mx: { mapa: () => window.MapaMX, titulo: 'Mapa de México. Elige un estado.', rotulo: p => p.ab, ajuste: { aguascalientes: [0, 3], tlaxcala: [5, 3], morelos: [0, 5], 'ciudad-de-mexico': [0, 3], colima: [-8, 8], queretaro: [0, 6], 'baja-california': [6, 0], 'baja-california-sur': [10, 0], veracruz: [16, 14] } },
     br: { mapa: () => window.MapaBR, titulo: 'Mapa do Brasil. Escolha um estado.', rotulo: p => p.uf, ajuste: { acre: [6, 4], amapa: [0, 4], 'espirito-santo': [16, 4], 'rio-de-janeiro': [14, 12], alagoas: [18, 4], sergipe: [18, 10], pernambuco: [30, 4], paraiba: [24, 4], 'rio-grande-do-norte': [14, 0], goias: [-4, 14], 'distrito-federal': [0, 0], 'santa-catarina': [8, 4], maranhao: [0, 0] } }
   };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
