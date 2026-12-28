@@ -325,6 +325,10 @@ details[open]>summary .ch-n::before{content:"▾"}
 .ch-atajo{display:none;background:var(--sup2);border-radius:10px;padding:12px 14px;color:var(--ink);text-decoration:none}.ch-atajo strong{color:var(--sol)}.ch-atajo span{color:var(--agua);white-space:nowrap}
 #ch-resultado{scroll-margin-top:120px}
 @media(max-width:820px){.ch-panel{grid-template-columns:minmax(0,1fr)}.ch-atajo{display:block}}
+.campo[hidden]{display:none}
+.inflacion{margin:36px 0}.inflacion h2{margin:32px 0 10px}.inflacion .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.inflacion .mes{fill:var(--agua)}.inflacion .banda{fill:transparent}.inflacion g:hover .mes,.inflacion g:focus .mes{fill:var(--sol)}.inflacion g:focus{outline:none}
+.inflacion .valor{fill:var(--ink);font-weight:700}
 .rotulo{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.digitos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .digitos button{min-height:52px;font-size:20px;background:var(--bg);border:1px solid var(--linea);color:var(--ink)}.digitos button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .tilde{display:flex;gap:10px;align-items:center;margin-top:14px}.tilde input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--sol)}

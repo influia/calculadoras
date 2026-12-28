@@ -7,7 +7,10 @@
   /* ---------- Países ---------- */
   const PEGADO = ['pt', 'mx', 'cl']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
+      { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
+      { url: 'ar/alquileres.html', titulo: 'Alquileres e inflación', texto: 'Cuánto vas a pagar desde el próximo aumento de tu contrato, y la inflación mes a mes.' },
+      { url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
     /* Comparte las calculadoras generales, pero tiene página de inicio y textos propios (mx.js) */
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: true, idioma: 'mx', inicio: 'mx/index.html', zonas: { url: 'mx/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true } },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
@@ -298,7 +301,7 @@
           control = `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-campo="${c.id}" value="${esc(mostrarV)}" placeholder="${c.ph || ''}">`;
         }
         const etiqueta = c.tipo === 'opciones' && c.opciones.length <= 4 ? `<label>${c.label}</label>` : `<label for="${id}">${c.label}${c.tipo === 'dinero' ? ` (${pais.moneda})` : c.tipo === 'pct' ? ' (%)' : c.u ? ` (${c.u})` : ''}</label>`;
-        return `<div class="campo">${etiqueta}${control}${c.nota ? `<small>${c.nota}</small>` : ''}</div>`;
+        return `<div class="campo" data-de="${c.id}"${c.cuando && !c.cuando(valoresNum(valores)) ? ' hidden' : ''}>${etiqueta}${control}${c.nota ? `<small>${c.nota}</small>` : ''}</div>`;
       }
 
       function valoresNum(valores) {
@@ -374,8 +377,15 @@
         $('comparar').textContent = escenarios.length > 1 ? T.sinComparar : T.comparar;
       }
 
+      /* Campos que solo aparecen según lo elegido en otro: cuando(valores) */
+      function verCampos(i) {
+        const v = valoresNum(escenarios[i]);
+        def.campos.filter(c => c.cuando).forEach(c => { cont.querySelector(`[data-i="${i}"] [data-de="${c.id}"]`).hidden = !c.cuando(v); });
+      }
+
       function actualizar(i) {
         if (i === 0) guardar(claveValores, escenarios[0]);
+        verCampos(i);
         pintarResultado(i);
         pintarDiferencia();
       }
