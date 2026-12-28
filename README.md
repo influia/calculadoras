@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -72,6 +72,12 @@ de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha 
 Datos y cuentas compartidas en `assets/js/paises/mx.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `mx-trabajo.js`, `mx-imss.js`, `mx-impuestos.js`, `mx-finanzas.js`, `mx-vida.js` y `mx-estados.js`; lo que cambia por estado, en `mx-estados-datos.js`. Guías: `herramientas/guias-mexico.js`. Textos en "tú", con portada propia (`mx/index.html`) que suma las generales. No hay una página por estado: casi todo es federal y quedarían 32 páginas iguales. Un dato sin confirmar en dos fuentes va en `null`.
 
 En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el empleo, montos de Bienestar y becas, ISAI de la CDMX, ISN, hospedaje y tenencia, y si se publicó en el DOF el IVA de 8% de la frontera. Cada mes: Cetes, UDI y precios de CFE.
+
+### Chile
+
+Datos y cuentas compartidas en `assets/js/paises/cl.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cl-trabajo.js`, `cl-pension.js`, `cl-impuestos.js`, `cl-negocios.js`, `cl-finanzas.js`, `cl-vida.js` y `cl-regiones.js`; lo que cambia por región, en `cl-regiones-datos.js`. Páginas: `herramientas/chile.js`; guías: `herramientas/guias-chile.js`. Textos en "tú", con portada propia (`cl/index.html`) que suma las generales. No hay una página por región: casi todo es nacional. El mapa (`cl-mapa.js`) va cortado en tres tramos porque el país es muy largo.
+
+En enero: ingreso mínimo (decreto, a más tardar el 15), asignación familiar y SUF, contribuciones del primer semestre, interés penal del F29. En febrero: PGU y topes imponibles (90 UF y 135,2 UF). En marzo: topes del Fondo de Cesantía Solidario. En agosto: aporte del empleador (4,25%). Cada mes: UTM, UF (`ufDia` cubre del 10/12/2026 al 9/1/2027), IPC, tasa máxima convencional y tasa hipotecaria.
 
 ### Brasil
 
