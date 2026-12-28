@@ -105,7 +105,7 @@
       if (n == null || (typeof n === 'number' && !isFinite(n))) return '—';
       const p = Calc.pais(paisId);
       if (f === 'texto') return esc(n);
-      if (f === 'pct') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 }) + ' %';
+      if (f === 'pct') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 }) + (p.idioma === 'pt' ? '%' : ' %');
       if (f === 'num') return n.toLocaleString(p.locale, { maximumFractionDigits: Math.abs(n) < 1 && n !== 0 ? 6 : 2 });
       if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -347,7 +347,7 @@
         const d = b.principal.v - a.principal.v;
         const f = a.principal.f || 'dinero';
         const pct = a.principal.v ? (d / Math.abs(a.principal.v)) * 100 : null;
-        const variacion = pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString(T.locale, { maximumFractionDigits: 1 })} %)` : '';
+        const variacion = pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString(T.locale, { maximumFractionDigits: 1 })}${pais.idioma === 'pt' ? '' : ' '}%)` : '';
         caja.innerHTML = `<div class="diferencia">${d === 0 ? T.iguales : T.diferencia(a.principal.l.replace(/ ·.*/, ''), mostrar(Math.abs(d), f) + (a.principal.u ? ' ' + a.principal.u : ''), d > 0, variacion)}</div>`;
       }
 

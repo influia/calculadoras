@@ -136,13 +136,13 @@
     id: 'salario-liquido', prioridad: 9, titulo: 'Calculadora de salário líquido', corto: 'Quanto cai na conta depois do INSS e do Imposto de Renda.',
     desc: 'Informe o salário bruto e veja o desconto do INSS, o Imposto de Renda e quanto você recebe na mão.',
     fuentes: [F.inss, F.irrf, F.ir],
-    ayuda: `O INSS é calculado por faixas, de 7,5 % a 14 %, até o teto de ${$f(D.teto)}. O IR usa a tabela mensal, com o maior desconto entre as suas deduções e o simplificado de ${$f(D.ir.simplificado)}, e depois a redução da Lei 15.270/2025, que zera o imposto até R$ 5.000. ${avisoTabela}`,
+    ayuda: `O INSS é calculado por faixas, de 7,5% a 14%, até o teto de ${$f(D.teto)}. O IR usa a tabela mensal, com o maior desconto entre as suas deduções e o simplificado de ${$f(D.ir.simplificado)}, e depois a redução da Lei 15.270/2025, que zera o imposto até R$ 5.000. ${avisoTabela}`,
     campos: [din('bruto', 'Salário bruto', 4000), num('dep', 'Dependentes no Imposto de Renda', 0), din('outros', 'Outros descontos', 0, 'Vale-transporte, plano de saúde, pensão descontada em folha…')],
     calcular(v) {
       if (!(v.bruto > 0)) return erro('Informe o salário bruto.');
       const o = Math.max(0, v.outros || 0), r = liquido(v.bruto, inteiro(v.dep), o);
       return saida('Salário líquido', r.liquido, [['Salário bruto', v.bruto], ['INSS', -r.inss], ['Imposto de Renda', 0 - r.ir], o && ['Outros descontos', -o], ['FGTS (a empresa deposita à parte)', v.bruto * D.fgts]],
-        [`De ${$f(v.bruto)} você recebe <strong>${$f(r.liquido)}</strong>, ou ${n(r.liquido / v.bruto * 100, 1)} % do bruto.`, r.ir === 0 ? 'Você não paga Imposto de Renda na fonte com esse salário.' : r.r.reducao ? `A redução da nova lei diminui seu imposto em ${$f(r.r.reducao)} por mês.` : 'Acima de R$ 7.350 por mês não há redução do imposto.'],
+        [`De ${$f(v.bruto)} você recebe <strong>${$f(r.liquido)}</strong>, ou ${n(r.liquido / v.bruto * 100, 1)}% do bruto.`, r.ir === 0 ? 'Você não paga Imposto de Renda na fonte com esse salário.' : r.r.reducao ? `A redução da nova lei diminui seu imposto em ${$f(r.r.reducao)} por mês.` : 'Acima de R$ 7.350 por mês não há redução do imposto.'],
         { barra: [['Líquido', r.liquido, COR.a], ['INSS', r.inss, COR.c], ['Imposto de Renda', r.ir, COR.b]] });
     },
     claves: [/salario liquido|quanto (sobra|recebo|cai|fica)|liquido|na mao|ganho/], desdeTexto: h => ({ bruto: h.montos[0], dep: h.hijos || undefined })
@@ -165,13 +165,13 @@
   T({
     id: 'desconto-inss', prioridad: 6, titulo: 'Desconto do INSS no salário', corto: 'O INSS faixa por faixa e a alíquota que você paga de verdade.',
     desc: 'Veja quanto do seu salário vai para o INSS, em cada faixa, e qual é a sua alíquota efetiva.',
-    fuentes: [F.inss], ayuda: `Cada parte do salário paga a alíquota da sua faixa: 7,5 %, 9 %, 12 % e 14 %. Acima do teto de ${$f(D.teto)} não há desconto. ${avisoTabela}`,
+    fuentes: [F.inss], ayuda: `Cada parte do salário paga a alíquota da sua faixa: 7,5%, 9%, 12% e 14%. Acima do teto de ${$f(D.teto)} não há desconto. ${avisoTabela}`,
     campos: [din('sal', 'Salário bruto', 3500), op('tipo', 'Seu vínculo', 'clt', [['clt', 'CLT, doméstico ou avulso'], ['pro', 'Sócio ou autônomo que presta serviço a empresa']])],
     calcular(v) {
       if (!(v.sal > 0)) return erro('Informe o salário.');
-      if (v.tipo === 'pro') { const x = Math.min(v.sal, D.teto) * 0.11; return saida('Desconto do INSS', x, [['Base de cálculo', Math.min(v.sal, D.teto)], ['Alíquota', 11, 'pct']], `Quem recebe pró-labore ou presta serviço a uma empresa paga 11 % até o teto: <strong>${$f(x)}</strong>.`); }
-      let de = 0; const fs = D.inss.map(([ate, a]) => { const p = Math.max(0, Math.min(v.sal, ate) - de); const r = [`${n(a * 100, 1)} % sobre ${$f(p)}`, p * a]; de = ate; return p > 0 && r; }), t = inss(v.sal);
-      return saida('Desconto do INSS', t, [...fs, ['Alíquota efetiva', t / v.sal * 100, 'pct']], [`Você paga <strong>${$f(t)}</strong> por mês, o que equivale a ${n(t / v.sal * 100)} % do salário.`, v.sal >= D.teto ? `Você já está no teto: o desconto não sobe mais, mesmo com aumento.` : `O desconto máximo é de ${$f(inss(D.teto))}.`]);
+      if (v.tipo === 'pro') { const x = Math.min(v.sal, D.teto) * 0.11; return saida('Desconto do INSS', x, [['Base de cálculo', Math.min(v.sal, D.teto)], ['Alíquota', 11, 'pct']], `Quem recebe pró-labore ou presta serviço a uma empresa paga 11% até o teto: <strong>${$f(x)}</strong>.`); }
+      let de = 0; const fs = D.inss.map(([ate, a]) => { const p = Math.max(0, Math.min(v.sal, ate) - de); const r = [`${n(a * 100, 1)}% sobre ${$f(p)}`, p * a]; de = ate; return p > 0 && r; }), t = inss(v.sal);
+      return saida('Desconto do INSS', t, [...fs, ['Alíquota efetiva', t / v.sal * 100, 'pct']], [`Você paga <strong>${$f(t)}</strong> por mês, o que equivale a ${n(t / v.sal * 100)}% do salário.`, v.sal >= D.teto ? `Você já está no teto: o desconto não sobe mais, mesmo com aumento.` : `O desconto máximo é de ${$f(inss(D.teto))}.`]);
     },
     claves: [/desconto (do |de )?inss|\binss\b/], desdeTexto: h => ({ sal: h.montos[0] })
   });
@@ -185,7 +185,7 @@
       if (!(v.bruto > 0)) return erro('Informe o rendimento do mês.');
       const i = inss(v.bruto), ded = i + inteiro(v.dep) * D.ir.dependente + Math.max(0, v.pensao || 0), r = irrf(v.bruto, ded);
       return saida('Imposto retido no mês', r.imposto, [['INSS', i], [r.simplificado ? 'Desconto simplificado usado' : 'Deduções usadas', Math.max(ded, D.ir.simplificado)], ['Base de cálculo', r.base], ['Imposto pela tabela', r.tabela], ['Redução da Lei 15.270', 0 - r.reducao], ['Alíquota efetiva', r.imposto / v.bruto * 100, 'pct']],
-        [r.imposto > 0 ? `Seu desconto é de <strong>${$f(r.imposto)}</strong>, ${n(r.imposto / v.bruto * 100, 1)} % do que você ganha.` : 'Com esse rendimento <strong>você não paga IR</strong> na fonte.', r.imposto && r.aliq ? `A alíquota de ${n(r.aliq * 100, 1)} % vale só para a parte da base que está na última faixa.` : '']);
+        [r.imposto > 0 ? `Seu desconto é de <strong>${$f(r.imposto)}</strong>, ${n(r.imposto / v.bruto * 100, 1)}% do que você ganha.` : 'Com esse rendimento <strong>você não paga IR</strong> na fonte.', r.imposto && r.aliq ? `A alíquota de ${n(r.aliq * 100, 1)}% vale só para a parte da base que está na última faixa.` : '']);
     },
     claves: [/irrf|imposto de renda (no|do) salario|ir na fonte|retido/], desdeTexto: h => ({ bruto: h.montos[0], dep: h.hijos || undefined })
   });
@@ -227,7 +227,7 @@
   T({
     id: 'rescisao', prioridad: 10, titulo: 'Calculadora de rescisão', corto: 'Quanto você recebe ao sair do emprego, em cada tipo de demissão.',
     desc: 'Calcule saldo de salário, aviso prévio, 13º, férias e multa do FGTS na demissão sem justa causa, no acordo, no pedido de demissão e na justa causa.',
-    fuentes: [F.clt, F.aviso, F.fgts, F.inss], ayuda: `Saldo = salário ÷ 30 × dias trabalhados no mês. O aviso é de 30 dias mais 3 por ano completo, até 90, e quando é indenizado conta para o 13º e as férias. A multa é de 40 % do FGTS (20 % no acordo). Se não souber o saldo, deixe zero e estimamos 8 % do salário atual por mês. ${avisoTabela}`,
+    fuentes: [F.clt, F.aviso, F.fgts, F.inss], ayuda: `Saldo = salário ÷ 30 × dias trabalhados no mês. O aviso é de 30 dias mais 3 por ano completo, até 90, e quando é indenizado conta para o 13º e as férias. A multa é de 40% do FGTS (20% no acordo). Se não souber o saldo, deixe zero e estimamos 8% do salário atual por mês. ${avisoTabela}`,
     campos: [din('sal', 'Último salário bruto', 3000), op('tipo', 'Tipo de saída', 'sem', [['sem', 'Demissão sem justa causa'], ['acordo', 'Acordo entre as partes'], ['pedido', 'Pedido de demissão'], ['com', 'Demissão por justa causa']]), dt('ini', 'Data de admissão', '2023-03-01'), dt('fim', 'Último dia de trabalho', '2027-01-15'), op('aviso', 'Aviso prévio', 'ind', [['ind', 'Indenizado (não trabalhado)'], ['trab', 'Trabalhado ou dispensado']]), num('venc', 'Períodos de férias vencidas', 0), din('fgts', 'Saldo do FGTS desta empresa', 0, 'Está no aplicativo FGTS. Com zero, fazemos uma estimativa.')],
     calcular(v) {
       const a = parse(v.ini), b = parse(v.fim); if (!(v.sal > 0) || !a || !b || b <= a) return erro('Confira o salário e as datas.');
@@ -240,8 +240,8 @@
       const taxa = sem ? 0.4 : acordo ? 0.2 : 0, multa = (sf + dep) * taxa, i1 = inss(saldo), i2 = inss(t13), ir = irrf(saldo, i1).imposto + irrf(t13, i2).imposto;
       const tot = saldo + aviso + t13 + fp + fv - i1 - i2 - ir - desc;
       const saque = sem ? sf + dep : acordo ? (sf + dep) * 0.8 : 0;
-      return saida('Rescisão líquida, com a multa do FGTS', tot + multa, [['Saldo de salário', saldo], aviso && [`Aviso prévio indenizado (${n(da, 0)} dias)`, aviso], desc && ['Desconto do aviso não cumprido', -desc], !justa && [`13º proporcional (${k13 + virou}/12)`, t13], kf && [`Férias proporcionais com 1/3 (${kf}/12)`, fp], fv && ['Férias vencidas com 1/3', fv], ['INSS e Imposto de Renda', 0 - i1 - i2 - ir], ['Total pago pela empresa', tot], taxa && [`Multa de ${taxa * 100} % do FGTS`, multa], saque && [`Saldo do FGTS que você pode sacar${v.fgts > 0 ? '' : ' (estimado)'}`, saque]],
-        [`Você recebe <strong>${$f(tot + multa)}</strong>: ${$f(tot)} da empresa${taxa ? ` e ${$f(multa)} de multa, depositados na conta do FGTS` : ''}.`, 'A empresa tem 10 dias corridos depois do fim do contrato para pagar.', sem ? 'Se você aderiu ao saque-aniversário, em regra saca só a multa, não o saldo.' : acordo ? 'No acordo você saca 80 % do FGTS e não tem seguro-desemprego.' : 'Nesse tipo de saída não há multa, saque do FGTS nem seguro-desemprego.']);
+      return saida('Rescisão líquida, com a multa do FGTS', tot + multa, [['Saldo de salário', saldo], aviso && [`Aviso prévio indenizado (${n(da, 0)} dias)`, aviso], desc && ['Desconto do aviso não cumprido', -desc], !justa && [`13º proporcional (${k13 + virou}/12)`, t13], kf && [`Férias proporcionais com 1/3 (${kf}/12)`, fp], fv && ['Férias vencidas com 1/3', fv], ['INSS e Imposto de Renda', 0 - i1 - i2 - ir], ['Total pago pela empresa', tot], taxa && [`Multa de ${taxa * 100}% do FGTS`, multa], saque && [`Saldo do FGTS que você pode sacar${v.fgts > 0 ? '' : ' (estimado)'}`, saque]],
+        [`Você recebe <strong>${$f(tot + multa)}</strong>: ${$f(tot)} da empresa${taxa ? ` e ${$f(multa)} de multa, depositados na conta do FGTS` : ''}.`, 'A empresa tem 10 dias corridos depois do fim do contrato para pagar.', sem ? 'Se você aderiu ao saque-aniversário, em regra saca só a multa, não o saldo.' : acordo ? 'No acordo você saca 80% do FGTS e não tem seguro-desemprego.' : 'Nesse tipo de saída não há multa, saque do FGTS nem seguro-desemprego.']);
     },
     claves: [/rescis|demit|demiss|mandad[oa] embora|justa causa/], desdeTexto: h => ({ sal: h.montos[0], tipo: /pedi|pedido/.test(h.texto) ? 'pedido' : /acordo/.test(h.texto) ? 'acordo' : /justa causa/.test(h.texto) && !/sem justa/.test(h.texto) ? 'com' : undefined })
   });
@@ -260,14 +260,14 @@
   });
 
   T({
-    id: 'horas-extras', prioridad: 8, titulo: 'Calculadora de horas extras', corto: 'Horas extras a 50 % e 100 %, com o descanso semanal.',
+    id: 'horas-extras', prioridad: 8, titulo: 'Calculadora de horas extras', corto: 'Horas extras a 50% e 100%, com o descanso semanal.',
     desc: 'Calcule o valor da sua hora com a jornada nova de 42 horas, das horas extras e do reflexo no descanso semanal.',
-    fuentes: [F.clt, F.jornada, F.dsr], ayuda: 'Hora normal = salário ÷ horas do mês (210 para 42 horas por semana, 200 para 40). A extra vale pelo menos 50 % a mais, e 100 % em domingos e feriados não compensados. O reflexo no descanso é o total das extras ÷ dias úteis × dias de descanso. Sua convenção coletiva pode prever adicionais maiores.',
-    campos: [din('sal', 'Salário bruto', 3000), op('jor', 'Jornada', '42', D.jornadas), num('h50', 'Horas extras a 50 %', 10, 'horas'), num('h100', 'Horas extras a 100 %', 0, 'horas'), num('uteis', 'Dias trabalhados no mês', 21, 'dias'), num('desc', 'Dias de descanso e feriados', 9, 'dias')],
+    fuentes: [F.clt, F.jornada, F.dsr], ayuda: 'Hora normal = salário ÷ horas do mês (210 para 42 horas por semana, 200 para 40). A extra vale pelo menos 50% a mais, e 100% em domingos e feriados não compensados. O reflexo no descanso é o total das extras ÷ dias úteis × dias de descanso. Sua convenção coletiva pode prever adicionais maiores.',
+    campos: [din('sal', 'Salário bruto', 3000), op('jor', 'Jornada', '42', D.jornadas), num('h50', 'Horas extras a 50%', 10, 'horas'), num('h100', 'Horas extras a 100%', 0, 'horas'), num('uteis', 'Dias trabalhados no mês', 21, 'dias'), num('desc', 'Dias de descanso e feriados', 9, 'dias')],
     calcular(v) {
       if (!(v.sal > 0)) return erro('Informe o salário.');
       const h = v.sal / horasMes(v.jor), a = h * 1.5 * (v.h50 || 0), b = h * 2 * (v.h100 || 0), dsr = v.uteis > 0 ? (a + b) / v.uteis * (v.desc || 0) : 0, t = a + b + dsr;
-      return saida('Total das horas extras', t, [['Valor da hora normal', h], ['Hora extra a 50 %', h * 1.5], ['Horas a 50 %', a], b && ['Horas a 100 %', b], ['Reflexo no descanso semanal', dsr]], [`Você recebe <strong>${$f(t)}</strong> brutos a mais no mês.`, v.jor === '42' ? `Com a jornada de 42 horas sua hora vale ${$f(h)}. Antes, com 44 horas, valia ${$f(v.sal / 220)}.` : 'Esse valor entra no cálculo do INSS, do IR, do FGTS, das férias e do 13º.']);
+      return saida('Total das horas extras', t, [['Valor da hora normal', h], ['Hora extra a 50%', h * 1.5], ['Horas a 50%', a], b && ['Horas a 100%', b], ['Reflexo no descanso semanal', dsr]], [`Você recebe <strong>${$f(t)}</strong> brutos a mais no mês.`, v.jor === '42' ? `Com a jornada de 42 horas sua hora vale ${$f(h)}. Antes, com 44 horas, valia ${$f(v.sal / 220)}.` : 'Esse valor entra no cálculo do INSS, do IR, do FGTS, das férias e do 13º.']);
     },
     claves: [/horas? extras?/], desdeTexto: h => ({ sal: h.montos[0], h50: h.horas })
   });
@@ -288,8 +288,8 @@
   T({
     id: 'adicional-noturno', prioridad: 8, titulo: 'Calculadora de adicional noturno', corto: 'Quanto você ganha a mais por trabalhar à noite.',
     desc: 'Calcule o adicional noturno urbano ou rural, com a hora reduzida de 52 minutos e 30 segundos.',
-    fuentes: [F.clt, F.jornada], ayuda: 'Na cidade, o trabalho das 22h às 5h paga pelo menos 20 % a mais, e cada 52 minutos e 30 segundos contam como uma hora. No campo o adicional é de 25 % e a hora é normal.',
-    campos: [din('sal', 'Salário bruto', 2500), op('jor', 'Jornada', '42', D.jornadas), num('h', 'Horas de relógio à noite no mês', 100, 'horas'), op('area', 'Trabalho', 'urb', [['urb', 'Urbano (20 %)'], ['rur', 'Rural (25 %)']])],
+    fuentes: [F.clt, F.jornada], ayuda: 'Na cidade, o trabalho das 22h às 5h paga pelo menos 20% a mais, e cada 52 minutos e 30 segundos contam como uma hora. No campo o adicional é de 25% e a hora é normal.',
+    campos: [din('sal', 'Salário bruto', 2500), op('jor', 'Jornada', '42', D.jornadas), num('h', 'Horas de relógio à noite no mês', 100, 'horas'), op('area', 'Trabalho', 'urb', [['urb', 'Urbano (20%)'], ['rur', 'Rural (25%)']])],
     calcular(v) {
       if (!(v.sal > 0) || !(v.h > 0)) return erro('Informe o salário e as horas.');
       const h = v.sal / horasMes(v.jor), urb = v.area === 'urb', ht = urb ? v.h * 60 / 52.5 : v.h, a = h * ht * (urb ? 0.2 : 0.25);
@@ -308,18 +308,18 @@
   });
 
   T({
-    id: 'insalubridade', prioridad: 8, titulo: 'Adicional de insalubridade', corto: '10 %, 20 % ou 40 % do salário mínimo, conforme o grau.',
+    id: 'insalubridade', prioridad: 8, titulo: 'Adicional de insalubridade', corto: '10%, 20% ou 40% do salário mínimo, conforme o grau.',
     desc: 'Calcule o adicional de insalubridade de grau mínimo, médio ou máximo e compare com o de periculosidade.',
-    fuentes: [F.clt, F.sm], ayuda: `A CLT prevê 10 %, 20 % ou 40 % sobre o salário mínimo, hoje ${$f(D.sm)}. Algumas convenções coletivas usam o piso da categoria. O grau é definido por laudo. Não se acumula com periculosidade: o trabalhador escolhe o maior.`,
-    campos: [op('grau', 'Grau', '0.2', [['0.1', 'Mínimo (10 %)'], ['0.2', 'Médio (20 %)'], ['0.4', 'Máximo (40 %)']]), din('base', 'Base de cálculo', D.sm, 'Salário mínimo ou o piso da convenção.'), din('sal', 'Seu salário-base', 2500)],
-    calcular(v) { if (!(v.base > 0)) return erro('Informe a base de cálculo.'); const a = v.base * +v.grau, p = (v.sal || 0) * 0.3; return saida('Adicional por mês', a, [['Salário com o adicional', (v.sal || 0) + a], ['Periculosidade (30 % do salário), se fosse o caso', p]], [`Você recebe <strong>${$f(a)}</strong> a mais por mês.`, p > a ? 'Se a sua atividade também for perigosa, o adicional de periculosidade é maior: vale pedir a comparação.' : '']); },
+    fuentes: [F.clt, F.sm], ayuda: `A CLT prevê 10%, 20% ou 40% sobre o salário mínimo, hoje ${$f(D.sm)}. Algumas convenções coletivas usam o piso da categoria. O grau é definido por laudo. Não se acumula com periculosidade: o trabalhador escolhe o maior.`,
+    campos: [op('grau', 'Grau', '0.2', [['0.1', 'Mínimo (10%)'], ['0.2', 'Médio (20%)'], ['0.4', 'Máximo (40%)']]), din('base', 'Base de cálculo', D.sm, 'Salário mínimo ou o piso da convenção.'), din('sal', 'Seu salário-base', 2500)],
+    calcular(v) { if (!(v.base > 0)) return erro('Informe a base de cálculo.'); const a = v.base * +v.grau, p = (v.sal || 0) * 0.3; return saida('Adicional por mês', a, [['Salário com o adicional', (v.sal || 0) + a], ['Periculosidade (30% do salário), se fosse o caso', p]], [`Você recebe <strong>${$f(a)}</strong> a mais por mês.`, p > a ? 'Se a sua atividade também for perigosa, o adicional de periculosidade é maior: vale pedir a comparação.' : '']); },
     claves: [/insalubr/], desdeTexto: h => ({ sal: h.montos[0], grau: /maxim/.test(h.texto) ? '0.4' : /minim[oa] grau|grau minimo/.test(h.texto) ? '0.1' : undefined })
   });
 
   T({
-    id: 'periculosidade', prioridad: 8, titulo: 'Adicional de periculosidade', corto: 'Os 30 % sobre o salário e o efeito no líquido.',
-    desc: 'Calcule o adicional de 30 % para quem trabalha com risco e quanto dele chega na sua conta.',
-    fuentes: [F.clt, F.inss, F.ir], ayuda: 'São 30 % sobre o salário-base, sem gratificações, prêmios ou PLR. Vale para inflamáveis, explosivos, energia elétrica, segurança patrimonial e trabalho com moto, conforme as normas do Ministério do Trabalho.',
+    id: 'periculosidade', prioridad: 8, titulo: 'Adicional de periculosidade', corto: 'Os 30% sobre o salário e o efeito no líquido.',
+    desc: 'Calcule o adicional de 30% para quem trabalha com risco e quanto dele chega na sua conta.',
+    fuentes: [F.clt, F.inss, F.ir], ayuda: 'São 30% sobre o salário-base, sem gratificações, prêmios ou PLR. Vale para inflamáveis, explosivos, energia elétrica, segurança patrimonial e trabalho com moto, conforme as normas do Ministério do Trabalho.',
     campos: [din('sal', 'Salário-base', 2800)],
     calcular(v) { if (!(v.sal > 0)) return erro('Informe o salário.'); const a = v.sal * 0.3, l = liquido(v.sal + a).liquido - liquido(v.sal).liquido; return saida('Adicional por mês', a, [['Salário bruto com o adicional', v.sal + a], ['Aumento no líquido', l], ['No 13º e nas férias, por ano', a * 7 / 3 - a], ['FGTS a mais por mês', a * D.fgts]], `O adicional é de <strong>${$f(a)}</strong> brutos, e ${$f(l)} chegam na sua conta depois do INSS e do IR.`); },
     claves: [/periculos/], desdeTexto: h => ({ sal: h.montos[0] })
@@ -328,7 +328,7 @@
   T({
     id: 'seguro-desemprego', prioridad: 11, titulo: 'Calculadora de seguro-desemprego', corto: 'O valor da parcela e quantas você recebe.',
     desc: 'Calcule o valor e o número de parcelas do seguro-desemprego a partir dos seus últimos salários e do tempo de trabalho.',
-    fuentes: [F.seguro, F.sm], ayuda: `Usa a média dos três últimos salários. Até ${$f(D.seguro.f1)}: 80 %. Até ${$f(D.seguro.f2)}: ${$f(D.seguro.base2)} mais 50 % do que passar de ${$f(D.seguro.f1)}. Acima disso, ${$f(D.seguro.teto)}. Faixas de 2026: as de 2027 saem em janeiro. A parcela nunca é menor que o salário mínimo (${$f(D.sm)} em 2027).`,
+    fuentes: [F.seguro, F.sm], ayuda: `Usa a média dos três últimos salários. Até ${$f(D.seguro.f1)}: 80%. Até ${$f(D.seguro.f2)}: ${$f(D.seguro.base2)} mais 50% do que passar de ${$f(D.seguro.f1)}. Acima disso, ${$f(D.seguro.teto)}. Faixas de 2026: as de 2027 saem em janeiro. A parcela nunca é menor que o salário mínimo (${$f(D.sm)} em 2027).`,
     campos: [din('sal', 'Média dos 3 últimos salários', 2500), num('meses', 'Meses com carteira nos últimos 36', 24, 'meses'), op('ped', 'Qual é este pedido', '1', [['1', 'Primeiro'], ['2', 'Segundo'], ['3', 'Terceiro ou mais']])],
     calcular(v) {
       if (!(v.sal > 0)) return erro('Informe a média dos salários.');
@@ -342,19 +342,19 @@
   T({
     id: 'saldo-fgts', prioridad: 7, titulo: 'Calculadora de FGTS', corto: 'Quanto você acumula no FGTS com o passar dos meses.',
     desc: 'Estime o saldo do seu FGTS com os depósitos mensais, o do 13º e das férias e o rendimento da conta.',
-    fuentes: [F.fgts], ayuda: 'A empresa deposita 8 % do salário, do 13º e do terço de férias (2 % para aprendiz). A conta rende 3 % ao ano mais TR. Não inclui a distribuição anual de lucros, que aumenta o rendimento.',
-    campos: [din('sal', 'Salário bruto', 3000), num('meses', 'Meses de trabalho', 36, 'meses'), din('ini', 'Saldo que você já tem', 0), pct('tr', 'TR ao mês', 0.17), op('tipo', 'Contrato', '0.08', [['0.08', 'CLT (8 %)'], ['0.02', 'Jovem aprendiz (2 %)']])],
+    fuentes: [F.fgts], ayuda: 'A empresa deposita 8% do salário, do 13º e do terço de férias (2% para aprendiz). A conta rende 3% ao ano mais TR. Não inclui a distribuição anual de lucros, que aumenta o rendimento.',
+    campos: [din('sal', 'Salário bruto', 3000), num('meses', 'Meses de trabalho', 36, 'meses'), din('ini', 'Saldo que você já tem', 0), pct('tr', 'TR ao mês', 0.17), op('tipo', 'Contrato', '0.08', [['0.08', 'CLT (8%)'], ['0.02', 'Jovem aprendiz (2%)']])],
     calcular(v) {
       const k = Math.min(600, inteiro(v.meses)); if (!(v.sal > 0) || !k) return erro('Informe o salário e os meses.');
       const i = 0.03 / 12 + (v.tr || 0) / 100, dep = v.sal * +v.tipo; let s = Math.max(0, v.ini || 0), tot = 0; for (let m = 1; m <= k; m++) { const d = dep * (m % 12 === 0 ? 1 + 4 / 3 : 1); s = s * (1 + i) + d; tot += d; }
-      return saida('Saldo estimado', s, [['Depósito mensal', dep], ['Total depositado', tot], ['Rendimento', s - tot - Math.max(0, v.ini || 0)], ['Multa de 40 % se for demitido', s * 0.4]], `Em ${k} meses você teria cerca de <strong>${$f(s)}</strong>. O FGTS não é descontado do seu salário: a empresa paga à parte.`);
+      return saida('Saldo estimado', s, [['Depósito mensal', dep], ['Total depositado', tot], ['Rendimento', s - tot - Math.max(0, v.ini || 0)], ['Multa de 40% se for demitido', s * 0.4]], `Em ${k} meses você teria cerca de <strong>${$f(s)}</strong>. O FGTS não é descontado do seu salário: a empresa paga à parte.`);
     },
     claves: [/fgts/], desdeTexto: h => ({ sal: h.montos[0], meses: h.meses || (h.anios ? h.anios * 12 : undefined) })
   });
 
   T({
-    id: 'multa-fgts', prioridad: 9, titulo: 'Multa de 40 % do FGTS', corto: 'Quanto a empresa paga de multa e quanto você saca.',
-    desc: 'Calcule a multa de 40 % na demissão sem justa causa ou de 20 % no acordo e quanto dá para sacar.',
+    id: 'multa-fgts', prioridad: 9, titulo: 'Multa de 40% do FGTS', corto: 'Quanto a empresa paga de multa e quanto você saca.',
+    desc: 'Calcule a multa de 40% na demissão sem justa causa ou de 20% no acordo e quanto dá para sacar.',
     fuentes: [F.fgts, F.clt], ayuda: 'A multa incide sobre tudo o que a empresa depositou durante o contrato, com correção, mesmo que você já tenha sacado uma parte. Quem está no saque-aniversário recebe a multa, mas em regra não saca o saldo na demissão.',
     campos: [din('dep', 'Total depositado pela empresa, corrigido', 12000), din('saldo', 'Saldo atual na conta', 12000), op('tipo', 'Tipo de saída', 'sem', [['sem', 'Sem justa causa'], ['acordo', 'Acordo']]), simNao('aniv', 'Aderiu ao saque-aniversário?')],
     calcular(v) { if (!(v.dep > 0)) return erro('Informe o total depositado.'); const t = v.tipo === 'sem' ? 0.4 : 0.2, m = v.dep * t, sq = v.aniv === 'sim' ? 0 : (v.saldo || 0) * (t === 0.4 ? 1 : 0.8); return saida('Multa do FGTS', m, [['Saldo que pode sacar', sq], ['Total na mão', m + sq], (v.saldo || 0) - sq > 0 && ['Fica na conta', v.saldo - sq]], [`A empresa deve <strong>${$f(m)}</strong> de multa.`, v.aniv === 'sim' ? 'O saldo continua na conta e segue rendendo.' : '']); },
@@ -365,13 +365,13 @@
   T({
     id: 'saque-aniversario', prioridad: 10, titulo: 'Calculadora de saque-aniversário do FGTS', corto: 'Quanto você saca por ano e o que perde se for demitido.',
     desc: 'Calcule a parcela anual do saque-aniversário, os próximos anos e o que fica bloqueado em caso de demissão.',
-    fuentes: [F.saque, F.fgts], ayuda: 'Cada faixa de saldo tem uma alíquota (de 50 % a 5 %) e uma parcela adicional fixa. O saque fica disponível do primeiro dia útil do mês do aniversário até o fim do segundo mês seguinte.',
+    fuentes: [F.saque, F.fgts], ayuda: 'Cada faixa de saldo tem uma alíquota (de 50% a 5%) e uma parcela adicional fixa. O saque fica disponível do primeiro dia útil do mês do aniversário até o fim do segundo mês seguinte.',
     campos: [din('saldo', 'Saldo total do FGTS', 10000), din('sal', 'Salário bruto atual', 3000)],
     calcular(v) {
       if (!(v.saldo > 0)) return erro('Informe o saldo do FGTS.');
       const p = s => { const f = SAQUE.find(x => s <= x[0]); return s * f[1] + f[2]; }; let s = v.saldo; const anos = []; for (let k = 1; k <= 3; k++) { const q = p(s); anos.push([`${k}º ano`, q]); s = (s - q) * 1.05 + (v.sal || 0) * D.fgts * 13.33; }
       const q = p(v.saldo);
-      return saida('Saque deste ano', q, [['Parte do saldo', q / v.saldo * 100, 'pct'], ['Fica na conta', v.saldo - q], ...anos.slice(1).map(a => [`Saque estimado no ${a[0]}`, a[1]])], [`Você pode sacar <strong>${$f(q)}</strong> no mês do seu aniversário.`, `Em troca, se for demitido sem justa causa recebe a multa de 40 %, mas em regra os ${$f(v.saldo - q)} restantes ficam na conta. Para voltar ao saque-rescisão há uma espera de 25 meses.`]);
+      return saida('Saque deste ano', q, [['Parte do saldo', q / v.saldo * 100, 'pct'], ['Fica na conta', v.saldo - q], ...anos.slice(1).map(a => [`Saque estimado no ${a[0]}`, a[1]])], [`Você pode sacar <strong>${$f(q)}</strong> no mês do seu aniversário.`, `Em troca, se for demitido sem justa causa recebe a multa de 40%, mas em regra os ${$f(v.saldo - q)} restantes ficam na conta. Para voltar ao saque-rescisão há uma espera de 25 meses.`]);
     },
     claves: [/saque ?-? ?aniversario/], desdeTexto: h => ({ saldo: h.montos[0] })
   });
@@ -388,18 +388,18 @@
   T({
     id: 'plr', prioridad: 9, titulo: 'Imposto de Renda na PLR', corto: 'Quanto sobra da participação nos lucros.',
     desc: 'A PLR tem uma tabela própria de Imposto de Renda, anual e separada do salário. Calcule quanto você recebe.',
-    fuentes: [F.plr], ayuda: `Isento até ${$f(D.plr[0][0])} por ano. Depois, 7,5 %, 15 %, 22,5 % e 27,5 % por faixas. A empresa soma todas as PLRs pagas no ano. Não há desconto de INSS nem FGTS. A redução do IR até R$ 7.350 vale para o salário, não para esta tabela.`,
+    fuentes: [F.plr], ayuda: `Isento até ${$f(D.plr[0][0])} por ano. Depois, 7,5%, 15%, 22,5% e 27,5% por faixas. A empresa soma todas as PLRs pagas no ano. Não há desconto de INSS nem FGTS. A redução do IR até R$ 7.350 vale para o salário, não para esta tabela.`,
     campos: [din('plr', 'PLR a receber agora', 12000), din('antes', 'PLR já recebida no mesmo ano', 0), din('pensao', 'Pensão alimentícia descontada da PLR', 0)],
     calcular(v) { if (!(v.plr > 0)) return erro('Informe o valor da PLR.'); const a = Math.max(0, v.antes || 0), t = x => porFaixas(Math.max(0, x), D.plr), pe = Math.max(0, v.pensao || 0), ir = t(a + v.plr - pe) - t(a); return saida('PLR líquida', v.plr - ir - pe, [['PLR bruta', v.plr], ['Imposto de Renda', 0 - ir], pe && ['Pensão', -pe], ['Alíquota efetiva', ir / v.plr * 100, 'pct']], ir > 0 ? `Dos ${$f(v.plr)}, <strong>${$f(ir)}</strong> ficam de imposto.` : 'Sua PLR está na faixa <strong>isenta</strong>.'); },
     claves: [/\bplr\b|participacao nos lucros/], desdeTexto: h => ({ plr: h.montos[0] })
   });
 
   T({
-    id: 'vale-transporte', prioridad: 7, titulo: 'Desconto do vale-transporte', corto: 'Vale a pena receber? Compare os 6 % com o gasto real.',
-    desc: 'Calcule o desconto de até 6 % do salário-base e veja se o vale-transporte compensa.',
-    fuentes: [F.vt], ayuda: 'A empresa pode descontar até 6 % do salário-base. Se a passagem custar menos que isso, desconta só o custo. O resto é pago pela empresa e não conta como salário.',
+    id: 'vale-transporte', prioridad: 7, titulo: 'Desconto do vale-transporte', corto: 'Vale a pena receber? Compare os 6% com o gasto real.',
+    desc: 'Calcule o desconto de até 6% do salário-base e veja se o vale-transporte compensa.',
+    fuentes: [F.vt], ayuda: 'A empresa pode descontar até 6% do salário-base. Se a passagem custar menos que isso, desconta só o custo. O resto é pago pela empresa e não conta como salário.',
     campos: [din('sal', 'Salário-base', 2000), din('pas', 'Preço de cada passagem', 5), num('qtd', 'Passagens por dia', 2), num('dias', 'Dias de trabalho no mês', 21, 'dias')],
-    calcular(v) { const g = (v.pas || 0) * (v.qtd || 0) * (v.dias || 0); if (!(v.sal > 0) || !(g > 0)) return erro('Informe o salário e o gasto com passagens.'); const d = Math.min(v.sal * 0.06, g); return saida('Desconto no salário', d, [['Custo das passagens', g], ['6 % do salário', v.sal * 0.06], ['A empresa paga', g - d]], g > d ? `<strong>Vale a pena</strong>: você economiza ${$f(g - d)} por mês.` : 'Suas passagens custam menos que 6 % do salário: <strong>dá no mesmo</strong> pagar por conta própria.'); },
+    calcular(v) { const g = (v.pas || 0) * (v.qtd || 0) * (v.dias || 0); if (!(v.sal > 0) || !(g > 0)) return erro('Informe o salário e o gasto com passagens.'); const d = Math.min(v.sal * 0.06, g); return saida('Desconto no salário', d, [['Custo das passagens', g], ['6% do salário', v.sal * 0.06], ['A empresa paga', g - d]], g > d ? `<strong>Vale a pena</strong>: você economiza ${$f(g - d)} por mês.` : 'Suas passagens custam menos que 6% do salário: <strong>dá no mesmo</strong> pagar por conta própria.'); },
     claves: [/vale ?-? ?transporte|\bvt\b/], desdeTexto: h => ({ sal: h.montos[0] })
   });
 
@@ -424,18 +424,18 @@
   T({
     id: 'empregada-domestica', prioridad: 9, titulo: 'Empregada doméstica: guia do eSocial (DAE)', corto: 'O custo total e a guia mensal do empregador.',
     desc: 'Calcule a guia mensal do eSocial Doméstico, o salário líquido da trabalhadora e o custo total para a família.',
-    fuentes: [F.domestica, F.inss, F.sm], ayuda: `O empregador paga 20 %: 8 % de INSS, 0,8 % de seguro contra acidentes, 8 % de FGTS e 3,2 % de reserva para a demissão. O INSS da trabalhadora é descontado do salário e vai na mesma guia. ${avisoTabela}`,
+    fuentes: [F.domestica, F.inss, F.sm], ayuda: `O empregador paga 20%: 8% de INSS, 0,8% de seguro contra acidentes, 8% de FGTS e 3,2% de reserva para a demissão. O INSS da trabalhadora é descontado do salário e vai na mesma guia. ${avisoTabela}`,
     campos: [din('sal', 'Salário combinado', D.sm), din('vt', 'Gasto mensal com passagens', 200)],
-    calcular(v) { if (!(v.sal > 0)) return erro('Informe o salário.'); const l = liquido(v.sal), p = v.sal * 0.2, dvt = Math.min(v.vt || 0, v.sal * 0.06), dae = p + l.inss + l.ir, prov = v.sal / 12 * (1 + 1 / 3) * 1.2, custo = v.sal + p + (v.vt || 0) - dvt; return saida('Guia mensal (DAE)', dae, [['Encargos do empregador (20 %)', p], ['INSS da trabalhadora', l.inss], l.ir && ['Imposto de Renda', l.ir], ['Salário líquido a pagar', l.liquido - dvt], ['Custo mensal da família', custo], ['Reserva para 13º e terço de férias', prov]], [`A guia vence no dia 20 e soma <strong>${$f(dae)}</strong>.`, `O custo real, com a reserva para 13º e férias, é de cerca de ${$f(custo + prov)} por mês.`, v.sal < D.sm ? `Para jornada completa o salário não pode ser menor que ${$f(D.sm)}. Alguns estados têm piso maior.` : '']); },
+    calcular(v) { if (!(v.sal > 0)) return erro('Informe o salário.'); const l = liquido(v.sal), p = v.sal * 0.2, dvt = Math.min(v.vt || 0, v.sal * 0.06), dae = p + l.inss + l.ir, prov = v.sal / 12 * (1 + 1 / 3) * 1.2, custo = v.sal + p + (v.vt || 0) - dvt; return saida('Guia mensal (DAE)', dae, [['Encargos do empregador (20%)', p], ['INSS da trabalhadora', l.inss], l.ir && ['Imposto de Renda', l.ir], ['Salário líquido a pagar', l.liquido - dvt], ['Custo mensal da família', custo], ['Reserva para 13º e terço de férias', prov]], [`A guia vence no dia 20 e soma <strong>${$f(dae)}</strong>.`, `O custo real, com a reserva para 13º e férias, é de cerca de ${$f(custo + prov)} por mês.`, v.sal < D.sm ? `Para jornada completa o salário não pode ser menor que ${$f(D.sm)}. Alguns estados têm piso maior.` : '']); },
     claves: [/domestica|\bdae\b|diarista/], desdeTexto: h => ({ sal: h.montos[0] })
   });
 
   T({
     id: 'reajuste-salarial', prioridad: 6, titulo: 'Reajuste salarial e inflação', corto: 'Seu aumento ganhou ou perdeu da inflação?',
     desc: 'Calcule seu novo salário com o reajuste, a diferença no líquido e se houve ganho real.',
-    fuentes: [{ t: 'IBGE: IPCA e INPC', url: 'https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html' }, F.inss, F.ir], ayuda: 'Ganho real = (1 + reajuste) ÷ (1 + inflação) − 1. A inflação inicial é o IPCA de 12 meses até outubro de 2026 (4,63 %): troque pelo índice da sua data-base.',
+    fuentes: [{ t: 'IBGE: IPCA e INPC', url: 'https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html' }, F.inss, F.ir], ayuda: 'Ganho real = (1 + reajuste) ÷ (1 + inflação) − 1. A inflação inicial é o IPCA de 12 meses até outubro de 2026 (4,63%): troque pelo índice da sua data-base.',
     campos: [din('sal', 'Salário atual', 3000), pct('aj', 'Reajuste', 6), pct('inf', 'Inflação do período', D.ipca12)],
-    calcular(v) { if (!(v.sal > 0) || !isFinite(v.aj)) return erro('Informe o salário e o reajuste.'); const novo = v.sal * (1 + v.aj / 100), real = ((1 + v.aj / 100) / (1 + (v.inf || 0) / 100) - 1) * 100, l = liquido(novo).liquido - liquido(v.sal).liquido; return saida('Novo salário', novo, [['Aumento bruto', novo - v.sal], ['Aumento no líquido', l], ['Ganho acima da inflação', real, 'pct'], ['Salário que só repõe a inflação', v.sal * (1 + (v.inf || 0) / 100)]], real >= 0.005 ? `Você teve <strong>ganho real de ${n(real)} %</strong>.` : real > -0.005 ? 'O reajuste <strong>só repôs a inflação</strong>.' : `Você <strong>perdeu ${n(-real)} %</strong> do poder de compra: para empatar faltam ${$f(v.sal * (1 + v.inf / 100) - novo)} por mês.`); },
+    calcular(v) { if (!(v.sal > 0) || !isFinite(v.aj)) return erro('Informe o salário e o reajuste.'); const novo = v.sal * (1 + v.aj / 100), real = ((1 + v.aj / 100) / (1 + (v.inf || 0) / 100) - 1) * 100, l = liquido(novo).liquido - liquido(v.sal).liquido; return saida('Novo salário', novo, [['Aumento bruto', novo - v.sal], ['Aumento no líquido', l], ['Ganho acima da inflação', real, 'pct'], ['Salário que só repõe a inflação', v.sal * (1 + (v.inf || 0) / 100)]], real >= 0.005 ? `Você teve <strong>ganho real de ${n(real)}%</strong>.` : real > -0.005 ? 'O reajuste <strong>só repôs a inflação</strong>.' : `Você <strong>perdeu ${n(-real)}%</strong> do poder de compra: para empatar faltam ${$f(v.sal * (1 + v.inf / 100) - novo)} por mês.`); },
     claves: [/reajuste (do )?salari|aumento|dissidio/], desdeTexto: h => ({ sal: h.montos[0], aj: h.pct || undefined })
   });
 

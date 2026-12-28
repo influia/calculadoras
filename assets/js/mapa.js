@@ -1,4 +1,4 @@
-/* Mapa interactivo de provincias o departamentos. Necesita Calc.zonas[pais] y window.MapaAR o window.MapaBO.
+/* Mapa interactivo de provincias o departamentos. Necesita Calc.zonas[pais] y window.MapaAR, MapaBO o MapaBR.
    MapaProvincias.crear(elemento, opciones) -> { elegir(id), capa(id) }
    opciones: pais ('ar' si no se indica), alElegir(id), alPasar(id), enlace(id) (si está, cada provincia es un link), sinCapas */
 (function () {
@@ -12,7 +12,8 @@
   /* Lo propio de cada país: contornos, nombre y rótulos */
   const PAISES = {
     ar: { mapa: () => window.MapaAR, titulo: 'Mapa de la República Argentina. Elegí una provincia.' },
-    bo: { mapa: () => window.MapaBO, titulo: 'Mapa del Estado Plurinacional de Bolivia. Elegí un departamento.' }
+    bo: { mapa: () => window.MapaBO, titulo: 'Mapa del Estado Plurinacional de Bolivia. Elegí un departamento.' },
+    br: { mapa: () => window.MapaBR, titulo: 'Mapa do Brasil. Escolha um estado.', rotulo: p => p.uf, ajuste: { acre: [6, 4], amapa: [0, 4], 'espirito-santo': [16, 4], 'rio-de-janeiro': [14, 12], alagoas: [18, 4], sergipe: [18, 10], pernambuco: [30, 4], paraiba: [24, 4], 'rio-grande-do-norte': [14, 0], goias: [-4, 14], 'distrito-federal': [0, 0], 'santa-catarina': [8, 4], maranhao: [0, 0] } }
   };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
   const AJUSTE = { chaco: [2, 4], formosa: [-2, 2], misiones: [0, 6], 'santa-fe': [-2, 30], tucuman: [0, 2], jujuy: [0, 6], salta: [30, 16], 'tierra-del-fuego': [30, -34], neuquen: [2, 6], 'entre-rios': [0, 4], corrientes: [0, 4], 'la-paz': [0, 40], oruro: [0, 6], potosi: [0, 30], chuquisaca: [-22, 0], tarija: [6, 8], cochabamba: [-4, 6] };
@@ -34,8 +35,8 @@
     const orden = lista.slice().sort((a, b) => (a.id === 'caba') - (b.id === 'caba'));
     const etiqueta = p => {
       if (p.id === 'caba') return '';
-      const g = M.p[p.id], a = AJUSTE[p.id] || [0, 0];
-      return `<text class="rot" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${CORTO[p.id] || p.nombre}</text>`;
+      const g = M.p[p.id], a = (PAISES[pais].ajuste || AJUSTE)[p.id] || [0, 0];
+      return `<text class="rot" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${PAISES[pais].rotulo ? PAISES[pais].rotulo(p) : CORTO[p.id] || p.nombre}</text>`;
     };
     caja.classList.add('mapa');
     caja.innerHTML = `<svg viewBox="${TODO.join(' ')}" role="group" aria-label="${PAISES[pais].titulo}">
@@ -90,7 +91,7 @@
     function mostrarGlobo(id, e) {
       if (!id) { globo.hidden = true; return; }
       const p = por[id], v = valorDe(p);
-      globo.innerHTML = `<strong>${p.nombre}</strong>` + (capa ? `<span>${v == null ? (capa.sinDato || 'Sin dato') : capa.texto(p)}</span>` : `<span>${p.calcs.length} calculadoras</span>`);
+      globo.innerHTML = `<strong>${p.nombre}</strong>` + (capa ? `<span>${v == null ? (capa.sinDato || 'Sin dato') : capa.texto(p)}</span>` : `<span>${p.calcs.length} calculadora${p.calcs.length > 1 ? "s" : ""}</span>`);
       globo.hidden = false;
       const r = caja.getBoundingClientRect();
       let x, y;
