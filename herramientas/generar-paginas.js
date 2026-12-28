@@ -179,6 +179,16 @@ escribir('ar/dolar.html', pagina({
 }));
 urls.push(BASE + 'ar/dolar.html');
 
+/* El changuito: comparador de supermercados */
+const CHANGUITO = require('./changuito-pagina.js')({ esc });
+escribir('ar/changuito.html', pagina({
+  ruta: 'ar/changuito.html', raiz: '../', scripts: ['paises/ar.js', 'changuito-ui.js'], llamada: 'Calc.paginaChanguito()',
+  titulo: 'Comparar precios de supermercados en Argentina: El changuito | Todacuenta',
+  desc: 'Armá tu lista y mirá en qué supermercado de tu zona sale menos la compra completa. Precios actualizados todos los días.',
+  extraHead: migasLD([['Inicio', ''], ['El changuito', 'ar/changuito.html']]) + faqLD(CHANGUITO), cuerpo: CHANGUITO.html
+}));
+urls.push(BASE + 'ar/changuito.html');
+
 /* Mapa general y portada de cada provincia */
 const DE_PROV = ['paises/ar.js', ...PROVINCIAS, ...MAPA];
 escribir('ar/provincias.html', pagina({

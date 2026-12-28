@@ -6,7 +6,7 @@
 
   /* ---------- Países ---------- */
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' } },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, secciones: [{ url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Armar mi changuito' }], zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' } },
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: false },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
@@ -535,6 +535,7 @@
       </div></section>
       ${tablero}
       ${pais.destacado ? `<section class="seccion destacado"><div class="envoltura"><div><h2>${pais.destacado.titulo}</h2><p id="destacado-vivo">${pais.destacado.texto}</p></div><a class="boton" href="${raiz}${pais.destacado.url}">Ver todo sobre el dólar</a></div></section>` : ''}
+      ${(pais.secciones || []).map(s => `<section class="seccion destacado"><div class="envoltura"><div><h2>${s.titulo}</h2><p>${s.texto}</p></div><a class="boton" href="${raiz}${s.url}">${s.boton}</a></div></section>`).join('')}
       ${mapa ? mapa.html(raiz) : ''}
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
