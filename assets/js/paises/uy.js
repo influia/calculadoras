@@ -96,11 +96,10 @@
   const diasLicencia = a => 20 + (a >= 5 ? Math.floor(a / 4) : 0);
   /* Salario vacacional: 100 % del jornal líquido de aportes, sin restar IRPF */
   const vacacional = (sueldo, fam, dias) => sueldo / 30 * dias * (1 - aportes(sueldo, fam).total / sueldo);
-  const ficha = (bfc, fam, hijos) => bfc * D.bfc;
   /* Aporte de una unipersonal sin empleados: 22,6 % del ficto más la salud, que se calcula sobre 6,5 BPC.
      otro: ya tiene FONASA por otro trabajo (paga 8 % de una BPC) */
-  const SALUD = { n: 9.5, h: 11, c: 11.5, ch: 13 };
-  function unipersonal(cat, fam, otro) { const f = ficha(D.categorias[cat - 1]), ap = f * 0.226, sal = otro ? D.bpc * 0.08 : 6.5 * D.bpc * SALUD[fam] / 100; return { ficto: f, aporte: ap, salud: sal, total: ap + sal }; }
+  const SALUD = { n: 9.5, h: 11, c: 11.5, ch: 13 }; // da los totales publicados por el BPS
+  function unipersonal(cat, fam, otro) { const f = D.categorias[cat - 1] * D.bfc, ap = f * 0.226, sal = otro ? D.bpc * 0.08 : 6.5 * D.bpc * SALUD[fam] / 100; return { ficto: f, aporte: ap, salud: sal, total: ap + sal }; }
 
   const parse = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
   const mas = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
@@ -139,7 +138,7 @@
 
   C.datosPais('uy', {
     datos: D,
-    dolar: { url: 'https://uy.dolarapi.com/v1/cotizaciones', local: 'Pesos', tipos: [['USD', 'Dólar']], ejemplo: '40' },
+    dolar: { url: 'https://uy.dolarapi.com/v1/cotizaciones', local: 'Pesos', tipos: [['USD', 'Dólar'], ['USD-EBROU', 'Dólar eBROU']], ejemplo: '42' },
     temas: 'sueldo líquido, aguinaldo, despido, IRPF, IVA, monotributo, jubilación, alquiler, UTE',
     /* Las generales traen montos en pesos argentinos: 1.000.000 pasa a 30.000 pesos uruguayos */
     escalaMontos: 0.03,
