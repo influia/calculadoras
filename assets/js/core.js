@@ -6,7 +6,7 @@
 
   /* ---------- Países ---------- */
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.' }] },
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: false },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
