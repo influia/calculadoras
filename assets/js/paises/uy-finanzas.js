@@ -7,7 +7,7 @@
   const F_USURA = { t: 'BCU: tasas medias y topes de usura', url: 'https://usuariofinanciero.bcu.gub.uy/tasas/topes-de-tasas-de-interes-y-usura/' }, F_LEY = { t: 'Ley 18.212: tasas de interés y usura', url: 'https://www.impo.com.uy/bases/leyes/18212-2007' };
   const F_DOLAR = { t: 'DolarAPI Uruguay', url: 'https://uy.dolarapi.com' }, F_LRM = { t: 'BCU: licitaciones de letras', url: 'https://www.bcu.gub.uy/' };
   let hoy = null; const cargar = () => C.cargarDolar('uy').then(c => { if (c && c.USD) hoy = c.USD; });
-  const cambio = v => v > 0 ? v : hoy ? hoy.venta : D.dolar, compra = v => v > 0 ? v : hoy ? hoy.compra : 40.25;
+  const cambio = v => v > 0 ? v : hoy ? hoy.venta : D.dolar, compra = v => v > 0 ? v : (hoy && hoy.compra) || 40.25;
   const notaTC = `Si dejás vacía la cotización usamos la última disponible y, si no se puede consultar, la del 28 de diciembre de 2026 (compra ${$f(40.25)}, venta ${$f(D.dolar)}).`;
   const tc = () => num('tc', 'Cotización (opcional)', '', 'pesos', 'Vacío: la del día.');
 

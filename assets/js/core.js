@@ -186,7 +186,7 @@
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(lista => {
           const v = {};
-          lista.forEach(d => { const casa = d && (d.casa || d.moeda || d.moneda), venta = d && (d.venta || d.venda); if (casa && venta) v[casa] = { venta: +venta, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
+          lista.forEach(d => { const casa = d && (d.casa || d.moeda || d.moneda), venta = d && (d.venta || d.venda); if (casa && venta) v[casa] = { venta: +venta, compra: +d.compra || undefined, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
           guardar(Calc.claveDolar(paisId), { t: Date.now(), v });
           return v;
         })
