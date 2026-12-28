@@ -329,6 +329,17 @@ details[open]>summary .ch-n::before{content:"▾"}
 .inflacion{margin:36px 0}.inflacion h2{margin:32px 0 10px}.inflacion .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .inflacion .mes{fill:var(--agua)}.inflacion .banda{fill:transparent}.inflacion g:hover .mes,.inflacion g:focus .mes{fill:var(--sol)}.inflacion g:focus{outline:none}
 .inflacion .valor{fill:var(--ink);font-weight:700}
+/* Dónde rinde más */
+.resultado+.explicacion{margin-top:14px}
+.cotizaciones .mejor th,.cotizaciones .mejor td{background:var(--sup2)}.cotizaciones .mejor th:first-child{padding-left:10px;border-radius:8px 0 0 8px}.cotizaciones .mejor td:last-child{padding-right:10px;border-radius:0 8px 8px 0}
+.meses{margin:16px 0;background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:18px}.meses figcaption{font-weight:700}
+.meses-plot{position:relative;display:flex;height:220px;margin:18px 0 26px;padding-left:36px}
+.meses-eje span{position:absolute;left:0;right:0;border-bottom:1px solid var(--linea);font-size:12px;line-height:14px;color:var(--suave)}
+.mes{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.mes i{width:min(38%,18px);border-radius:4px 4px 0 0}
+.mes em{position:absolute;top:100%;margin-top:6px;font:500 12px "Red Hat Text",sans-serif;color:var(--suave)}
+.mes .globo{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);z-index:4;width:max-content}.mes:nth-child(-n+4) .globo{left:0;transform:none}.mes:nth-last-child(-n+3) .globo{left:auto;right:0;transform:none}
+.mes:hover .globo,.mes:focus .globo{display:grid}.mes:hover{background:rgba(255,255,255,.05)}
 .rotulo{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.digitos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .digitos button{min-height:52px;font-size:20px;background:var(--bg);border:1px solid var(--linea);color:var(--ink)}.digitos button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .tilde{display:flex;gap:10px;align-items:center;margin-top:14px}.tilde input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--sol)}

@@ -13,8 +13,8 @@ const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
 const DEPARTAMENTOS = 'paises/bo-departamentos.js';
 const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
 const GENERALES = ['general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
-const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
-const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
+const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
 /* Brasil va aparte, en portugués y con su propia portada: no se mezcla con los listados en español */
 const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
 const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
@@ -23,7 +23,7 @@ const URUGUAY = require('./uruguay.js'), CHILE = require('./chile.js');
 /* México también va aparte: usa las generales, pero tiene su portada, sus textos y su mapa (sin una página por estado) */
 const MEXICO = ['paises/mx.js', 'paises/mx-trabajo.js', 'paises/mx-imss.js', 'paises/mx-impuestos.js', 'paises/mx-finanzas.js', 'paises/mx-vida.js', 'paises/mx-estados-datos.js', 'paises/mx-estados.js'];
 const MAPA_MX = ['paises/mx-mapa.js', 'mapa.js', 'paises/mx-estados-ui.js'];
-const PRIVACIDAD = '2026-12-26'; // última vez que cambió el texto de la política
+const PRIVACIDAD = '2026-12-28'; // última vez que cambió el texto de la política
 const HOY = new Date().toISOString().slice(0, 10);
 
 const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, Map, isFinite, parseFloat };

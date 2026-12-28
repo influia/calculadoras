@@ -10,6 +10,7 @@
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
       { url: 'ar/alquileres.html', titulo: 'Alquileres e inflación', texto: 'Cuánto vas a pagar desde el próximo aumento de tu contrato, y la inflación mes a mes.' },
+      { url: 'ar/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o billetera paga más hoy para tu monto, y si le ganás a la inflación.' },
       { url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
     /* Comparte las calculadoras generales, pero tiene página de inicio y textos propios (mx.js) */
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: true, idioma: 'mx', inicio: 'mx/index.html', zonas: { url: 'mx/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true } },
