@@ -19,7 +19,7 @@
     campos: [sueldo(), campoAFP()],
     calcular(v) { const b = Math.min(v.sueldo, topeAFP), L = Object.entries(D.afp).map(([k, [t, c]]) => ({ k, l: t, v: b * c / 100, yo: k === v.afp })).sort((a, b) => a.v - b.v), yo = L.find(x => x.yo), m = L[0];
       return salida('Tu comisión al mes', yo.v, [['La más barata', m.l], ['Su comisión', m.v], ['Diferencia al año', (yo.v - m.v) * 12]], yo.k === m.k ? 'Ya estás en la AFP con la comisión más baja.' : `Al cambiarte a ${m.l} tendrías <strong>${$f((yo.v - m.v) * 12)}</strong> más al año en tu sueldo líquido.`,
-        { ranking: { titulo: 'Comisión mensual de cada AFP', lista: L.map(({ l, v, yo }) => ({ l, v, yo })) } }); },
+        { ranking: { titulo: 'Comisión mensual de cada AFP', filas: L.map(({ k, l, v }) => ({ id: k, l, v })), actual: v.afp } }); },
     claves: [/comparar afp/, /comisi[oó]n.*afp/, /\bafp\b/, /mejor afp/], desdeTexto: dSueldo });
 
   P({ id: 'cambiar-afp', prioridad: 5, titulo: 'Cambiarse de AFP', corto: 'Cuánto suma en los años', desc: 'Cuánto ahorras en comisiones si te cambias y lo guardas.', fuentes: [F.previred],
