@@ -117,7 +117,7 @@
   T({
     id: 'irpf-venta-inmueble', prioridad: 20, titulo: 'IRPF por vender una propiedad', corto: 'El 12 % de la ganancia y cuándo no se paga.',
     desc: 'Calculá el IRPF al vender una casa o apartamento, con el valor de compra ajustado y la opción para propiedades viejas.',
-    fuentes: [T7, F.itp], ayuda: `Se paga 12 % sobre la ganancia: el precio de venta menos el de compra ajustado por UI, los gastos y las mejoras. Si compraste antes del 1 de julio de 2007 podés optar por 15 % del precio como ganancia, o sea 1,8 %. No se paga si era tu vivienda permanente, vale hasta 1.200.000 UI (${$f(1.2e6 * D.ui)}) y usás al menos la mitad en comprar otra dentro de 12 meses.`,
+    fuentes: [T7, F.itp], ayuda: `Se paga 12 % sobre la ganancia: el precio de venta menos el de compra ajustado por UI, los gastos y las mejoras. Si compraste antes del 1 de julio de 2007 podés optar por 15 % del precio como ganancia, o sea 1,8 % (o del valor de Catastro, si es mayor). Podés pedir la exoneración si era tu vivienda permanente, vale hasta 1.200.000 UI (${$f(1.2e6 * D.ui)}) y usás al menos la mitad en comprar otra, de hasta 1.800.000 UI, dentro de 12 meses.`,
     campos: [din('ven', 'Precio de venta', 6000000), din('com', 'Precio de compra', 3500000), pct('aj', 'Cuánto subió la UI desde la compra', 40), din('mej', 'Mejoras y gastos con factura', 200000), siNo('v', '¿Compraste antes de julio de 2007?'), siNo('ex', '¿Es tu vivienda y vas a comprar otra?')],
     calcular(v) {
       if (!(v.ven > 0)) return error('Escribí el precio de venta.');
@@ -129,9 +129,9 @@
 
   T({
     id: 'itp', prioridad: 22, titulo: 'ITP: impuesto al comprar o vender una propiedad', corto: 'Paga 2 % cada parte sobre el valor de Catastro.',
-    desc: 'Calculá el Impuesto a las Trasmisiones Patrimoniales de una compraventa, donación o herencia.',
-    fuentes: [F.itp], ayuda: 'En una compraventa pagan 2 % quien vende y 2 % quien compra. En una herencia, hijos, padres y cónyuge pagan 3 % y el resto, 4 %. Se calcula sobre el valor real de Catastro actualizado, no sobre el precio.',
-    campos: [din('x', 'Valor real de Catastro', 2500000, 'Está en la cédula catastral.'), op('q', 'Operación', 'c', [['c', 'Compraventa'], ['h', 'Herencia: hijos, padres o cónyuge'], ['o', 'Herencia: otros']])],
+    desc: 'Calculá el Impuesto a las Trasmisiones Patrimoniales de una compraventa o una herencia.',
+    fuentes: [F.itp], ayuda: 'En una compraventa pagan 2 % quien vende y 2 % quien compra. En una herencia, los hijos, nietos, padres y abuelos pagan 3 % y el resto, 4 %. Se calcula sobre el valor real de Catastro actualizado, no sobre el precio.',
+    campos: [din('x', 'Valor real de Catastro', 2500000, 'Está en la cédula catastral.'), op('q', 'Operación', 'c', [['c', 'Compraventa'], ['h', 'Herencia: hijos, nietos, padres o abuelos'], ['o', 'Herencia: otros']])],
     calcular(v) {
       if (!(v.x > 0)) return error('Escribí el valor de Catastro.'); const t = { c: 4, h: 3, o: 4 }[v.q], x = v.x * t / 100;
       return salida('ITP total', x, v.q === 'c' ? [['Paga quien compra (2 %)', x / 2], ['Paga quien vende (2 %)', x / 2]] : [['Tasa', t, 'pct']], v.q === 'c' ? `Entre los dos pagan <strong>${$f(x)}</strong>: ${$f(x / 2)} cada parte.` : `Los herederos pagan <strong>${$f(x)}</strong>. Hay un año desde el fallecimiento para pagarlo sin recargos.`);
@@ -142,7 +142,7 @@
   T({
     id: 'herencia', prioridad: 23, titulo: 'Costo de una sucesión', corto: 'ITP, honorarios y partes de cada heredero.',
     desc: 'Estimá cuánto cuesta tramitar una herencia con inmuebles: el impuesto, los honorarios y lo que le queda a cada hijo.',
-    fuentes: [F.itp], ayuda: 'En Uruguay no hay un impuesto a toda la herencia: se paga ITP por los inmuebles. Los honorarios se pactan con el abogado o el escribano; el porcentaje viene como referencia y lo podés cambiar. No separa la parte ganancial del cónyuge.',
+    fuentes: [F.itp], ayuda: 'En Uruguay no hay un impuesto a toda la herencia: se paga ITP por los inmuebles. El impuesto se calcula al 3 %, que es lo que pagan hijos y padres; el resto paga 4 %. Los honorarios se pactan con el abogado o el escribano; el porcentaje viene como referencia y lo podés cambiar. No separa la parte ganancial del cónyuge.',
     campos: [din('cat', 'Valor de Catastro de los inmuebles', 2500000), din('merc', 'Valor de mercado de toda la herencia', 5000000), pct('hon', 'Honorarios del trámite', 6), num('k', 'Herederos en partes iguales', 2, 'personas')],
     calcular(v) {
       const k = entero(v.k); if (!(v.merc > 0 && k)) return error('Completá el valor y los herederos.');
