@@ -14,7 +14,7 @@ module.exports = function (C) {
   /* Compara com os outros estados: quantos têm valor menor e quantos igual */
   function posicao(p, val, nome) {
     const v = val(p), m = lista.filter(o => val(o) != null && val(o) < v), g = lista.filter(o => o !== p && val(o) === v), M = lista.filter(o => val(o) > v);
-    const iguais = g.length ? ` ${e(g.slice(0, 4).map(o => o.nombre))}${g.length > 4 ? ` e outros ${g.length - 4}` : ''} ${g.length > 1 ? 'têm' : 'tem'} a mesma alíquota.` : '';
+    const iguais = g.length ? ` ${g.length > 5 ? g.slice(0, 4).map(o => o.nombre).join(', ') + ` e outros ${g.length - 4} estados` : e(g.map(o => o.nombre))} ${g.length > 1 ? 'têm' : 'tem'} a mesma alíquota.` : '';
     return !m.length ? `É ${nome} mais baixa do país.${iguais}` : !M.length ? `É ${nome} mais alta do país.${iguais}` : `Em ${m.length} ${m.length > 1 ? 'estados' : 'estado'} ela é menor e em ${M.length}, maior.${iguais}`;
   }
   const vizinhos = (p, k) => lista.filter(o => o.region === p.region && o !== p && (k !== 'itcmd' || o.itcmd));
@@ -40,7 +40,7 @@ module.exports = function (C) {
         [`O imóvel fica em outro estado. Pago ${p.em}?`, `Imóveis pagam ao estado onde estão. Dinheiro, carros e outros bens pagam onde morava o falecido ou onde mora o doador. ${p.nombre} só cobra o que lhe cabe.`],
         ['O que muda com a reforma tributária?', um ? `A Constituição agora manda que a alíquota suba conforme o valor. ${p.nombre} ainda aplica uma só, então pode haver lei nova.` : `A Constituição manda que a alíquota suba conforme o valor, e ${p.nombre} já tem faixas.`]
       ];
-      return { faq, html: `<h2>Quanto se paga ${p.em}</h2><p>O ${t.nome} segue a ${esc(t.lei)}. ${posicao(p, o => o.itcmd ? max(o.itcmd.h) : null, 'a alíquota máxima de herança')}</p>${tabela([t.base === 'total' && !um ? 'Valor total' : um ? 'Herança' : 'Parte de cada herdeiro', 'Herança'], escala(t.h))}${JSON.stringify(t.h) === JSON.stringify(t.d) ? '<p>A tabela de doação é igual.</p>' : tabela([t.base === 'total' && t.d.length > 1 ? 'Valor doado' : 'Parte de cada pessoa', 'Doação'], escala(t.d))}<h2>Exemplo</h2><p>${esc(r)} ${esc(t.obs)}</p><h2>Na mesma região</h2><p>Alíquota máxima de herança: ${e(vizinhos(p, 'itcmd').map(o => `${o.nombre}, ${n(max(o.itcmd.h))}%`))}.</p>` };
+      return { faq, html: `<h2>Quanto se paga ${p.em}</h2><p>O ${t.nome} segue a ${esc(t.lei)}. ${posicao(p, o => o.itcmd ? max(o.itcmd.h) : null, 'a alíquota máxima de herança')}</p>${tabela([t.base === 'total' && !um ? 'Valor total' : um ? 'Herança' : 'Parte de cada herdeiro', um ? 'Alíquota' : 'Herança'], escala(t.h))}${JSON.stringify(t.h) === JSON.stringify(t.d) ? '<p>A tabela de doação é igual.</p>' : tabela([t.base === 'total' && t.d.length > 1 ? 'Valor doado' : 'Parte de cada pessoa', 'Doação'], escala(t.d))}<h2>Exemplo</h2><p>${esc(r)} ${esc(t.obs)}</p><h2>Na mesma região</h2><p>Alíquota máxima de herança: ${e(vizinhos(p, 'itcmd').map(o => `${o.nombre}, ${n(max(o.itcmd.h))}%`))}.</p>` };
     }
   };
   return {
