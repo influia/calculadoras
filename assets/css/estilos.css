@@ -272,3 +272,12 @@ button.sec:hover{background:var(--sup2)}
 @media(max-width:480px){.nav:has(.boton-dolar){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav:has(.boton-dolar) a{font-size:13px;padding:10px 3px;white-space:nowrap;flex:none}.nav .boton-dolar{min-height:36px;padding:5px 10px 5px 6px!important;gap:5px;margin-right:6px}.nav .boton-dolar svg{width:19px;height:19px}}
 
 @media(max-width:380px){.nav:has(.boton-dolar){margin:4px -8px;width:calc(100% + 16px)}.nav:has(.boton-dolar) a{font-size:12.5px}}
+.rotulo{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.digitos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.digitos button{min-height:52px;font-size:20px;background:var(--bg);border:1px solid var(--linea);color:var(--ink)}.digitos button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.tilde{display:flex;gap:10px;align-items:center;margin-top:14px}.tilde input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--sol)}
+.fecha-cobro::first-letter{text-transform:uppercase}.monto-cobro{font:800 clamp(24px,4vw,32px)/1.15 "Red Hat Display",sans-serif}.monto-cobro::first-letter{text-transform:uppercase}
+.alerta{border-left:4px solid var(--rojo);padding:4px 0 4px 14px}
+.anses #fechas,.anses #montos,.anses #calendario{max-width:760px}
+.meses-cobro{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.meses-cobro li{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}.meses-cobro span,.meses-cobro small{display:block;color:var(--suave);font-size:14px}.meses-cobro span::first-letter{text-transform:uppercase}
+.meses-cobro strong{font:800 22px "Red Hat Display",sans-serif}.meses-cobro .sigue{border-color:var(--sol)}.meses-cobro .sigue strong{color:var(--sol)}.meses-cobro .paso strong{color:var(--suave)}
