@@ -13,8 +13,8 @@ const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
 const DEPARTAMENTOS = 'paises/bo-departamentos.js';
 const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
 const GENERALES = ['general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
-const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
-const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-sueldo-inflacion.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
+const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js', 'paises/ar-alquileres.js', 'paises/ar-sueldo-inflacion.js', 'paises/ar-rendimientos.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
 /* Brasil va aparte, en portugués y con su propia portada: no se mezcla con los listados en español */
 const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
 const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
@@ -109,7 +109,7 @@ ${['core.js', ...({ br: ['idioma-pt.js'], es: ['idioma-es-es.js'] }[pais] || [])
 `;
 }
 
-const GUIAS = { ...require('./guias.js'), ...require('./guias-alquileres.js') };
+const GUIAS = { ...require('./guias.js'), ...require('./guias-alquileres.js'), ...require('./guia-sueldo-inflacion.js') };
 const tablaHTML = ([cab, filas]) => `<div class="tabla-ancha"><table><thead><tr>${cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* Suma a cada guía su ampliación: sección propia, tabla, errores comunes y más preguntas */
 const AMPLIACIONES = require('./ampliaciones.js')(C);
@@ -140,7 +140,7 @@ function scriptsDe(d) {
   if (d.pais === 'general') return ['paises/ar.js', 'paises/bo.js', 'paises/mx.js', 'paises/uy.js', 'paises/cl.js', d._archivo];
   if (d.pais === 'bo') return d.provincia ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
   if (d.provincia || d._archivo === 'paises/ar-provincias.js') return ['paises/ar.js', ...PROVINCIAS];
-  return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
+  return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', ...(d.requiere || []), d._archivo];
 }
 function faqLD(g) {
   if (!g.faq) return '';

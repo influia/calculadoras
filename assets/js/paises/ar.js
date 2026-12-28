@@ -112,7 +112,7 @@
       'préstamo de 5 millones en 24 cuotas al 45%'
     ],
     perfiles: {
-      empleado: { nombre: 'Empleado en relación de dependencia', calcs: ['ar/sueldo-neto', 'ar/ganancias', 'ar/aguinaldo', 'ar/vacaciones', 'ar/horas-extra', 'ar/indemnizacion', 'general/poder-adquisitivo'] },
+      empleado: { nombre: 'Empleado en relación de dependencia', calcs: ['ar/sueldo-neto', 'ar/ganancias', 'ar/aguinaldo', 'ar/vacaciones', 'ar/horas-extra', 'ar/indemnizacion', 'ar/inflacion-y-sueldo'] },
       monotributista: { nombre: 'Monotributista', calcs: ['ar/monotributo', 'ar/iva', 'ar/mercado-pago-comision', 'general/tarifa-freelance', 'general/recargo-tarjeta', 'general/porcentajes'] },
       emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'ar/mercado-pago-comision', 'ar/mercado-pago-costo-mensual', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'ar/donde-rinde-mas', 'general/plazo-fijo'] },

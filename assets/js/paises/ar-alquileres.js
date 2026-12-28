@@ -41,9 +41,11 @@
   const ESPERA = { error: 'Buscando los datos de inflación…' }, SIN = { error: 'No pudimos traer la inflación. Probá en un rato, o elegí "Porcentaje fijo" y escribí el aumento.' };
   const INDEC = { t: 'INDEC: índice de precios al consumidor', url: 'https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31' };
   const DATOS = { t: 'ArgentinaDatos (serie mensual)', url: 'https://argentinadatos.com/' };
+  C.ipcAR = { vivo, cargar, mas, mes, acumular, entre, hoyISO, INDEC, DATOS }; // lo usa ar-sueldo-inflacion.js
   const base = { pais: 'ar', cat: 'finanzas', actualizado: '2026-12-28', fuentesTitulo: 'De dónde salen los datos', cargar };
 
   C.registrar({ ...base, id: 'alquileres', prioridad: 6, despues: 'Calc.paginaAlquileres()',
+    dibujo: ['assets/img/alquileres.webp', 'Una calculadora con una llave dorada en la mano, al lado de una casa'],
     titulo: 'Alquileres e inflación: calculá tu próximo aumento',
     corto: 'Poné tu contrato y mirá cuánto vas a pagar desde el próximo aumento, por IPC, ICL o porcentaje fijo.',
     desc: 'Poné tu alquiler, desde cuándo pagás ese monto y cada cuánto aumenta. Te decimos la fecha del próximo aumento y cuánto vas a pagar.',

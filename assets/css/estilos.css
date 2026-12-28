@@ -280,14 +280,9 @@ button.sec:hover{background:var(--sup2)}
 .lienzo{position:relative;margin-top:14px}.lienzo svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .lienzo text{fill:var(--suave);font:12px "Red Hat Text",system-ui,sans-serif}.lienzo .etq{fill:var(--ink);font-weight:700}
 .lienzo .grilla{stroke:var(--linea);stroke-width:1}.lienzo .cursor line{stroke:var(--suave)}.lienzo .cursor circle{stroke:var(--sup);stroke-width:2}
-.accesos{padding-bottom:0}.accesos .tarjetas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.accesos h2{font-size:20px;margin:0 0 4px}.accesos strong{color:var(--ink);white-space:nowrap}
+.accesos{padding-bottom:0}.accesos .tarjetas{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.accesos h2{font-size:20px;margin:0 0 4px}.accesos strong{color:var(--ink);white-space:nowrap}
 @media(max-width:480px){.cotizaciones{font-size:14px}.nav a{padding:10px 5px;font-size:14px}}
-.nav .boton-dolar{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 9px;margin-right:14px;border-radius:99px;background:#14713d;color:#fff;font-weight:700;white-space:nowrap}
-.nav .boton-dolar:hover{background:#0f5c31}.boton-dolar svg{flex:none}
-@media(max-width:820px){.nav:has(.boton-dolar){margin:4px 0;width:100%}}
-@media(max-width:480px){.nav:has(.boton-dolar){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav:has(.boton-dolar) a{font-size:13px;padding:10px 3px;white-space:nowrap;flex:none}.nav .boton-dolar{min-height:36px;padding:5px 10px 5px 6px!important;gap:5px;margin-right:6px}.nav .boton-dolar svg{width:19px;height:19px}}
 
-@media(max-width:380px){.nav:has(.boton-dolar){margin:4px -8px;width:calc(100% + 16px)}.nav:has(.boton-dolar) a{font-size:12.5px}}
 
 /* El changuito */
 .changuito [hidden]{display:none!important}
@@ -371,19 +366,29 @@ details[open]>summary .ch-n::before{content:"▾"}
 @media(hover:hover){.zocalo-vista:hover .zocalo-cinta{animation-play-state:paused}}
 @keyframes zocalo{to{transform:translateX(var(--paso))}}
 
-/* El changuito: dibujo y botón de la barra, al lado del dólar */
+/* Dibujo de cada sección, arriba de su página y en las tarjetas de la portada */
 .ch-cab{display:flow-root}.ch-cab img{float:right;width:clamp(260px,34vw,430px);height:auto;margin:-14px 0 -10px 24px}
 .con-dibujo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-content:start}
 .con-dibujo img{grid-area:1/2/span 2/3;width:150px;margin:-6px -8px -6px 0;height:auto;align-self:center}
-.nav .boton-super{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 12px;margin:0 10px 0 0;border-radius:99px;background:var(--azul);color:#fff;font-weight:700;white-space:nowrap}
-.nav .boton-super:hover{background:#3040b4}.boton-super img{flex:none}
-.nav:has(.boton-super) .boton-dolar{margin-right:0}
 @media(max-width:600px){
 .ch-cab img{float:none;display:block;width:min(100%,330px);margin:-8px auto 4px}
-/* Los dos botones en su renglón; al bajar se esconde el del logo y la barra ocupa lo mismo que antes */
-.cabecera:has(.boton-super){top:-46px}
-.nav:has(.boton-super){flex-wrap:wrap;overflow:visible;justify-content:space-between;gap:2px 8px}
-.nav .boton-dolar,.nav .boton-super{flex:1 1 40%!important;justify-content:center;font-size:15px!important;height:44px;box-sizing:border-box;margin:0!important}
 }
-@media(max-width:350px){.nav:has(.boton-super){column-gap:2px}.nav:has(.boton-super) a{font-size:11.5px}.nav .boton-dolar{margin-right:6px!important}}
-@media(min-width:821px) and (max-width:1180px){.cabecera:has(.boton-super) .envoltura{gap:10px;padding-top:6px;padding-bottom:6px}.cabecera:has(.boton-super) .pais-btn .aviso{display:none}.cabecera:has(.boton-super) .pais-btn select{width:120px!important}.nav:has(.boton-super){gap:2px}.nav:has(.boton-super) a{font-size:14px;padding-left:8px;padding-right:8px}.nav .boton-super{margin-right:4px}}
+
+/* Botones de las secciones grandes: un renglón propio que queda a la vista al bajar */
+.cabecera:has(.botones){top:-54px}
+.cabecera:has(.botones) .envoltura{padding-top:8px;row-gap:8px}
+.botones{order:4;flex:1 0 100%;display:flex;gap:10px;padding:0 0 8px}
+.botones a{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 10px;border-radius:99px;color:#fff;font-weight:700;line-height:1.1;text-decoration:none;white-space:nowrap}
+.botones a:hover{filter:brightness(1.12)}.botones img,.botones svg{flex:none}.botones img{object-fit:contain}
+.b-verde{background:#14713d}.b-azul{background:var(--azul)}.b-violeta{background:#6a3cb8}.b-agua{background:#156b74}.botones .b-sol{background:var(--sol);color:#0b1433}
+html:has(.botones){scroll-padding-top:96px}
+@media(max-width:820px){
+.cabecera:has(.botones){top:-50px}.cabecera:has(.botones) .envoltura{row-gap:0}
+.botones{order:2;margin:6px 0 0;padding:0;gap:6px}.nav{order:3}
+.botones a{flex-direction:column;gap:2px;height:62px;padding:3px 1px;border-radius:14px;font-size:13px}
+.botones svg{height:33px;width:28px}
+}
+@media(max-width:400px){.botones{gap:5px;margin-left:-6px;margin-right:-6px}.botones a{font-size:11.5px;letter-spacing:-.01em}}
+@media(max-width:340px){.botones a{font-size:10px}}
+.sueldo-lineas{margin-top:16px}.leyenda+.lienzo{margin-top:8px}
+@media(min-width:821px) and (max-width:1180px){.cabecera:has(.botones) .envoltura{gap:8px 10px}.cabecera:has(.botones) .pais-btn .aviso{display:none}.cabecera:has(.botones) .pais-btn select{width:130px!important}.cabecera:has(.botones) .nav a{padding:10px 8px;font-size:15px}}

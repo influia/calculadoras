@@ -9,8 +9,9 @@
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
-      { url: 'ar/alquileres.html', titulo: 'Alquileres e inflación', texto: 'Cuánto vas a pagar desde el próximo aumento de tu contrato, y la inflación mes a mes.' },
-      { url: 'ar/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o billetera paga más hoy para tu monto, y si le ganás a la inflación.' },
+      { url: 'ar/inflacion-y-sueldo.html', titulo: '¿Cuánto perdió tu sueldo?', texto: 'Compará tu sueldo con la inflación y mirá cuánto tendrías que ganar hoy.', boton: 'Tu sueldo', color: 'sol', dibujo: 'assets/img/sueldo.webp', icono: 'assets/img/sueldo-boton.webp' },
+      { url: 'ar/alquileres.html', titulo: 'Alquileres e inflación', texto: 'Cuánto vas a pagar desde el próximo aumento de tu contrato, y la inflación mes a mes.', boton: 'Alquileres', color: 'agua', dibujo: 'assets/img/alquileres.webp', icono: 'assets/img/alquileres-boton.webp' },
+      { url: 'ar/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o billetera paga más hoy para tu monto, y si le ganás a la inflación.', boton: 'Tu plata', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' },
       { url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
     /* Comparte las calculadoras generales, pero tiene página de inicio y textos propios (mx.js) */
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: true, idioma: 'mx', inicio: 'mx/index.html', zonas: { url: 'mx/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true } },
@@ -148,13 +149,16 @@
       const t = Calc.t, { zonas, destacado, secciones = [] } = Calc.pais();
       const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
       const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
+      /* Las secciones grandes, con su dibujo: `boton`, `color` e `icono` en PAISES */
+      const botones = (destacado ? `<a class="b-verde" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : '') + secciones.filter(s => s.boton).map(s => `<a class="b-${s.color}" href="${raiz}${s.url}"><img src="${raiz}${s.icono}" alt="" width="42" height="33">${s.boton}</a>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}${Calc.inicio() || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="${t.principal}">
-          ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}${secciones.filter(s => s.boton).map(s => `<a class="boton-super" href="${raiz}${s.url}"><img src="${raiz}${s.icono}" alt="" width="34" height="26">${s.boton}</a>`).join('')}${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
+          ${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
         </nav>
         <label class="pais-btn"><span class="aviso">${t.pais}</span>
           <select id="pais-cab" aria-label="${t.pais}" style="min-height:40px;width:auto">${opciones}</select></label>
+        ${botones ? `<nav class="botones" aria-label="Secciones">${botones}</nav>` : ''}
       </div></header>`;
     },
     pie(cat) {
@@ -249,7 +253,7 @@
       const guia = guiaFija ? (enPesos ? '<p class="aviso">Los ejemplos de abajo están en pesos argentinos. Las cuentas son las mismas en cualquier moneda.</p>' : '') + guiaFija.outerHTML : '';
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
-        <section class="calc-cab">
+        <section class="calc-cab${def.dibujo ? ' ch-cab' : ''}">${def.dibujo ? `<img src="${raiz}${def.dibujo[0]}" alt="${def.dibujo[1]}" width="900" height="637">` : ''}
           <div class="migas"><a href="${raiz}${inicio}">${T.inicio}</a> › ${def.provincia ? `<a href="${raiz}${pais.zonas.url}">${pais.zonas.nombre}</a> › <a href="${raiz}${def.pais}/${def.provincia.id}/index.html">${def.provincia.nombre}</a>` : `<a href="${raiz}${inicio}#cat-${def.cat}">${Calc.nombreCat(def.cat)}</a>` + (def.pais === 'general' || pais.portada ? '' : ' › ' + pais.nombre)}</div>
           <h1>${def.titulo}</h1>
           <p>${def.desc}</p>

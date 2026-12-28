@@ -145,6 +145,7 @@
   C.rinde = { vivo, cargar, ganancia, opciones, repartir, cuentas, fondos, plazos };
   C.registrar({
     pais: 'ar', id: 'donde-rinde-mas', cat: 'finanzas', prioridad: 13,
+    dibujo: ['assets/img/rinde.webp', 'Una calculadora riega una planta que da monedas de oro'],
     titulo: 'Dónde rinde más tu plata',
     corto: 'Poné cuánto tenés y mirá qué banco o billetera paga más hoy, y si le ganás a la inflación.',
     desc: 'Poné cuánto tenés y comparamos las billeteras, las cuentas que pagan intereses y los plazos fijos con las tasas de hoy. También te decimos si le ganás a la inflación.',
