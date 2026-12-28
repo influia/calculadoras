@@ -99,10 +99,20 @@ ${['core.js', ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script
 }
 
 const GUIAS = require('./guias.js');
+const tablaHTML = ([cab, filas]) => `<div class="tabla-ancha"><table><thead><tr>${cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* Suma a cada guía su ampliación: sección propia, tabla, errores comunes y más preguntas */
+const AMPLIACIONES = require('./ampliaciones.js')(C);
+for (const [id, x] of Object.entries(AMPLIACIONES)) {
+  const g = GUIAS['general/' + id];
+  if (!g) throw new Error('Ampliación sin guía: ' + id);
+  g.extra = `<h2>${esc(x.h)}</h2>${x.p.map(t => `<p>${esc(t)}</p>`).join('')}${tablaHTML(x.t)}<h2>Errores comunes</h2><ul>${x.e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  g.faq = (g.faq || []).concat(x.f);
+}
 function guiaHTML(g) {
   let h = '<section class="guia" id="guia"><h2>Cómo funciona</h2>' + g.intro.map(t => `<p>${esc(t)}</p>`).join('');
   if (g.pasos) h += '<h3>Paso a paso</h3><ol>' + g.pasos.map(t => `<li>${esc(t)}</li>`).join('') + '</ol>';
   if (g.ejemplo) h += `<h2>Ejemplo</h2><p>${esc(g.ejemplo)}</p>`;
+  h += g.extra || '';
   if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   return h + '</section>';
 }
