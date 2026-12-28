@@ -135,15 +135,14 @@
     cabecera(raiz) {
       Calc._raiz = raiz;
       const t = Calc.t, { zonas, destacado } = Calc.pais();
-      const menu = t.menu(zonas);
-      if (destacado) menu.splice(1, 0, [destacado.url, destacado.nombre]);
       const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
       const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}${Calc.pais().portada || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="${t.principal}">
-          ${menu.map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
+          ${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
         </nav>
+        ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}
         <label class="pais-btn"><span class="aviso">${t.pais}</span>
           <select id="pais-cab" aria-label="${t.pais}" style="min-height:40px;width:auto">${opciones}</select></label>
       </div></header>`;
