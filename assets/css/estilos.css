@@ -351,14 +351,14 @@ details[open]>summary .ch-n::before{content:"▾"}
 @keyframes zocalo{to{transform:translateX(var(--paso))}}
 
 /* El changuito: dibujo y botón de la barra, al lado del dólar */
-.ch-cab{display:flow-root}.ch-cab img{float:right;width:clamp(200px,24vw,270px);height:auto;margin:0 0 8px 24px}
+.ch-cab{display:flow-root}.ch-cab img{float:right;width:clamp(260px,34vw,430px);height:auto;margin:-14px 0 -10px 24px}
 .con-dibujo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-content:start}
-.con-dibujo img{grid-area:1/2/span 2/3;width:110px;height:auto;align-self:center}
+.con-dibujo img{grid-area:1/2/span 2/3;width:150px;margin:-6px -8px -6px 0;height:auto;align-self:center}
 .nav .boton-super{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 14px 5px 9px;margin:0 10px 0 0;border-radius:99px;background:var(--azul);color:#fff;font-weight:700;white-space:nowrap}
-.nav .boton-super:hover{background:#3040b4}.boton-super img{flex:none}
+.nav .boton-super:hover{background:#3040b4}.boton-super img{flex:none;margin:-6px 0 -4px}
 .nav:has(.boton-super) .boton-dolar{margin-right:0}
 @media(max-width:600px){
-.ch-cab img{float:none;display:block;width:170px;margin:0 auto 6px}
+.ch-cab img{float:none;display:block;width:min(100%,330px);margin:-8px auto 4px}
 /* Los dos botones en su renglón; al bajar se esconde el del logo y la barra ocupa lo mismo que antes */
 .cabecera:has(.boton-super){top:-46px}
 .nav:has(.boton-super){flex-wrap:wrap;overflow:visible;justify-content:space-between;gap:2px 8px}

@@ -9,7 +9,7 @@ const faq = [
   ['¿Cada cuánto se actualiza?', 'Una vez por día, a la tarde. La fecha de los precios está arriba de todo.']
 ];
 module.exports = ({ esc }) => ({ faq, html: `<main class="envoltura changuito">
-<section class="calc-cab ch-cab"><img src="../assets/img/changuito.svg" alt="Una calculadora empujando un changuito con las compras" width="250" height="190"><div class="migas"><a href="../index.html">Inicio</a> › El changuito</div><h1>El changuito: dónde sale menos tu compra</h1><p>Armá tu lista y mirá cuánto cuesta en cada supermercado de tu zona, con los precios que las cadenas informan todos los días.</p><p class="sello" id="ch-fecha" role="status">Buscando los precios de hoy…</p></section>
+<section class="calc-cab ch-cab"><img src="../assets/img/changuito.webp" alt="Una calculadora con la lista de compras en la mano empuja un changuito lleno" width="900" height="637"><div class="migas"><a href="../index.html">Inicio</a> › El changuito</div><h1>El changuito: dónde sale menos tu compra</h1><p>Armá tu lista y mirá cuánto cuesta en cada supermercado de tu zona, con los precios que las cadenas informan todos los días.</p><p class="sello" id="ch-fecha" role="status">Buscando los precios de hoy…</p></section>
 <div class="ch-panel" id="ch-panel" hidden>
 <section class="escenario" aria-label="Tu compra">
 <div class="campo"><label for="ch-zona">¿Dónde comprás?</label><select id="ch-zona"></select></div>
