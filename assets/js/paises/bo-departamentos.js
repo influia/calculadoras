@@ -68,7 +68,10 @@
   const larga = d => `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 
   const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const claves = (p, re) => [{ test: t => normal(t).includes(normal(p.nombre)) && re.test(normal(t)) }];
+  const deTexto = h => (lista.find(p => normal(h.texto).includes(normal(p.nombre))) || {}).id;
+  /* Las tasas y casi todos los feriados son iguales en los nueve: va una sola calculadora por tema, con el departamento para elegir */
+  const DEPTO = { id: 'depto', label: 'Departamento', tipo: 'opciones', valor: 'la-paz', opciones: lista.map(p => [p.id, p.nombre]) };
+  function nacional(id, d) { C.registrar(Object.assign({ pais: 'bo', id, actualizado: REVISADO, prioridad: 30 }, d)); for (const p of lista) p.calcs.push('bo/' + id); }
   function registrar(p, tema, d) {
     const id = `${p.id}/${tema}`;
     C.registrar(Object.assign({ pais: 'bo', id, tema, provincia: { id: p.id, nombre: p.nombre }, actualizado: REVISADO, prioridad: 30 }, d));
@@ -77,22 +80,22 @@
 
   /* ---------- Herencias y donaciones ---------- */
   const PARENTESCO = { directo: [1, 'Hijo, padre, madre, nieto, abuelo o cónyuge'], hermano: [10, 'Hermano o sobrino'], otro: [20, 'Otro pariente o sin parentesco'] };
-  function herencia(p) {
-    const L = p.ley || {};
-    registrar(p, 'herencias', {
-      cat: 'impuestos', titulo: `Impuesto a herencias y donaciones en ${p.nombre}`, tituloCorto: 'Herencias y donaciones',
+  function herencias() {
+    nacional('herencias', {
+      cat: 'impuestos', titulo: 'Impuesto a herencias y donaciones en Bolivia', tituloCorto: 'Herencias y donaciones',
       corto: 'Cuánto se paga al heredar o recibir una casa, un auto u otros bienes.',
-      desc: `Calculá el impuesto departamental por recibir un bien en herencia o donación en ${p.nombre}: 1 %, 10 % o 20 % según el parentesco, más el 3 % de IT.`,
-      fuentes: [...(L.f ? [L.f] : []), F.ley843],
-      ayuda: `Se paga sobre el valor del bien: 1 % entre padres, hijos y cónyuges, 10 % entre hermanos y sus descendientes, y 20 % en los demás casos. ${p.ley ? `Lo regula la ${L.t}.` : `No encontramos una ley propia de ${p.nombre} publicada, así que usamos las tasas de la ley nacional, que son las mismas que aplican los demás departamentos: confirmalas en la Gobernación.`} Aparte se paga el IT nacional, del 3 %.${L.pronto ? ` En Cochabamba el plazo es de ${L.plazo}, con un ${L.pronto} % de rebaja si pagás en los primeros 15.` : ''}`,
+      desc: 'Calculá el impuesto departamental por recibir un bien en herencia o donación en cualquiera de los nueve departamentos: 1 %, 10 % o 20 % según el parentesco, más el 3 % de IT.',
+      fuentes: [F.ley843, ...lista.filter(p => p.ley && p.ley.f).map(p => p.ley.f)],
+      ayuda: 'Se paga sobre el valor del bien: 1 % entre padres, hijos y cónyuges, 10 % entre hermanos y sus descendientes, y 20 % en los demás casos. Aparte se paga el IT nacional, del 3 %. En Cochabamba el plazo es de 30 días calendario, con un 15 % de rebaja si pagás en los primeros 15. En Oruro, Potosí, Tarija y Pando no encontramos una ley propia publicada, así que usamos las tasas de la ley nacional: confirmalas en la Gobernación.',
       campos: [
+        DEPTO,
         { id: 'valor', label: 'Valor de lo que recibís', tipo: 'dinero', valor: 300000, nota: 'En inmuebles y vehículos se usa el valor que figura en el impuesto anual.' },
         { id: 'quien', label: 'La persona que te lo deja es tu…', tipo: 'opciones', valor: 'directo', opciones: [['directo', 'Padre, madre, hijo, abuelo o cónyuge'], ['hermano', 'Hermano o tío'], ['otro', 'Otro pariente o amigo']] },
-        ...(L.pronto ? [{ id: 'pronto', label: '¿Pagás en los primeros 15 días?', tipo: 'opciones', valor: 'no', opciones: [['no', 'No'], ['si', 'Sí']] }] : [])
+        { id: 'pronto', label: '¿Pagás en los primeros 15 días?', tipo: 'opciones', valor: 'no', opciones: [['no', 'No'], ['si', 'Sí']], nota: 'Solo cambia el resultado en Cochabamba, que da un 15 % de rebaja.' }
       ],
       calcular(v) {
         if (!(v.valor > 0)) return { error: 'Ingresá el valor del bien.' };
-        const t = PARENTESCO[v.quien][0], bruto = v.valor * t / 100, rebaja = L.pronto && v.pronto === 'si' ? bruto * L.pronto / 100 : 0, it = v.valor * D.it, tot = bruto - rebaja + it;
+        const p = por[v.depto], L = p.ley || {}, t = PARENTESCO[v.quien][0], bruto = v.valor * t / 100, rebaja = L.pronto && v.pronto === 'si' ? bruto * L.pronto / 100 : 0, it = v.valor * D.it, tot = bruto - rebaja + it;
         return {
           principal: { l: 'Total de impuestos', v: tot },
           filas: [{ l: `Impuesto departamental (${t} %)`, v: bruto }, ...(rebaja ? [{ l: `Rebaja por pago rápido (${L.pronto} %)`, v: -rebaja }] : []), { l: 'IT nacional (3 %)', v: it }, { l: 'Te queda, descontando impuestos', v: v.valor - tot }],
@@ -101,26 +104,27 @@
             v.quien === 'directo' ? 'Es la tasa más baja, para familiares directos.' : `Entre padres, hijos y cónyuges la tasa departamental es del 1 %: serían ${$f(v.valor * 0.01)}.`]
         };
       },
-      claves: claves(p, /herenc|hered|donac|donar|sucesi/),
-      desdeTexto(h) { return { valor: h.montos[0], quien: /herman|\btio|\btia/.test(h.texto) ? 'hermano' : /amig|primo/.test(h.texto) ? 'otro' : undefined }; }
+      claves: [/herenc|hered|donac|donar|sucesi/],
+      desdeTexto(h) { return { depto: deTexto(h), valor: h.montos[0], quien: /herman|\btio|\btia/.test(h.texto) ? 'hermano' : /amig|primo/.test(h.texto) ? 'otro' : undefined }; }
     });
   }
 
   /* ---------- Días hábiles ---------- */
-  function habiles(p) {
-    registrar(p, 'dias-habiles', {
-      cat: 'fechas', titulo: `Días hábiles y feriados en ${p.nombre}`, tituloCorto: 'Días hábiles y feriados',
-      corto: `Contá días hábiles con los feriados nacionales y el ${p.fecha}.`,
-      desc: `Contá los días hábiles entre dos fechas en ${p.nombre}. Ya están cargados los feriados nacionales y el del ${p.fecha}.`,
+  function habiles() {
+    nacional('dias-habiles', {
+      cat: 'fechas', titulo: 'Días hábiles y feriados en Bolivia', tituloCorto: 'Días hábiles y feriados',
+      corto: 'Contá días hábiles con los feriados nacionales y el de tu departamento.',
+      desc: 'Contá los días hábiles entre dos fechas en cualquier departamento de Bolivia. Ya están cargados los feriados nacionales y el propio de cada uno.',
       fuentes: [F.feriados, F.lunes, F.f2026],
-      ayuda: `Contamos las dos fechas inclusive. Se descuentan los feriados nacionales y el del ${p.fecha}, por ${p.feriado[2]}. Si un feriado cae en domingo pasa al lunes. No incluye los feriados que el Gobierno agregue más adelante, las medias jornadas ni los asuetos municipales.`,
+      ayuda: 'Contamos las dos fechas inclusive. Se descuentan los feriados nacionales y el del departamento que elijas. Si un feriado cae en domingo pasa al lunes. No incluye los feriados que el Gobierno agregue más adelante, las medias jornadas ni los asuetos municipales.',
       campos: [
+        DEPTO,
         { id: 'a', label: 'Desde', tipo: 'fecha', valor: '2027-01-01' },
         { id: 'b', label: 'Hasta', tipo: 'fecha', valor: '2027-12-31' },
         { id: 'sab', label: '¿El sábado cuenta como hábil?', tipo: 'opciones', valor: 'no', opciones: [['no', 'No'], ['si', 'Sí']] }
       ],
       calcular(v) {
-        const a = parse(v.a), b = parse(v.b);
+        const p = por[v.depto], a = parse(v.a), b = parse(v.b);
         if (!a || !b || b < a) return { error: 'Revisá las fechas: la segunda tiene que ser posterior.' };
         if (b.getFullYear() - a.getFullYear() > 20) return { error: 'Elegí un período de hasta 20 años.' };
         const fs = new Map();
@@ -140,7 +144,8 @@
             caen.length > 14 ? 'Mostramos los primeros 14 feriados.' : ''].filter(Boolean)
         };
       },
-      claves: claves(p, /habil|feriado/)
+      claves: [/habil|feriado/],
+      desdeTexto(h) { return { depto: deTexto(h) }; }
     });
   }
 
@@ -169,5 +174,6 @@
   }
 
   C.zonas = Object.assign(C.zonas || {}, { bo: { lista, por, REGIONES, feriados, larga, PARENTESCO } });
-  for (const p of lista) { p.calcs = []; herencia(p); habiles(p); if (p.id === 'pando') cobija(p); }
+  for (const p of lista) p.calcs = [];
+  herencias(); habiles(); cobija(por.pando);
 })();

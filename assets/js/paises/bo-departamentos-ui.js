@@ -11,7 +11,7 @@
   function tarjetas(p, raiz) {
     return p.calcs.concat(NACIONALES.filter(k => k !== 'bo/subsidio-frontera' || p.frontera)).map(k => {
       const d = C.defs[k], c = C.CATEGORIAS[d.cat];
-      return `<a class="tarjeta" href="${C.url(k, raiz)}"><span class="chip" style="background:${c.color}">${c.nombre}</span><h3>${d.tituloCorto || d.titulo}</h3><p>${d.corto}</p></a>`;
+      return `<a class="tarjeta" href="${C.url(k, raiz)}${d.campos.some(c => c.id === 'depto') ? '#depto=' + p.id : ''}"><span class="chip" style="background:${c.color}">${c.nombre}</span><h3>${d.tituloCorto || d.titulo}</h3><p>${d.corto}</p></a>`;
     }).join('');
   }
   function datos(p) {

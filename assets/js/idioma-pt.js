@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   window.Calc.textos.pt = {
-    locale: 'pt-BR', inicio: 'Início', pais: 'País', prontito: 'em breve', principal: 'Principal',
+    locale: 'pt-BR', inicio: 'Início', pais: 'País', principal: 'Principal',
     cats: { impuestos: 'Impostos', trabajo: 'Trabalho e salário', jubilacion: 'INSS e aposentadoria', finanzas: 'Finanças pessoais', negocios: 'MEI, empresas e vendas', fechas: 'Datas e prazos', hogar: 'Casa, carro e família', utiles: 'Benefícios sociais' },
     bienvenida: `<h1>Calculadoras de salário, impostos, aposentadoria e finanças do Brasil</h1>
           <p class="lead">Valores oficiais com data e fonte, o resultado explicado em palavras simples e cenários para comparar antes de decidir.</p>`,
