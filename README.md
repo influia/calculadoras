@@ -18,6 +18,7 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
 - `assets/js/paises/ar-dolar.js`: precios, historia y calculadoras del dólar. `assets/js/dolar-ui.js` arma la página `ar/dolar.html` y `herramientas/dolar.js` tiene su texto fijo y las noticias (`NOTICIAS`, escritas por nosotros con enlace a la fuente).
 - `ar/changuito.html`: comparador de supermercados. `herramientas/changuito.py` resume cada día la base SEPA y `.github/workflows/changuito.yml` deja el resultado en la rama `datos` (un solo commit que se pisa). `assets/js/changuito-ui.js` arma la página, `herramientas/changuito-pagina.js` tiene el texto fijo y `herramientas/changuito-canastas.json` las listas armadas.
+- `assets/js/paises/ar-anses.js`: calendario y montos de ANSES. `assets/js/anses-ui.js` arma `ar/cuando-cobro.html` y `herramientas/anses.js` tiene su texto fijo.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
 - `assets/js/paises/ar-mapa.js` (contornos, de Natural Earth, dominio público), `assets/js/mapa.js` (mapa interactivo) y `assets/js/provincias-ui.js` (`ar/provincias.html` y la portada de cada provincia).
@@ -48,6 +49,12 @@ Los números salen de las mismas calculadoras. Después de sumar uno: `node herr
 
 Todas las cifras de Argentina están al principio de `assets/js/paises/ar.js`, con su fuente. Las de Bolivia, al principio de `assets/js/paises/bo.js`.
 Al cambiarlas, actualizar también el campo `actualizado` de la calculadora correspondiente.
+
+### ANSES (todos los meses)
+
+En `assets/js/paises/ar-anses.js`: sumar el mes a `MONTOS` con los valores de la resolución (sacar `aproximado` cuando sean los oficiales),
+y a `AUH_CONFIRMADO` cuando se publiquen las fechas de AUH. Revisar si el bono sigue y cambiar el decreto citado en `herramientas/anses.js`.
+Correr el generador. En diciembre, cargar el `CALENDARIO` del año siguiente. Si un mes falta, la página avisa y muestra el último con su nombre.
 
 ### Provincias
 

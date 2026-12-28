@@ -13,6 +13,7 @@ module.exports = ({ esc }) => ({ faq, html: `<main class="envoltura changuito">
 <div class="ch-panel" id="ch-panel" hidden>
 <section class="escenario" aria-label="Tu compra">
 <div class="campo"><label for="ch-zona">¿Dónde comprás?</label><select id="ch-zona"></select></div>
+<a class="ch-atajo" id="ch-atajo" href="#ch-resultado" hidden></a>
 <div class="campo"><label for="ch-buscar">Sumá productos</label><input id="ch-buscar" type="search" placeholder="Ej.: yerba 1kg, leche, detergente" autocomplete="off"><ul class="ch-hallados" id="ch-hallados"></ul></div>
 <div><p class="ch-sub">O empezá con una lista armada</p><div class="ch-armadas" id="ch-armadas"></div></div>
 <div><h2 class="ch-sub">Tu lista <span id="ch-cuenta"></span></h2><ul class="ch-lista" id="ch-lista"></ul><button type="button" class="sec" id="ch-vaciar">Vaciar la lista</button></div>

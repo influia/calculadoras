@@ -60,11 +60,14 @@
   function pintarResultado() {
     const caja = $('ch-resultado');
     if (!zona) return;
+    $('ch-atajo').hidden = true;
     if (!Object.keys(est.lista).length) { caja.innerHTML = '<p>Sumá productos y acá vas a ver dónde sale menos.</p>'; $('ch-compartir').hidden = true; return; }
     const { hay, sin, sirven, afuera, optimo } = comparar();
     $('ch-compartir').hidden = false;
     if (!hay.length || !sirven.length) { caja.innerHTML = '<p>En esta zona no hay precios suficientes de estos productos. Probá con otros o cambiá la zona.</p>'; return; }
     const a = sirven[0], z = sirven[sirven.length - 1], dif = z.total - a.total;
+    $('ch-atajo').hidden = false; // en el celular el resultado queda abajo de la lista
+    $('ch-atajo').innerHTML = `Sale menos en <strong>${esc(a.t.nombre)}</strong>: ${a.faltan.length ? '≈ ' : ''}${pesos(a.total)} <span>Ver todos ↓</span>`;
     const detalle = f => `<div class="tabla-ancha"><table><thead><tr><th scope="col">Producto</th><th scope="col">Precio</th></tr></thead><tbody>${hay.map(x => {
       const p = precio(f.t, x.i), o = f.t.ofertas[x.i], usa = o && est.ofertas;
       const nota = !p ? 'No figura acá. Usamos el promedio de los demás.' : o ? (usa ? `Oferta. Precio de lista: ${pesos(f.t.precios[x.i])}. ` : `En oferta a ${pesos(o[0])}. `) + zona.leyendas[o[1]] : p === x.min && sirven.length > 1 ? 'El más barato de la zona' : '';
