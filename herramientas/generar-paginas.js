@@ -262,12 +262,12 @@ for (const p of C.zonas.bo.lista) {
     desc: `Calcule os impostos ${p.de}: IPVA 2027 de carro e moto, ${p.itcmd ? `${p.itcmd.nome} sobre herança e doação` : 'isenções'} e ICMS de ${p.icms.toLocaleString('pt-BR')}%, com exemplos e comparação com a região.`,
     extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]]), cuerpo: `<main class="envoltura"><h1>Impostos ${esc(p.de)}</h1>${ESTADOS.estado(p)}</main>` });
   C._paisPagina = 'br';
-  const grupos = Object.keys(C.CATEGORIAS).map(c => { const ds = nacionales.filter(d => d.cat === c); return ds.length ? `<h2>${C.nombreCat(c)}</h2><ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul>` : ''; }).join('');
+  const grupos = Object.keys(C.CATEGORIAS).map(c => { const ds = nacionales.filter(d => d.cat === c); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');
   const bienvenida = C.bienvenida();
   salir({ ruta: 'br/index.html', raiz: '../', scripts: [...BRASIL, ...MAPA_BR], llamada: "Calc.fijarPais('br'); Calc.portada()", atributos: ' data-raiz="../"', titulo: `${defsBR.length} calculadoras do Brasil: salário, impostos, INSS, MEI e financiamento`,
     desc: `${nacionales.length} calculadoras gratuitas para o Brasil e mais ${defsBR.length - nacionales.length} por estado: salário líquido, rescisão, férias, aposentadoria, Imposto de Renda, MEI, financiamento, IPVA e herança. Valores com fonte e data.`,
     extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta Brasil', url: BASE + 'br/', inLanguage: 'pt-BR' }),
-    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="estados.html">Impostos por estado: IPVA, herança e ICMS</a></p>${grupos}</div></section></main>` });
+    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="estados.html">Impostos por estado: IPVA, herança e ICMS</a></p><div class="grupos">${grupos}</div></div></section></main>` });
   salir({ ruta: 'br/perfil.html', raiz: '../', scripts: BRASIL, llamada: "Calc.fijarPais('br'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Meu perfil', desc: 'Monte seu painel com as calculadoras que servem para você e seus próximos vencimentos.', cuerpo: '<main class="envoltura"><h1>Meu perfil</h1></main>' });
   for (const [a, titulo, desc] of [['sobre', 'Quem somos e como calculamos', 'O que é o Todacuenta, de onde vêm os valores das calculadoras do Brasil e o que fazemos quando um dado não pode ser confirmado.'], ['contato', 'Contato', 'Como avisar de um erro, sugerir uma calculadora ou tirar uma dúvida sobre o site.'], ['privacidade', 'Política de privacidade e cookies', 'Que dados o site usa, que cookies os anúncios do Google usam e como desativá-los.']])
     salir({ ruta: `br/${a}.html`, raiz: '../', scripts: [], llamada: "Calc.fijarPais('br'); Calc.paginaTexto('../')", titulo, desc, cuerpo: fs.readFileSync(path.join(__dirname, `br-${a}.html`), 'utf8').replace(/{{FECHA}}/g, '2026-12-28') });
@@ -343,14 +343,15 @@ escribir('como-calculamos.html', pagina({
 }));
 urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
-const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
+const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`].join('');
+const gruposES = Object.keys(C.CATEGORIAS).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`).join('')}</ul></details>` : ''; }).join('');
 escribir('index.html', pagina({
   ruta: 'index.html', raiz: './', scripts: [], llamada: `Calc.abrirPortada(${JSON.stringify(PORTADA)}, ${JSON.stringify(GENERALES)})`,
   titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
   desc: `${defs.length} calculadoras gratuitas en español para Argentina y Bolivia: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
   extraHead: ld({ '@type': 'WebSite', name: 'Todacuenta', url: BASE, inLanguage: 'es' }) + ld({ '@type': 'Organization', ...EDITOR, email: 'contacto@todacuenta.com' }) + `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,
   cuerpo: `<main><section class="portada"><div class="envoltura"><div>${C.BIENVENIDA}</div></div></section>
-<section class="seccion"><div class="envoltura"><h2>Todas las calculadoras</h2><ul>${lista}</ul></div></section>
+<section class="seccion"><div class="envoltura"><h2>Todas las calculadoras</h2><ul>${lista}</ul><div class="grupos">${gruposES}</div></div></section>
 <section class="seccion" id="articulos"><div class="envoltura"><h2>Artículos y novedades</h2><div class="tarjetas con-foto">${ARTICULOS.slice(0, 3).map(a => tarjetaArticulo(a, './')).join('')}</div><p style="margin-top:20px"><a href="articulos/index.html">Ver todos los artículos y novedades</a></p></div></section></main>`
 }));
 escribir('perfil.html', pagina({
