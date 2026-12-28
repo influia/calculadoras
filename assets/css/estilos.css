@@ -245,3 +245,9 @@ button.sec:hover{background:var(--sup2)}
 .video h2{font:800 24px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px}
 .video video{display:block;width:100%;aspect-ratio:9/16;border-radius:12px;background:#000}
 .glosario{max-width:760px}.glosario dt{font-weight:700;margin-top:20px}.glosario dd{margin:4px 0 0;color:var(--suave)}
+.comparador h3{margin:22px 0 8px}
+.cotizaciones table{width:100%}
+.cotizaciones th{text-align:left}
+.cotizaciones td{text-align:right;white-space:nowrap}
+.cotizaciones th[scope=col]:not(:first-child){text-align:right}
+.cotizaciones th small{display:block;font-weight:400;color:var(--suave);font-size:13px}

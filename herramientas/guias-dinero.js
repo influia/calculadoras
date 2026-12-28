@@ -41,6 +41,22 @@ module.exports = {
     ]
   },
 
+  'ar/comparar-dolar': {
+    intro: [
+      'Escribís un monto y ves cuántos dólares te dan en cada banco, y cuántos serían con el blue, el MEP, el cripto o el tarjeta. También funciona al revés, para saber cuántos pesos recibís si vendés.',
+      'El dólar oficial no cuesta lo mismo en todos lados: cada banco pone su precio. En montos chicos la diferencia es poca, pero crece con el monto.',
+      'Si viste otro precio en un diario o en tu banco, escribilo y lo sumamos a la comparación.'
+    ],
+    ejemplo: 'Con $ 1.500.000, un banco que vende el dólar a $ 1.500 te da 1.000 dólares. Otro que lo vende a $ 1.520 te da 986,84. Son unos 13 dólares de diferencia por la misma plata.',
+    faq: [
+      ['¿Por qué no aparece el precio de mi banco?', 'Mostramos solo precios de los últimos días. Si nuestra fuente no tiene uno reciente de tu banco, te dejamos el enlace a su web para que lo mires y lo escribas en la comparación.'],
+      ['¿Por qué los diarios muestran casi los mismos precios?', 'Porque para el oficial y el blue suelen tomar las mismas referencias. En el MEP y el contado con liquidación puede haber diferencias, según el bono y la hora que use cada uno.'],
+      ['¿Qué precio miro si quiero comprar dólares?', 'El de venta, que es al que te los venden. Si querés vender los tuyos, mirá el de compra, que siempre es más bajo.'],
+      ['¿Por qué el dólar tarjeta es más caro?', 'Porque al precio oficial se le suma una percepción de impuestos. Se usa para consumos en el exterior con tarjeta.'],
+      ['¿El blue es legal?', 'Se negocia por fuera del mercado autorizado, así que comprar o vender ahí no es una operación legal. Lo mostramos solo como referencia.']
+    ]
+  },
+
   'ar/conversor-dolar': {
     intro: [
       'Con este conversor pasás pesos a dólares o dólares a pesos con la cotización del día: oficial, blue o MEP. Si preferís, podés escribir la cotización que te ofrecen.',

@@ -290,6 +290,7 @@
         }
         h += `</div>`;
         if (res.ranking) h += rankingHTML(res.ranking);
+        if (res.html) h += res.html;
         if (res.explicacion && res.explicacion.length) h += `<div class="explicacion">${res.explicacion.map(t => `<p>${t}</p>`).join('')}</div>`;
         return h;
       }
@@ -406,6 +407,8 @@
       }
 
       pintar();
+      /* Datos en vivo: la calculadora los trae y después se vuelve a pintar el resultado */
+      if (def.cargar) def.cargar().then(() => { escenarios.forEach((_, i) => pintarResultado(i)); pintarDiferencia(); });
     },
 
     /* ---------- "Preguntale a la calculadora" ---------- */
