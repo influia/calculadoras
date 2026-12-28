@@ -124,7 +124,6 @@
         <div><h2>O Brasil, estado por estado</h2>
           <p>Escolha o seu no mapa para calcular o IPVA, o imposto de herança e o ICMS com as regras dele.</p>
           ${seu ? `<p>O último que você viu: <a href="${url(seu.id, raiz)}">${seu.nombre}</a></p>` : ''}
-          <div class="chips">${alfabetica.map(p => `<a href="${url(p.id, raiz)}">${p.nombre}</a>`).join('')}</div>
           <p style="margin-top:18px"><a class="boton" href="${raiz}br/estados.html">Abrir o mapa completo</a></p></div>
         <div id="mapa-inicio"></div></div></section>`;
     },

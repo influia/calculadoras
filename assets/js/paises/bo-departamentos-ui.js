@@ -96,7 +96,6 @@
         <div><h2>Bolivia, departamento por departamento</h2>
           <p>Elegí el tuyo en el mapa para calcular el impuesto a las herencias y contar días hábiles con sus feriados.</p>
           ${suyo ? `<p>El último que miraste: <a href="${url(suyo.id, raiz)}">${suyo.nombre}</a></p>` : ''}
-          <div class="chips">${alfabetica.map(p => `<a href="${url(p.id, raiz)}">${p.nombre}</a>`).join('')}</div>
           <p style="margin-top:18px"><a class="boton" href="${raiz}bo/departamentos.html">Abrir el mapa completo</a></p></div>
         <div id="mapa-inicio"></div></div></section>`;
     },

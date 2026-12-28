@@ -6,7 +6,7 @@
 
   /* ---------- Países ---------- */
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' } },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: false },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
@@ -63,7 +63,7 @@
     calculadoras: n => `${n} calculadora${n > 1 ? 's' : ''}`,
     tablero: 'Tu tablero', segunPerfil: 'Armado según tu perfil', cambiarPerfil: 'Cambiar perfil',
     armarPerfil: '<a href="perfil.html">Armá tu perfil</a> y te mostramos solo lo que te sirve, con tus próximos vencimientos.',
-    preguntale: 'Preguntale a la calculadora', calcular: 'Calcular', buscar: (n, z) => `Buscar entre las ${n} calculadoras generales${z ? ` (y ${z})` : ''}`, buscarEj: 'Ej.: IMC, indemnización, regla de tres, pintura…', categorias: 'Categorías',
+    preguntale: 'Preguntale a la calculadora', calcular: 'Calcular', buscar: (n, z) => `Buscar entre las ${n} calculadoras generales${z ? ` (y ${z})` : ''}`, buscarEj: 'Ej.: IMC, indemnización, regla de tres, pintura…',
     sinResultados: 'No hay calculadoras con ese nombre. Probá con otra palabra.', mostrando: p => `Mostrando calculadoras para ${p}. Las de finanzas personales sirven en cualquier país.`,
     noEntendi: t => `No entendí bien. Probá nombrando el tema: ${t}…`, teLlevo: 'Te llevo a: ', verZona: n => `Ver las calculadoras de ${n}`,
     ejemplos: ['préstamo de 1 millón en 12 cuotas al 60%', 'ahorro 100 mil por mes durante 5 años al 30%'], temas: 'IVA, sueldo, préstamo, plazo fijo', cadaMes: 'Cada mes',
@@ -487,6 +487,10 @@
     },
 
     /* ---------- Portada ---------- */
+    /* Encabezado de cada desplegable: lo usan la portada y el HTML fijo del generador */
+    tituloGrupo(cat, n) {
+      return `<summary><i style="background:${CATEGORIAS[cat].color}"></i><h2>${Calc.nombreCat(cat)}</h2><small>${Calc.t.calculadoras(n)}</small></summary>`;
+    },
     portada() {
       const raiz = document.body.dataset.raiz || './', T = Calc.t;
       const paisId = Calc.paisActual(), pais = Calc.pais(paisId);
@@ -494,13 +498,13 @@
       const datos = Calc.paises[paisId] || {};
       const visibles = Calc.orden.map(k => Calc.defs[k]).filter(d => (d.pais === paisId || (d.pais === 'general' && !pais.portada)) && !d.provincia);
       const provinciales = Calc.orden.filter(k => Calc.defs[k].provincia && Calc.defs[k].pais === paisId).length;
-      const tarjeta = d => {
+      const tarjeta = (d, conChip) => {
         const c = CATEGORIAS[d.cat] || CATEGORIAS.utiles;
-        return `<a class="tarjeta" href="${Calc.url(d.clave, raiz)}"><span class="chip" style="background:${c.color}">${Calc.nombreCat(d.cat)}</span><h3>${d.titulo}</h3><p>${d.corto || d.desc}</p></a>`;
+        return `<a class="tarjeta" href="${Calc.url(d.clave, raiz)}">${conChip ? `<span class="chip" style="background:${c.color}">${Calc.nombreCat(d.cat)}</span>` : ''}<h3>${d.titulo}</h3><p>${d.corto || d.desc}</p></a>`;
       };
       const grupos = Object.keys(CATEGORIAS).map(cat => {
         const ds = visibles.filter(d => d.cat === cat);
-        return ds.length ? `<div class="grupo" id="cat-${cat}"><h2>${Calc.nombreCat(cat)}<small>${T.calculadoras(ds.length)}</small></h2><div class="tarjetas">${ds.map(tarjeta).join('')}</div></div>` : '';
+        return ds.length ? `<details class="grupo" id="cat-${cat}">${Calc.tituloGrupo(cat, ds.length)}<div class="tarjetas">${ds.map(d => tarjeta(d)).join('')}</div></details>` : '';
       }).join('');
 
       let tablero = '';
@@ -511,12 +515,12 @@
           <h2>${T.tablero}</h2>
           <p class="aviso">${T.segunPerfil}: ${perfil.map(p => (datos.perfiles[p] || {}).nombre || p).join(', ')}. <a href="perfil.html">${T.cambiarPerfil}</a></p>
           ${venc.length ? `<ul class="vencimientos" style="margin-bottom:16px">${venc.map(Calc.vencimientoHTML).join('')}</ul>` : ''}
-          <div class="tarjetas">${claves.map(k => tarjeta(Calc.defs[k])).join('')}</div>
+          <div class="tarjetas">${claves.map(k => tarjeta(Calc.defs[k], true)).join('')}</div>
         </div></section>`;
       }
 
-      const chips = Object.keys(CATEGORIAS).filter(cat => visibles.some(d => d.cat === cat))
-        .map(cat => `<a href="#cat-${cat}">${Calc.nombreCat(cat)}</a>`).join('');
+      const accesos = [...(pais.destacado ? [{ ...pais.destacado, vivo: true }] : []), ...(pais.secciones || [])]
+        .map(s => `<a class="tarjeta" href="${raiz}${s.url}"><h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
       const articulos = ['sitio', 'articulos'].map(id => (document.getElementById(id) || { outerHTML: '' }).outerHTML).join('');
 
       const mapa = (Calc.seccionMapa || {})[paisId], zonas = (Calc.zonas || {})[paisId];
@@ -535,20 +539,19 @@
         </div>
       </div></section>
       ${tablero}
-      ${pais.destacado ? `<section class="seccion destacado"><div class="envoltura"><div><h2>${pais.destacado.titulo}</h2><p id="destacado-vivo">${pais.destacado.texto}</p></div><a class="boton" href="${raiz}${pais.destacado.url}">Ver todo sobre el dólar</a></div></section>` : ''}
-      ${mapa ? mapa.html(raiz) : ''}
+      ${accesos ? `<section class="seccion accesos"><div class="envoltura tarjetas">${accesos}</div></section>` : ''}
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales > 1 ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
-        <nav class="chips" id="categorias" aria-label="${T.categorias}">${chips}</nav>
         <p class="aviso" id="res-prov" hidden></p>
-        <div id="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>${T.sinResultados}</p>
+        <div id="grupos" class="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>${T.sinResultados}</p>
         <p class="aviso">${T.mostrando(pais.nombre)}</p>
       </div></section>
+      ${mapa ? mapa.html(raiz) : ''}
       ${articulos}</main>` + Calc.pie();
       Calc.conectarPais();
       /* El listado se arma recién acá: si la dirección trae #todas o #cat-…, hay que ir a mano */
       const destino = location.hash && document.getElementById(location.hash.slice(1));
-      if (destino) destino.scrollIntoView();
+      if (destino) { if (destino.matches('details')) destino.open = true; destino.scrollIntoView(); }
       if (mapa) mapa.montar(raiz);
       if (pais.destacado) Calc.cargarDolar(paisId).then(c => { if (c) document.getElementById('destacado-vivo').innerHTML = datos.dolar.tipos.filter(([k]) => c[k]).map(([k, n]) => `${n}: <strong>${Calc.fmt(c[k].venta, 'dinero', paisId)}</strong>`).join(' · ') || pais.destacado.texto; });
 
@@ -566,9 +569,8 @@
         document.querySelectorAll('#grupos .grupo').forEach(g => {
           let n = 0;
           g.querySelectorAll('.tarjeta').forEach(t => { const ok = !q || normal(t.textContent).includes(q); t.hidden = !ok; if (ok) n++; });
-          g.hidden = !n; total += n;
+          g.hidden = !n; g.open = !!q && n > 0; total += n;
         });
-        document.getElementById('categorias').hidden = !!q;
         const prov = q.length > 2 && zonas ? zonas.lista.filter(p => normal(p.nombre).includes(q)) : [];
         const caja = document.getElementById('res-prov');
         caja.hidden = !prov.length;
