@@ -6,7 +6,7 @@
 
   /* ---------- Países ---------- */
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.' }] },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
@@ -135,13 +135,13 @@
     },
     cabecera(raiz) {
       Calc._raiz = raiz;
-      const t = Calc.t, { zonas, destacado } = Calc.pais();
+      const t = Calc.t, { zonas, destacado, secciones = [] } = Calc.pais();
       const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
       const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}${Calc.pais().portada || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="${t.principal}">
-          ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
+          ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}${secciones.filter(s => s.boton).map(s => `<a class="boton-super" href="${raiz}${s.url}"><img src="${raiz}${s.icono}" alt="" width="34" height="26">${s.boton}</a>`).join('')}${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
         </nav>
         <label class="pais-btn"><span class="aviso">${t.pais}</span>
           <select id="pais-cab" aria-label="${t.pais}" style="min-height:40px;width:auto">${opciones}</select></label>
@@ -555,7 +555,7 @@
       }
 
       const accesos = [...(pais.destacado ? [{ ...pais.destacado, vivo: true }] : []), ...(pais.secciones || [])]
-        .map(s => `<a class="tarjeta" href="${raiz}${s.url}"><h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
+        .map(s => `<a class="tarjeta${s.dibujo ? ' con-dibujo' : ''}" href="${raiz}${s.url}">${s.dibujo ? `<img src="${raiz}${s.dibujo}" alt="" width="160" height="113">` : ''}<h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
       const articulos = (document.getElementById('articulos') || { outerHTML: '' }).outerHTML;
 
       const fijas = paisId === 'ar' ? [...document.querySelectorAll('#zocalo a')] : [];

@@ -6,7 +6,7 @@
   const BASE = window.CHANGUITO_DATOS || 'https://raw.githubusercontent.com/influia/calculadoras/datos/';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pesos = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+  const pesos = n => '$\u00a0' + Math.round(n).toLocaleString('es-AR');
   const normal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } };
@@ -67,15 +67,15 @@
     if (!hay.length || !sirven.length) { caja.innerHTML = '<p>En esta zona no hay precios suficientes de estos productos. Probá con otros o cambiá la zona.</p>'; return; }
     const a = sirven[0], z = sirven[sirven.length - 1], dif = z.total - a.total;
     $('ch-atajo').hidden = false; // en el celular el resultado queda abajo de la lista
-    $('ch-atajo').innerHTML = `Sale menos en <strong>${esc(a.t.nombre)}</strong>: ${a.faltan.length ? '≈ ' : ''}${pesos(a.total)} <span>Ver todos ↓</span>`;
+    $('ch-atajo').innerHTML = `Sale menos en <strong>${esc(a.t.nombre)}</strong>: ${a.faltan.length ? '≈\u00a0' : ''}${pesos(a.total)} <span>Ver todos ↓</span>`;
     const detalle = f => `<div class="tabla-ancha"><table><thead><tr><th scope="col">Producto</th><th scope="col">Precio</th></tr></thead><tbody>${hay.map(x => {
       const p = precio(f.t, x.i), o = f.t.ofertas[x.i], usa = o && est.ofertas;
       const nota = !p ? 'No figura acá. Usamos el promedio de los demás.' : o ? (usa ? `Oferta. Precio de lista: ${pesos(f.t.precios[x.i])}. ` : `En oferta a ${pesos(o[0])}. `) + zona.leyendas[o[1]] : p === x.min && sirven.length > 1 ? 'El más barato de la zona' : '';
-      return `<tr><th scope="row">${esc(x.nombre)}${x.n > 1 ? ` × ${x.n}` : ''}${nota ? `<small>${esc(nota)}</small>` : ''}</th><td>${p ? pesos(p * x.n) : '≈ ' + pesos(x.medio * x.n)}</td></tr>`;
+      return `<tr><th scope="row">${esc(x.nombre)}${x.n > 1 ? ` × ${x.n}` : ''}${nota ? `<small>${esc(nota)}</small>` : ''}</th><td>${p ? pesos(p * x.n) : '≈\u00a0' + pesos(x.medio * x.n)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
-    caja.innerHTML = `<p class="principal-l">Donde sale menos</p><p class="principal">${esc(a.t.nombre)}</p><p class="ch-total">${a.faltan.length ? '≈ ' : ''}${pesos(a.total)}</p>
+    caja.innerHTML = `<p class="principal-l">Donde sale menos</p><p class="principal">${esc(a.t.nombre)}</p><p class="ch-total">${a.faltan.length ? '≈\u00a0' : ''}${pesos(a.total)}</p>
       ${sirven.length > 1 && dif >= 1 ? `<p>Son <strong>${pesos(dif)} menos</strong> que en ${esc(z.t.nombre)}, el más caro para esta compra.</p>` : ''}
-      <ol class="ch-ranking">${sirven.map((f, k) => `<li><details${k ? '' : ' class="primero"'}><summary><span class="ch-n">${esc(f.t.nombre)}</span><span class="ch-p">${f.faltan.length ? '≈ ' : ''}${pesos(f.total)}</span><span class="ch-b"><i style="width:${(f.total / z.total * 100).toFixed(1)}%"></i></span><small>${k ? `${pesos(f.total - a.total)} más` : 'El más barato'}${f.faltan.length ? ` · ${f.faltan.length === 1 ? 'falta' : 'faltan'} ${cuantos(f.faltan.length, 'producto', 'productos')}` : ''} · ${cuantos(f.t.sucursales, 'sucursal', 'sucursales')}</small></summary>${detalle(f)}</details></li>`).join('')}</ol>
+      <ol class="ch-ranking">${sirven.map((f, k) => `<li><details${k ? '' : ' class="primero"'}><summary><span class="ch-n">${esc(f.t.nombre)}</span><span class="ch-p">${f.faltan.length ? '≈\u00a0' : ''}${pesos(f.total)}</span><span class="ch-b"><i style="width:${(f.total / z.total * 100).toFixed(1)}%"></i></span><small>${k ? `${pesos(f.total - a.total)} más` : 'El más barato'}${f.faltan.length ? ` · ${f.faltan.length === 1 ? 'falta' : 'faltan'} ${cuantos(f.faltan.length, 'producto', 'productos')}` : ''} · ${cuantos(f.t.sucursales, 'sucursal', 'sucursales')}</small></summary>${detalle(f)}</details></li>`).join('')}</ol>
       <p class="aviso">Tocá un supermercado para ver producto por producto.${sirven.some(f => f.faltan.length) ? ' El signo ≈ indica que falta algún producto y sumamos lo que cuesta en promedio en los demás.' : ''}</p>
       ${sirven.some(f => f.t.id === 'maxi') ? '<p class="aviso">Carrefour Maxi es mayorista: puede pedir que lleves varias unidades para darte ese precio.</p>' : ''}
       ${sirven.length > 1 && a.total - optimo >= 1 ? `<p class="diferencia">Si compraras cada producto donde está más barato, gastarías <strong>${pesos(optimo)}</strong>: ${pesos(a.total - optimo)} menos que en ${esc(a.t.nombre)}.</p>` : ''}
