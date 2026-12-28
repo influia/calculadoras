@@ -36,7 +36,146 @@ module.exports = C => {
   const equivale = (n, inf) => { let v = 0; for (let k = 1; k <= n; k++) v += Math.pow(1 + inf / 100, -k) / n; return (1 - v) * 100; };
   const q = calc('bo/quinquenio', { sueldo: 6000, anios: 5 }, 'bo'), qMulta = q.fila('Con la multa');
 
+  const pf30 = calc('general/plazo-fijo', { monto: 1e6, tna: 30, dias: 30 });
+  const tarj = calc('general/tarjeta-pago-minimo', { deuda: 500000, tna: 80, min: 10, iva: 21 });
+  /* Deuda de tarjeta con un pago fijo por mes; el interés lleva 21 % de IVA */
+  const saldar = (deuda, tna, pago) => { let s = deuda, meses = 0, intereses = 0; while (s > 0.5 && meses < 600) { const i = s * tna / 1200 * 1.21; intereses += i; s = s + i - Math.min(pago, s + i); meses++; } return { meses, intereses }; };
+  const bolso = 15000 / (1 - .13 - .03 - .20);
+
   const ARTICULOS = [
+    {
+      slug: 'comprar-auto-usado-gastos-transferencia', fecha: '2026-12-28', chip: 'Autos', color: '#4fc1c6', pais: 'Argentina',
+      titulo: 'Comprar un auto usado: los gastos que no están en el precio',
+      desc: 'Sellos, registro, verificación y patente: qué se paga además del auto, cuánto cambia según la provincia y qué revisar antes de señar.',
+      portada: ['Auto usado', 'Los gastos que no están en el precio'],
+      calcs: ['ar/comparar-transferencia-auto', 'ar/comparar-patente', 'general/costo-viaje', 'general/rendimiento-auto'],
+      html: `
+<p>Encontraste el auto y el precio te cierra. Antes de señar, sumá lo que falta: la transferencia, la patente y las primeras reparaciones pueden agregar varios cientos de miles de pesos. Acá te contamos qué es cada gasto y cómo calcularlo.</p>
+<h2>El impuesto de sellos, el que más cambia</h2>
+<p>Lo cobra la provincia donde va a quedar radicado el auto, que es la de tu domicilio. Se aplica sobre el precio de venta o el valor de la tabla oficial de la DNRPA, lo que sea más alto. Por eso anotar un precio menor en los papeles no lo baja.</p>
+<p>En un usado de $ 15 millones comprado a un particular, estos son algunos ejemplos:</p>
+${barras('Sellos de un auto usado de $ 15 millones', ['san-juan', 'entre-rios', 'santa-fe', 'cordoba', 'buenos-aires'].map(id => { const p = C.provincias.por[id], v = 15e6 * p.auto.u / 100; return [p.nombre, v, entero(v)]; }))}
+<p>Mirá ${a('ar/comparar-transferencia-auto', 'la comparación de todas las provincias')}. En algunas, comprar en una agencia inscripta y con factura baja la alícuota.</p>
+<h2>Los gastos del registro</h2>
+<p>Además de los sellos se pagan el arancel de la transferencia, los formularios y las certificaciones de firma. El arancel también depende del valor del auto. Pedí el presupuesto en el registro donde está radicado: te lo dan con el dominio.</p>
+<p>Si el auto tiene cierta antigüedad o viene de otra jurisdicción, hace falta la verificación policial. Es un control de los números de motor y chasis, y conviene hacerlo antes de pagar, no después.</p>
+<h2>La patente que viene</h2>
+<p>La patente es un gasto de todos los años, y muchos la descubren cuando llega la primera boleta. Un auto valuado en $ 25 millones paga ${entero(C.provincias.patente(C.provincias.por.cordoba, 25e6).total)} por año en Córdoba y ${entero(C.provincias.patente(C.provincias.por.caba, 25e6).total)} en la Ciudad de Buenos Aires. ${a('ar/comparar-patente', 'Buscá tu provincia')} y dividí por 12 para saber cuánto suma a tu gasto mensual.</p>
+<h2>Qué revisar antes de señar</h2>
+<ol><li><strong>Informe de dominio.</strong> Dice quién es el dueño y si hay prenda, embargo o denuncia de robo. Se pide por internet a la DNRPA con la patente.</li>
+<li><strong>Libre deuda de patentes.</strong> La deuda acompaña al auto, así que si no la paga el vendedor, la vas a pagar vos.</li>
+<li><strong>Multas.</strong> Consultalas en la jurisdicción donde circulaba.</li>
+<li><strong>Estado mecánico.</strong> Una revisión en un taller de confianza cuesta mucho menos que un motor.</li>
+<li><strong>Quién firma.</strong> Tiene que ser el titular. Si está casado, puede hacer falta la firma del cónyuge.</li></ol>
+<h2>Armá el número completo</h2>
+<p>Supongamos un auto de $ 15.000.000 en la Provincia de Buenos Aires. Solo de sellos son ${entero(15e6 * C.provincias.por['buenos-aires'].auto.u / 100)}. Sumá el arancel del registro y dejá una reserva para cubiertas, aceite y correa. Reservar entre 5 % y 10 % del precio es una forma prudente de no quedarte corto.</p>
+<h2>Después de comprar</h2>
+<p>Hacé la transferencia enseguida. Mientras no esté inscripta, el auto sigue siendo del vendedor ante la ley, y para él también es un problema: le siguen llegando las patentes y las multas. Quien vende puede protegerse con la denuncia de venta.</p>`,
+      fuentes: [['DNRPA', 'https://www.dnrpa.gov.ar/']]
+    },
+    {
+      slug: 'gastos-de-escritura-como-calcularlos', fecha: '2026-12-28', chip: 'Vivienda', color: '#ffd59a', pais: 'Argentina',
+      titulo: 'Gastos de escritura: cuánto sumar al precio de una casa',
+      desc: 'Qué paga el comprador y qué paga el vendedor al escriturar, cuánto pesa el impuesto de sellos en cada provincia y cómo llegar sin sorpresas a la firma.',
+      portada: ['La escritura', 'Cuánto sumar al precio de una casa'],
+      calcs: ['ar/comparar-sellos-escritura', 'general/hipoteca', 'general/ahorro-objetivo', 'ar/provincias'],
+      html: `
+<p>El precio de una propiedad no es lo que vas a pagar. Entre impuestos, escribano e inmobiliaria se suma un porcentaje que hay que tener disponible el día de la firma, porque el banco no suele prestarlo.</p>
+<h2>Los gastos, uno por uno</h2>
+${tabla(['Gasto', 'Quién suele pagarlo', 'De qué depende'], [['Impuesto de sellos', 'Mitad cada parte', 'La provincia y el precio o la valuación fiscal'], ['Honorarios del escribano', 'El comprador', 'El precio de la operación; se conversan'], ['Certificados e inscripción', 'El comprador, en general', 'El registro de cada provincia'], ['Comisión inmobiliaria', 'Cada parte la suya', 'Lo que se acuerde y la norma local'], ['Impuestos por la venta', 'El vendedor', 'Cuándo compró y su situación'], ['Deudas de expensas y servicios', 'El vendedor', 'Tienen que estar canceladas al firmar']])}
+<p>Es la costumbre, no una regla fija. Todo lo que acuerden distinto conviene escribirlo en la reserva o en el boleto.</p>
+<h2>El impuesto de sellos según la provincia</h2>
+<p>Es el gasto que más varía. Esto se paga en total por una propiedad de $ 100 millones, sin beneficios:</p>
+${barras('Sellos de una casa de $ 100 millones', ['catamarca', 'cordoba', 'mendoza', 'santa-fe', 'neuquen', 'chubut'].map(id => { const p = C.provincias.por[id], v = C.provincias.sellosCasa(p, 100e6).total; return [p.nombre, v, v ? entero(v) : 'No paga']; }))}
+<p>La lista completa está en ${a('ar/comparar-sellos-escritura', 'la comparación por provincia')}.</p>
+<h2>Si es tu única vivienda, preguntá</h2>
+<p>Varias provincias bajan o perdonan el impuesto cuando la casa va a ser tu vivienda única. En la Ciudad de Buenos Aires se paga solo por lo que supera ${entero(C.provincias.por.caba.casa.unica.tope)}. Con una propiedad de $ 250 millones, el impuesto pasa de ${entero(C.provincias.sellosCasa(C.provincias.por.caba, 250e6).total)} a ${entero(C.provincias.sellosCasa(C.provincias.por.caba, 250e6, 0, true).total)}.</p>
+<p>El beneficio no es automático. Avisale al escribano desde el principio, porque hay que declararlo y cumplir los requisitos de cada lugar.</p>
+<h2>Cómo pedir el presupuesto</h2>
+<ol><li>Pedile al escribano un detalle por escrito, con cada concepto separado.</li><li>Preguntá qué base usó: precio o valuación fiscal.</li><li>Confirmá si los honorarios incluyen IVA.</li><li>Consultá a qué cotización se pasan a pesos los importes si la operación es en dólares.</li><li>Compará con otro escribano. En general, lo elige quien compra.</li></ol>
+<h2>Si comprás con crédito</h2>
+<p>El banco presta una parte del valor y agrega sus propios gastos: tasación, seguro y la constitución de la hipoteca. Sumalos antes de fijar tu presupuesto. Con la ${a('general/hipoteca', 'calculadora de crédito hipotecario')} podés ver la cuota y los ingresos que te van a pedir, y con la de ${a('general/ahorro-objetivo', 'ahorro para un objetivo')}, cuánto separar por mes para el anticipo y la escritura.</p>`,
+      fuentes: []
+    },
+    {
+      slug: 'plazo-fijo-o-inflacion-como-saber-si-ganas', fecha: '2026-12-28', chip: 'Ahorro', color: '#8c9bff', pais: 'Argentina',
+      titulo: 'Plazo fijo e inflación: cómo saber si de verdad ganás',
+      desc: 'Por qué cobrar intereses no siempre es ganar plata, cómo sacar el rendimiento real de un plazo fijo y desde qué tasa empieza a convenir.',
+      portada: ['¿Ganás o perdés?', 'Tu plazo fijo contra la inflación'],
+      calcs: ['general/plazo-fijo', 'general/inflacion-acumulada', 'general/poder-adquisitivo', 'general/interes-compuesto'],
+      html: `
+<p>Ponés $ 1.000.000 en un plazo fijo y a los 30 días tenés más pesos. ¿Ganaste? Depende de cuánto subieron los precios en ese mes. Si subieron más que tus intereses, tenés más billetes, pero podés comprar menos cosas.</p>
+<h2>Primer paso: cuánto rinde por mes</h2>
+<p>Los bancos muestran la tasa nominal anual (TNA). Para saber lo que rinde un mes, multiplicala por los días y dividila por 365. Con una TNA de 30 %, treinta días rinden ${pc(pf30.principal.v / 1e4)}: son ${$(pf30.principal.v)} sobre un millón.</p>
+<h2>Segundo paso: descontar la inflación</h2>
+<p>No alcanza con restar. La cuenta correcta es dividir: (1 + rendimiento) ÷ (1 + inflación) − 1. Con los números de un mes, restar da casi lo mismo, pero en un año la diferencia es grande.</p>
+${tabla(['Si la inflación del mes es', 'Rendimiento real, con TNA 30 %', 'Qué pasó con tu millón'], [1, 2, 2.5, 3, 4].map(inf => { const x = (1 + pf30.principal.v / 1e6) / (1 + inf / 100) - 1; return [pc(inf), pc(x * 100), (x >= 0 ? 'Ganaste ' : 'Perdiste ') + entero(Math.abs(x * 1e6)) + ' de poder de compra']; }))}
+<h2>La tasa que necesitás para empatar</h2>
+<p>Esta tabla muestra la TNA mínima de un plazo fijo a 30 días para no perder contra cada nivel de inflación mensual. Por debajo de ese número, el plazo fijo solo achica la pérdida.</p>
+${tabla(['Inflación mensual', 'TNA para empatar', 'Inflación acumulada en un año'], [1, 1.5, 2, 3, 4, 5].map(i => [pc(i), pc(i / 30 * 365), pc((Math.pow(1 + i / 100, 12) - 1) * 100)]))}
+<h2>El problema de mirar para atrás</h2>
+<p>La inflación que conocés es la del mes pasado, y la tasa que aceptás es para el mes que viene. Si la inflación viene bajando, un plazo fijo puede terminar mejor de lo que parecía. Si viene subiendo, al revés. Nadie lo sabe de antemano, y desconfiá de quien te lo asegure.</p>
+<h2>Igual puede servir</h2>
+<p>Perder un poco contra la inflación es mejor que dejar la plata quieta. Un millón en una cuenta sin rendimiento, con 2,5 % de inflación mensual, pierde ${pc((1 - Math.pow(1.025, -12)) * 100)} de su valor en un año.</p>
+<ul><li><strong>Para gastos del mes,</strong> una cuenta que rinde todos los días puede ser más cómoda, porque el plazo fijo no se puede tocar antes de tiempo.</li><li><strong>Para una compra con fecha,</strong> compará la tasa con lo que puede subir eso que vas a comprar.</li><li><strong>Si tenés deuda con la tarjeta,</strong> pagarla suele rendir más que cualquier plazo fijo, porque la tasa que te cobran es mucho más alta.</li></ul>
+<h2>Hacé tu cuenta</h2>
+<p>Poné la tasa de tu banco en la ${a('general/plazo-fijo', 'calculadora de plazo fijo')} y compará el resultado con la ${a('general/inflacion-acumulada', 'inflación acumulada')}. El INDEC publica el dato oficial todos los meses. Las tasas de este artículo son ejemplos para mostrar la cuenta, no una recomendación de inversión.</p>`,
+      fuentes: [['INDEC: índice de precios al consumidor', 'https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31']]
+    },
+    {
+      slug: 'pago-minimo-tarjeta-cuanto-cuesta', fecha: '2026-12-28', chip: 'Tarjetas', color: '#ff8fb8', pais: 'Argentina',
+      titulo: 'Pagar el mínimo de la tarjeta: lo que termina costando',
+      desc: 'Qué pasa mes a mes cuando pagás solo el mínimo, cuánto se ahorra poniendo un poco más y un plan simple para salir de la deuda.',
+      portada: ['El pago mínimo', 'Lo que termina costando de verdad'],
+      calcs: ['general/tarjeta-pago-minimo', 'general/prestamo', 'general/cuotas-o-contado', 'general/presupuesto-50-30-20'],
+      html: `
+<p>El resumen trae dos números: el total y el mínimo. El mínimo parece un alivio, pero es la forma más lenta y más cara de pagar. Lo que no cubrís sigue generando intereses, y sobre esos intereses hay IVA.</p>
+<h2>Un ejemplo con $ 500.000</h2>
+<p>Supongamos una deuda de $ 500.000, una tasa de 80 % anual y un pago mínimo del 10 % del saldo, que nunca baja de $ 10.000. Si no volvés a usar la tarjeta y pagás siempre el mínimo, tardás <strong>${tarj.principal.v} meses</strong> y pagás ${$(tarj.fila('Intereses'))} de intereses. Terminás devolviendo ${$(tarj.fila('Total'))}.</p>
+<p>¿Por qué tanto? Porque el mínimo es un porcentaje. A medida que baja la deuda, también baja lo que pagás, y cada mes una buena parte se va en intereses.</p>
+<h2>La diferencia de pagar una cuota fija</h2>
+<p>Con la misma deuda y la misma tasa, mirá lo que cambia si en vez del mínimo ponés siempre el mismo importe:</p>
+${tabla(['Pago fijo por mes', 'Meses para terminar', 'Intereses e IVA'], [50000, 60000, 80000, 100000, 150000].map(p => { const r = saldar(500000, 80, p); return [entero(p), r.meses, entero(r.intereses)]; }))}
+<p>El primer mes, el mínimo también ronda los $ 50.000. La diferencia es sostener ese importe en lugar de dejar que se achique.</p>
+<h2>Un plan en cuatro pasos</h2>
+<ol><li><strong>Dejá de usar esa tarjeta.</strong> Mientras haya saldo, cada compra nueva puede empezar a pagar intereses desde el primer día.</li><li><strong>Fijá una cuota</strong> que puedas sostener y programala para el día que cobrás.</li><li><strong>Averiguá un préstamo personal.</strong> Si la tasa total es menor que la de la tarjeta, podés cancelar todo y quedarte con una cuota fija. Compará el costo financiero total, no la tasa que aparece en grande.</li><li><strong>Atacá primero la más cara.</strong> Si tenés varias deudas, pagá el mínimo en todas y poné todo lo que sobra en la de tasa más alta.</li></ol>
+<h2>Señales de alerta</h2>
+<ul><li>Pagás una tarjeta con adelantos de otra.</li><li>No sabés cuánto debés en total.</li><li>Las cuotas ya tomadas se llevan más de un tercio de lo que cobrás.</li></ul>
+<p>Si te pasa, llamá al banco antes de atrasarte. Suelen ofrecer planes de pago, y antes de aceptar uno pedí el costo total por escrito.</p>
+<h2>¿Y las cuotas sin interés?</h2>
+<p>Son otra cosa. Si pagás el total del resumen todos los meses, las cuotas sin interés no generan intereses. El problema empieza cuando una de esas cuotas queda en el saldo que no cubriste.</p>
+<p>Calculá tu caso con la ${a('general/tarjeta-pago-minimo', 'calculadora de pago mínimo')} y compará con un ${a('general/prestamo', 'préstamo')}. La tasa y el mínimo de este ejemplo son ilustrativos: los tuyos están en el resumen.</p>`,
+      fuentes: []
+    },
+    {
+      slug: 'como-poner-precio-a-lo-que-vendes', fecha: '2026-12-28', chip: 'Negocios', color: '#ff9f6b', pais: 'Argentina',
+      titulo: 'Cómo poner precio a lo que vendés sin trabajar gratis',
+      desc: 'Costo real, comisiones, impuestos y margen: un método en cinco pasos con un ejemplo completo para emprendedores y comercios.',
+      portada: ['Poner precio', 'Un método para no trabajar gratis'],
+      calcs: ['general/precio-de-venta', 'general/ganancia-por-venta', 'general/punto-de-equilibrio', 'ar/mercado-pago-cuanto-cobrar'],
+      html: `
+<p>"Costo por dos" es fácil de recordar, pero no dice si ganás. Un precio tiene que cubrir lo que gastaste para hacer el producto, lo que se llevan las plataformas y los impuestos, los gastos fijos del negocio y tu sueldo. Vamos con un ejemplo: un bolso hecho a mano.</p>
+<h2>1. Sacá el costo de verdad</h2>
+<p>Laura gasta $ 7.000 en tela y herrajes y tarda una hora y media. Si valora su hora en $ 4.000, el costo no es $ 7.000, sino $ 13.000. Muchos emprendimientos parecen rentables solo porque nadie anota las horas.</p>
+<p>Usá siempre el precio de reponer los materiales, no el que pagaste hace tres meses.</p>
+<h2>2. Sumá lo que se lleva cada venta</h2>
+<p>Si vende por internet, supongamos que la comisión de la plataforma es 13 % del precio, los impuestos sobre la venta 3 % y el envío que ella paga, $ 2.000. Los porcentajes se calculan sobre el precio final, así que no se pueden sumar al costo como si nada.</p>
+<h2>3. Elegí cuánto querés ganar</h2>
+<p>Laura quiere que le quede 20 % del precio para cubrir gastos fijos y ganancia. La cuenta es:</p>
+<p><strong>Precio = (costo + envío) ÷ (1 − comisión − impuestos − margen)</strong></p>
+<p>Con sus números: ($ 13.000 + $ 2.000) ÷ (1 − 0,13 − 0,03 − 0,20) = <strong>${entero(bolso)}</strong>.</p>
+${barras('En qué se va cada bolso de ' + entero(bolso), [['Material y trabajo', 13000, entero(13000)], ['Comisión', bolso * .13, entero(bolso * .13)], ['Lo que queda', bolso * .2, entero(bolso * .2)], ['Envío', 2000, entero(2000)], ['Impuestos', bolso * .03, entero(bolso * .03)]])}
+<h2>4. Controlá si alcanza para los gastos fijos</h2>
+<p>Cada bolso deja ${entero(bolso * .2)}. Si paga $ 150.000 por mes entre monotributo, internet y publicidad, necesita vender <strong>${Math.ceil(150000 / (bolso * .2))} bolsos</strong> para cubrirlos. Recién desde el siguiente gana algo más que sus horas. Si ese número no es posible, hay que revisar el precio, el costo o los gastos.</p>
+<h2>5. Mirá el mercado al final, no al principio</h2>
+<p>Ahora sí, compará con la competencia. Si todos venden más barato, tenés tres caminos: bajar costos, ofrecer algo que justifique la diferencia o no vender ese producto. Copiar un precio sin conocer tus números puede ser copiar una pérdida.</p>
+<h2>Los descuentos también se calculan</h2>
+<p>Un 10 % de descuento no baja 10 % tu ganancia. En este ejemplo, el bolso pasaría a ${entero(bolso * .9)} y a Laura le quedarían ${entero(bolso * .9 * .84 - 15000)} en lugar de ${entero(bolso * .2)}: ${pc((1 - (bolso * .9 * .84 - 15000) / (bolso * .2)) * 100, 0)} menos. Antes de una promoción, pensá cuántas ventas de más necesitás para compensarlo.</p>
+<h2>Revisalo seguido</h2>
+<p>Anotá costos y precios en una planilla y repasala una vez por mes, o cada vez que cambie un material importante. Con la ${a('general/precio-de-venta', 'calculadora de precio de venta')} y la de ${a('general/ganancia-por-venta', 'ganancia por venta')} lo resolvés en minutos.</p>
+<p>Las comisiones e impuestos del ejemplo son ilustrativos. Si cobrás con Mercado Pago, mirá ${a('ar/mercado-pago-cuanto-cobrar', 'cuánto cobrar para recibir lo que necesitás')}.</p>`,
+      fuentes: []
+    },
     {
       slug: 'recategorizacion-monotributo-febrero-2027', fecha: '2026-12-26', chip: 'Monotributo', color: '#e8452c', pais: 'Argentina',
       titulo: 'Recategorización del monotributo: qué hacer antes del 5 de febrero de 2027',
@@ -197,6 +336,8 @@ ${barras('Quinquenio con un sueldo promedio de Bs 6.000', [['A tiempo', q.princi
 
   /* Cambios del sitio, del más nuevo al más viejo */
   const NOVEDADES = [
+    ['2026-12-28', `Sumamos ${a('ar/comparar-ingresos-brutos', 'comparaciones de impuestos entre provincias')}, un ${a('glosario', 'glosario')} y cinco artículos nuevos.`],
+    ['2026-12-28', 'Ampliamos 56 calculadoras con tablas, errores comunes y más preguntas, y cada provincia tiene su propia explicación.'],
     ['2026-12-26', 'Estrenamos la sección de artículos y un menú más claro.'],
     ['2026-12-25', `Llegó Bolivia, con calculadoras nacionales y un ${a('bo/departamentos', 'mapa por departamento')}.`],
     ['2026-12-25', `Corregimos los meses de recategorización del ${a('ar/monotributo', 'monotributo')}: son febrero y agosto.`],

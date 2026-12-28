@@ -19,6 +19,14 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `herramientas/guias-provincias.js`: texto fijo de las páginas provinciales, sale de los mismos datos.
 - `herramientas/generar-paginas.js`: crea una página HTML por calculadora, la portada, el perfil y el sitemap. Correrlo con `node herramientas/generar-paginas.js` después de agregar o renombrar una calculadora.
 
+## Contenido extra
+
+- `herramientas/ampliaciones.js`: secciones, tablas y preguntas que se suman a la guía de las calculadoras generales.
+- `herramientas/provincias-textos.js`: lo propio de cada provincia y la comparación con las cercanas. Releer los textos al cambiar las leyes de enero.
+- `herramientas/comparativas.js`: páginas `ar/comparar-<tema>.html` con las 24 jurisdicciones.
+- `herramientas/glosario.js` y `herramientas/como-calculamos.html`.
+- Videos: `assets/videos/<ruta con guiones>.mp4` y `.jpg` (por ejemplo `ar-aguinaldo.mp4`). La página muestra el video solo si están los dos archivos.
+
 ## Artículos y novedades
 
 `herramientas/articulos.js` tiene los artículos (`ARTICULOS`) y los cambios del sitio (`NOVEDADES`), del más nuevo al más viejo.
