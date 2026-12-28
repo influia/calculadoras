@@ -57,8 +57,19 @@ button.sec:hover{background:var(--sup2)}
 
 /* Grilla de calculadoras */
 .seccion{padding:clamp(28px,5vw,48px) 0}
-.grupo{margin-bottom:32px}
-.grupo h2 small{font:500 15px "Red Hat Text";color:var(--suave);margin-left:8px}
+.grupos{border-top:1px solid var(--linea);margin-bottom:16px}
+.grupo{border-bottom:1px solid var(--linea)}
+.grupo summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 4px;cursor:pointer;list-style:none}
+.grupo summary::-webkit-details-marker{display:none}
+.grupo summary i{flex:none;width:14px;height:14px;border-radius:4px}
+.grupo summary h2{font-size:20px;margin:0}
+.grupo summary small{flex:none;margin-left:auto;font-size:14px;color:var(--suave);white-space:nowrap}
+.grupo summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 6px 0 4px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.grupo[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.grupo summary:hover h2{color:var(--agua)}
+.grupo summary:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.grupo .tarjetas{padding:4px 0 20px}
+@media(max-width:480px){.grupo summary{gap:10px;min-height:56px}.grupo summary h2{font-size:18px}.grupo summary small{font-size:13px}}
 .tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .tarjeta{display:block;text-decoration:none;color:var(--ink);background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:18px;transition:transform .15s,border-color .15s}
 .tarjeta:hover{border-color:var(--agua);transform:translateY(-2px)}
@@ -115,7 +126,6 @@ button.sec:hover{background:var(--sup2)}
 .aviso{font-size:13px;color:var(--suave)}
 .pie-nav{display:flex;flex-wrap:wrap;gap:0 20px}
 .pie-nav a{padding:10px 0;font-size:15px}
-#categorias{margin-bottom:28px}
 .grupo{scroll-margin-top:16px}
 .relacionadas{margin:32px 0 8px}
 .relacionadas h2{font-size:24px}
@@ -264,7 +274,7 @@ button.sec:hover{background:var(--sup2)}
 .lienzo{position:relative;margin-top:14px}.lienzo svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .lienzo text{fill:var(--suave);font:12px "Red Hat Text",system-ui,sans-serif}.lienzo .etq{fill:var(--ink);font-weight:700}
 .lienzo .grilla{stroke:var(--linea);stroke-width:1}.lienzo .cursor line{stroke:var(--suave)}.lienzo .cursor circle{stroke:var(--sup);stroke-width:2}
-.destacado{padding-bottom:0}.destacado .envoltura{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.destacado h2{margin:0 0 4px}.destacado p{margin:0;color:var(--suave)}.destacado strong{color:var(--ink)}
+.accesos{padding-bottom:0}.accesos .tarjetas{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.accesos h2{font-size:20px;margin:0 0 4px}.accesos strong{color:var(--ink);white-space:nowrap}
 @media(max-width:480px){.cotizaciones{font-size:14px}.nav a{padding:10px 5px;font-size:14px}}
 .nav .boton-dolar{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 9px;margin-right:14px;border-radius:99px;background:#14713d;color:#fff;font-weight:700;white-space:nowrap}
 .nav .boton-dolar:hover{background:#0f5c31}.boton-dolar svg{flex:none}
