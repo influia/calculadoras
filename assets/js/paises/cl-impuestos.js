@@ -7,7 +7,7 @@
   const uno = k => h => m0(h) && { [k]: m0(h) };
   const S = {
     herencia: { t: 'Ley 16.271: impuesto a las herencias y donaciones', url: 'https://www.bcn.cl/leychile/navegar?idNorma=28374' },
-    contrib: { t: 'SII: contribuciones del segundo semestre de 2026', url: 'https://www.sii.cl/ayudas/ayudas_por_servicios/2196-valores-2316.html' },
+    contrib: { t: 'SII: contribuciones del segundo semestre de 2026', url: 'https://www.sii.cl/ayudas/ayudas_por_servicios/2242-reajustes_exenciones-2468.html' },
     may65: { t: 'SII: exención de contribuciones para mayores de 65', url: 'https://www.sii.cl/noticias/2026/111126noti01pcr.htm' },
     permiso: { t: 'Ley de Rentas Municipales (DL 3.063): permiso de circulación', url: 'https://www.bcn.cl/leychile/navegar?idNorma=18967' },
     iva: { t: 'Ley sobre Impuesto a las Ventas y Servicios (DL 825)', url: 'https://www.bcn.cl/leychile/navegar?idNorma=6369' },
@@ -101,7 +101,7 @@
     calcular(v) { if (!(v.tas > 0)) return error('Escribe la tasación de tu auto.'); const u = v.tas / UTM, p = permiso(u) * UTM; return salida('Permiso de circulación', p, [['En dos cuotas de', p / 2], ['Parte de la tasación', p / v.tas * 100, 'pct'], ['En UTM', p / UTM, 'num', 'UTM']], 'La escala sube por tramos, de 1% a 4,5%. Cuesta lo mismo en todas las comunas, así que puedes elegir dónde pagarlo.'); },
     claves: [/permiso de circulaci[oó]n/, /patente (del|de mi) auto/], desdeTexto: uno('tas') });
 
-  I({ id: 'compras-internacionales', prioridad: 3, titulo: 'Impuestos de compras por internet', corto: 'AliExpress, Temu, Shein, Amazon', desc: 'Cuánto pagas de IVA y aduana por lo que compras afuera.', fuentes: [{ t: 'Aduanas: compras por internet', url: 'https://www.aduana.cl/compras-por-internet/aduana/2018-12-14/100343.html' }, S.iva],
+  I({ id: 'compras-internacionales', prioridad: 3, titulo: 'Impuestos de compras por internet', corto: 'AliExpress, Temu, Shein, Amazon', desc: 'Cuánto pagas de IVA y aduana por lo que compras afuera.', fuentes: [{ t: 'Aduanas: compras por internet', url: 'https://www.aduana.cl/cuanto-impuesto-se-paga-al-importar/aduana/2026-09-07/115201.html' }, S.iva],
     ayuda: ['Hasta US$ 500 se paga solo el 19% de IVA, que las tiendas grandes ya cobran al pagar. Sobre ese valor se suma 6% de arancel y el despacho puede cobrar gastos de gestión.', 'Con certificado de origen de un país con tratado (China, Estados Unidos, Europa) el arancel puede ser 0%.'],
     campos: [num('usd', 'Valor de la compra', 120, 'US$'), num('envio', 'Envío y seguro', 10, 'US$'), num('tc', 'Dólar', 1013, 'pesos'), siNo('inc', '¿La tienda ya cobró el IVA?'), siNo('tlc', '¿Tienes certificado de origen con tratado?')],
     calcular(v) { const c = pos(v.usd) + pos(v.envio), ar = v.usd > 500 && v.tlc === 'no' ? c * 0.06 : 0, iva = v.inc === 'si' && v.usd <= 500 ? 0 : (c + ar) * 0.19; return salida('Impuestos', (ar + iva) * v.tc, [['Compra y envío', c * v.tc], ['Arancel (6%)', ar * v.tc], ['IVA (19%)', iva * v.tc], ['Costo final', (c + ar + iva) * v.tc]], v.usd > 500 ? 'Al pasar de US$ 500 paga arancel además del IVA.' : v.inc === 'si' ? 'Si la tienda ya cobró el IVA, no debes pagar de nuevo al recibir. Guarda el comprobante.' : 'Paga solo IVA.'); },
@@ -126,9 +126,9 @@
     claves: [/\buf\b/] });
 
   I({ id: 'multa-f29', prioridad: 4, titulo: 'Multa por atrasar el F29', corto: 'IVA fuera de plazo', desc: 'Intereses y multa por declarar y pagar tarde.', fuentes: [S.codigo],
-    ayuda: ['La multa es de 10% hasta 5 meses de atraso y suma 2% por cada mes más, con tope de 30%. El interés diario es el del segundo semestre de 2026 y cambia cada semestre.', 'El SII suele condonar una parte si pagas por internet. También se reajusta la deuda por IPC.'],
+    ayuda: ['La multa es de 10% y suma 2% por cada mes o fracción de atraso, con tope de 30%. Si el SII te lo detecta en una fiscalización, sube a 20% con tope de 60%. El interés diario es el del segundo semestre de 2026 y cambia cada semestre.', 'El SII suele condonar una parte si pagas por internet. También se reajusta la deuda por IPC.'],
     campos: [din('deuda', 'Impuesto que debes', 500000), num('dias', 'Días de atraso', 45, 'días'), pct('ipc', 'Reajuste por IPC del período', 0.6)],
-    calcular(v) { const m = Math.ceil(pos(v.dias) / 30), b = v.deuda * (1 + pos(v.ipc) / 100), mu = pos(v.dias) ? Math.min(30, 10 + 2 * Math.max(0, m - 5)) : 0, i = b * 0.000213888889 * pos(v.dias); return salida('Total a pagar', b + b * mu / 100 + i, [['Impuesto reajustado', b], [`Multa (${mu}%)`, b * mu / 100], ['Intereses', i]], 'Es el monto antes de condonaciones. Si no puedes pagar, declara igual a tiempo: así evitas la multa por no declarar y puedes pedir un convenio en la Tesorería.'); },
+    calcular(v) { const m = Math.ceil(pos(v.dias) / 30), b = v.deuda * (1 + pos(v.ipc) / 100), mu = pos(v.dias) ? Math.min(30, 10 + 2 * m) : 0, i = b * 0.000213888889 * pos(v.dias); return salida('Total a pagar', b + b * mu / 100 + i, [['Impuesto reajustado', b], [`Multa (${mu}%)`, b * mu / 100], ['Intereses', i]], 'Es el monto antes de condonaciones. Si no puedes pagar, declara igual a tiempo: así evitas la multa por no declarar y puedes pedir un convenio en la Tesorería.'); },
     claves: [/f ?29/, /multa.*(sii|iva)/, /atraso.*iva/], desdeTexto: uno('deuda') });
 
   I({ id: 'credito-educacion', prioridad: 4, titulo: 'Crédito por gastos en educación', corto: 'Hasta 4,4 UF por hijo', desc: 'Cuánto te devuelven en abril por la educación de tus hijos.', fuentes: [S.renta, F.uf],

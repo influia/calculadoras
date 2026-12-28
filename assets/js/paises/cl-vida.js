@@ -8,16 +8,16 @@
   const REG = [['', 'Todo el país'], ['arica-y-parinacota', 'Arica y Parinacota (feriado del 7 de junio)'], ['nuble', 'Chillán y Chillán Viejo (feriado del 20 de agosto)']];
   const S = {
     transito: { t: 'Ley de Tránsito 18.290', url: 'https://www.bcn.cl/leychile/navegar?idNorma=1007469' },
-    feriados: { t: 'Feriados legales de Chile 2027', url: 'https://www.feriados.cl/2027.htm' },
+    feriados: { t: 'La Tercera: feriados de 2027 en Chile', url: 'https://www.latercera.com/servicios/noticia/feriados-2027-en-chile-que-dias-pedir-libres-para-extender-los-fines-de-semana-largos/' },
     alimentos: { t: 'Ley 14.908 sobre pago de pensiones alimenticias', url: 'https://www.bcn.cl/leychile/navegar?idNorma=172986' },
-    combustible: { t: 'CNE: precios de combustibles en línea', url: 'https://www.bencinaenlinea.cl/' },
+    combustible: { t: 'La Tercera: precios de bencinas y diésel desde el 24 de diciembre de 2026', url: 'https://www.latercera.com/pulso/noticia/el-valor-de-las-bencinas-y-diesel-a-partir-de-este-jueves-24-de-dicimebre-de-2026/' },
     paes: { t: 'DEMRE: acceso a la educación superior', url: 'https://demre.cl/' },
-    registro: { t: 'Registro Civil: transferencia de vehículos', url: 'https://www.registrocivil.cl/' }
+    registro: { t: 'ChileAtiende: transferencia de vehículos', url: 'https://www.chileatiende.gob.cl/fichas/4204' }
   };
   const dv = c => { let s = 0, m = 2; for (const d of String(c).split('').reverse()) { s += d * m; m = m === 7 ? 2 : m + 1; } const r = 11 - s % 11; return r === 11 ? '0' : r === 10 ? 'K' : String(r); };
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
-  V({ id: 'rut-digito-verificador', prioridad: 2, titulo: 'Dígito verificador del RUT', corto: 'Calcula o revisa', desc: 'Calcula el dígito verificador y revisa si un RUT está bien escrito.', fuentes: [{ t: 'Registro Civil', url: 'https://www.registrocivil.cl/' }],
+  V({ id: 'rut-digito-verificador', prioridad: 2, titulo: 'Dígito verificador del RUT', corto: 'Calcula o revisa', desc: 'Calcula el dígito verificador y revisa si un RUT está bien escrito.', fuentes: [{ t: 'SII: cálculo del dígito verificador (módulo 11)', url: 'https://www.sii.cl/' }],
     ayuda: ['El dígito se obtiene con el método del módulo 11. Sirve para detectar errores de escritura: no confirma que la persona exista ni quién es.', 'Lo que escribes no se envía a ningún lado.'],
     campos: [txt('rut', 'RUT o RUN', '12.345.678', 'Con o sin dígito verificador.')],
     calcular(v) { const s = String(v.rut || '').toUpperCase().replace(/[.\s]/g, ''), m = /^(\d{1,8})(?:-([\dK]))?$/.exec(s) || /^(\d{7,8})([\dK])$/.exec(s); if (!m) return error('Escribe el número así: 12.345.678 o 12.345.678-5.'); const d = dv(m[1]), f = (+m[1]).toLocaleString('es-CL') + '-' + d; return salida(m[2] ? (m[2] === d ? 'RUT bien escrito' : 'El dígito no corresponde') : 'RUT completo', f, [['Dígito verificador', d]], m[2] && m[2] !== d ? `Escribiste ${m[2]}, pero para ese número corresponde <strong>${d}</strong>. Revisa si hay un error al copiarlo.` : `El dígito verificador es <strong>${d}</strong>.`, { f: 'texto' }); },
@@ -39,10 +39,10 @@
     claves: [/d[ií]as h[aá]biles/, /plazo/] });
 
   const MULTA = { gravisima: ['Gravísima', 1.5, 3], grave: ['Grave', 1, 1.5], menos: ['Menos grave', 0.5, 1], leve: ['Leve', 0.2, 0.5], tag: ['Circular sin TAG', 1, 1] };
-  V({ id: 'multas-transito', prioridad: 2, titulo: 'Multas de tránsito', corto: 'En UTM y en pesos', desc: 'Cuánto cuesta una multa según su gravedad.', fuentes: [S.transito, F.utm],
-    ayuda: ['Gravísimas: pasar con luz roja, exceder la velocidad en más de 20 km/h, usar el celular al manejar. Graves: conducir sin cinturón, no respetar un paso de peatones, exceso de 11 a 20 km/h.', 'Si pagas dentro de 5 días hábiles, las que no son gravísimas tienen 25% de descuento.', `Usa la UTM de ${D.utmMes}: ${$f(UTM)}.`],
-    campos: [op('tipo', 'Tipo de infracción', 'grave', Object.entries(MULTA).map(([k, x]) => [k, x[0]])), siNo('pronto', '¿Pagarás dentro de 5 días hábiles?', 'si')],
-    calcular(v) { const [t, a, b] = MULTA[v.tipo], d = v.pronto === 'si' && !['gravisima', 'tag'].includes(v.tipo) ? 0.75 : 1; return salida(a === b ? 'Multa' : 'Multa máxima', b * UTM * d, [a !== b && ['Multa mínima', a * UTM * d], ['En UTM', a === b ? n(a) : `De ${n(a, 1)} a ${n(b, 1)}`], d < 1 && ['Sin el descuento', b * UTM]], `${t}: ${d < 1 ? 'con el 25% de descuento por pronto pago.' : 'el juez fija el monto dentro de ese rango.'} Las multas impagas impiden renovar el permiso de circulación.`); },
+  V({ id: 'multas-transito', prioridad: 2, titulo: 'Multas de tránsito', corto: 'En UTM y en pesos', desc: 'Cuánto cuesta una multa según su gravedad.', fuentes: [S.transito, { t: 'Autofact: multas de tránsito en 2026', url: 'https://www.autofact.cl/blog/comprar-auto/multas/multas-de-transito' }, F.utm],
+    ayuda: ['Gravísimas: pasar con luz roja, exceder la velocidad en más de 20 km/h, usar el celular al manejar. Graves: conducir sin cinturón, no respetar un paso de peatones, exceso de 11 a 20 km/h.', 'Si pagas dentro de los 5 días, las que no son gravísimas tienen 25% de descuento, y las de circular sin TAG, 30%.', `Usa la UTM de ${D.utmMes}: ${$f(UTM)}.`],
+    campos: [op('tipo', 'Tipo de infracción', 'grave', Object.entries(MULTA).map(([k, x]) => [k, x[0]])), siNo('pronto', '¿Pagarás dentro de los 5 días?', 'si')],
+    calcular(v) { const [t, a, b] = MULTA[v.tipo], d = v.pronto === 'si' && v.tipo !== 'gravisima' ? (v.tipo === 'tag' ? 0.7 : 0.75) : 1; return salida(a === b ? 'Multa' : 'Multa máxima', b * UTM * d, [a !== b && ['Multa mínima', a * UTM * d], ['En UTM', a === b ? n(a) : `De ${n(a, 1)} a ${n(b, 1)}`], d < 1 && ['Sin el descuento', b * UTM]], `${t}: ${d < 1 ? `con el ${v.tipo === 'tag' ? 30 : 25}% de descuento por pronto pago.` : 'el juez fija el monto dentro de ese rango.'} Las multas impagas impiden renovar el permiso de circulación.`); },
     claves: [/multa.*(tr[aá]nsito|auto|velocidad|tag)/, /\bparte\b/, /infracci[oó]n/] });
 
   V({ id: 'costo-auto', prioridad: 3, titulo: 'Cuánto cuesta tener auto', corto: 'Todos los gastos del año', desc: 'Suma bencina, permiso, seguro, peajes y mantención al mes.', fuentes: [S.combustible],
@@ -75,13 +75,13 @@
     calcular(v) { const h = Math.max(1, entero(v.hijos)), mi = D.imm * (h === 1 ? 0.4 : 0.3 * h), ma = v.ing * 0.5, par = v.gas * v.ing / ((v.ing + pos(v.otro)) || 1), r = Math.min(ma, Math.max(mi, par)); return salida('Referencia al mes', r, [['Mínimo legal', mi], ['Tope (50% de sus ingresos)', ma], ['Su parte de los gastos, según ingresos', par], ['En UTM', r / UTM, 'num', 'UTM']], mi > ma ? 'El mínimo legal supera la mitad de sus ingresos: el juez puede fijar un monto menor.' : `Reparte los gastos según lo que gana cada uno: a quien paga le toca el ${n(v.ing / ((v.ing + pos(v.otro)) || 1) * 100, 0)}%.`); },
     claves: [/pensi[oó]n (de alimentos|alimenticia)/, /alimentos/] });
 
-  V({ id: 'subsidio-familiar', prioridad: 4, titulo: 'Subsidio Único Familiar', corto: 'SUF y Aporte de marzo', desc: 'Cuánto recibes por tus hijos si no tienes un trabajo formal.', fuentes: [F.imm, { t: 'ChileAtiende: Subsidio Familiar', url: 'https://www.chileatiende.gob.cl/fichas/408-subsidio-familiar-suf' }],
+  V({ id: 'subsidio-familiar', prioridad: 4, titulo: 'Subsidio Único Familiar', corto: 'SUF y Aporte de marzo', desc: 'Cuánto recibes por tus hijos si no tienes un trabajo formal.', fuentes: [F.imm, { t: 'ChileAtiende: Subsidio Familiar', url: 'https://www.chileatiende.gob.cl/fichas/33112/1/pdf' }],
     ayuda: ['El SUF es para familias del 60% más vulnerable del Registro Social de Hogares sin previsión. Se paga el doble por personas con discapacidad.', `El Aporte Familiar Permanente se paga una vez al año, desde febrero o marzo. En 2026 fue de ${$f(D.marzo)} por carga o familia: el monto de 2027 todavía no se conoce.`],
     campos: [num('hijos', 'Hijos o cargas', 2, 'personas'), num('disc', 'De ellos, con discapacidad', 0, 'personas'), siNo('madre', '¿La madre también recibe el SUF?', 'si')],
     calcular(v) { const h = entero(v.hijos), d = Math.min(h, entero(v.disc)), c = h + d + (v.madre === 'si' && h ? 1 : 0), m = c * D.suf; return salida('SUF al mes', m, [['Por cada causante', D.suf], ['En el año', m * 12], ['Aporte Familiar Permanente (valor 2026)', D.marzo * h]], 'Se pide en la municipalidad y dura 3 años. Mira la fecha de término para renovarlo a tiempo.'); },
     claves: [/\bsuf\b/, /subsidio (único )?familiar/, /aporte familiar|bono marzo/] });
 
-  V({ id: 'bono-por-hijo', prioridad: 5, titulo: 'Bono por hijo', corto: 'Para tu pensión', desc: 'Cuánto suma a tu pensión el bono por cada hijo.', fuentes: [{ t: 'ChileAtiende: Bono por hijo', url: 'https://www.chileatiende.gob.cl/fichas/5358-bono-por-hijo' }, F.imm],
+  V({ id: 'bono-por-hijo', prioridad: 5, titulo: 'Bono por hijo', corto: 'Para tu pensión', desc: 'Cuánto suma a tu pensión el bono por cada hijo.', fuentes: [{ t: 'ChileAtiende: Bono por hijo', url: 'https://www.chileatiende.gob.cl/fichas/5194-bono-por-hijo' }, F.imm],
     ayuda: ['El Estado aporta 10% de 18 sueldos mínimos por cada hijo nacido vivo o adoptado, más la rentabilidad hasta que cumples 65. Se paga junto con la pensión desde esa edad.', 'Usamos el sueldo mínimo de hoy para expresar todo en pesos actuales. El monto oficial usa el mínimo del mes de nacimiento, o el de julio de 2009 si nació antes.'],
     campos: [num('hijos', 'Hijos', 2, 'hijos'), num('edad', 'Tu edad cuando nacieron, en promedio', 28, 'años'), pct('rent', 'Rentabilidad real anual', 3)],
     calcular(v) { const b = 1.8 * D.imm, f = b * Math.pow(1 + v.rent / 100, Math.max(0, 65 - v.edad)), h = entero(v.hijos); return salida('Se suman a tu fondo', f * h, [['Aporte por hijo', b], ['Por hijo, a los 65', f], ['Pensión extra al mes, aprox.', f * h / (12 * 16)]], 'No hay que tener cotizaciones para recibirlo, pero sí 20 años de residencia y 65 años cumplidos.'); },

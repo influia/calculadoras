@@ -6,8 +6,8 @@
   const UF = D.uf, mes = t => t / 1200; // tasa anual en %, a tasa mensual
   const uf = x => n(x) + ' UF';
   const S = {
-    hipo: { t: 'Banco Central: tasa promedio de créditos hipotecarios, noviembre de 2026', url: 'https://si3.bcentral.cl/siete' },
-    ds1: { t: 'Minvu: subsidio para sectores medios DS1', url: 'https://www.minvu.gob.cl/beneficio/vivienda/subsidio-para-comprar-una-vivienda-construida-de-hasta-1-600-uf-ds1-tramo-2/' },
+    hipo: { t: 'Diario Financiero: tasa de los créditos hipotecarios (Banco Central)', url: 'https://www.df.cl/mercados/banca-fintech/tasa-de-interes-de-creditos-hipotecarios-cae-por-quinto-mes-consecutivo' },
+    ds1: { t: 'Minvu: subsidio para sectores medios DS1', url: 'https://www.minvu.gob.cl/postulacion/segundo-llamado-nacional-2026-para-postular-al-subsidio-para-sectores-medios-d-s-1/' },
     prepago: { t: 'Ley 18.010 sobre operaciones de crédito de dinero', url: 'https://www.bcn.cl/leychile/navegar?idNorma=29438' },
     cobranza: { t: 'Ley 19.496 de protección al consumidor, artículo 37', url: 'https://www.bcn.cl/leychile/navegar?idNorma=61438' },
     arriendo: { t: 'Ley 18.101 sobre arrendamiento de predios urbanos', url: 'https://www.bcn.cl/leychile/navegar?idNorma=29526' }
@@ -56,7 +56,7 @@
     calcular(v) { const m = pos(v.anos) * 12; if (!m) return error('Escribe los años que faltan.'); const x = pago(v.saldo, mes(v.a), m), y = pago(v.saldo, mes(v.b), m), g = pos(v.gas) + v.saldo * mes(v.a) * 1.5, t = (x - y) * m - g; return salida(t > 0 ? 'Ahorras en total' : 'Perderías', Math.abs(t) * UF, [['Dividendo actual, sin seguros', x * UF], ['Dividendo nuevo', y * UF], ['Costo de cambiarte', g * UF], x > y && ['Recuperas ese costo en', Math.ceil(g / (x - y)), 'num', 'meses']], t > 0 ? `Pagas ${$f((x - y) * UF)} menos cada mes.` : 'Con esa diferencia de tasa, los gastos no se recuperan.'); },
     claves: [/refinanciar/, /portabilidad/] });
 
-  Z({ id: 'credito-consumo', prioridad: 2, titulo: 'Crédito de consumo y CAE', corto: 'Costo real', desc: 'La cuota, el costo total y el CAE de un crédito en pesos.', fuentes: [F.tmc, { t: 'CMF: qué es el CAE', url: 'https://www.cmfchile.cl/educa/621/w3-article-27153.html' }],
+  Z({ id: 'credito-consumo', prioridad: 2, titulo: 'Crédito de consumo y CAE', corto: 'Costo real', desc: 'La cuota, el costo total y el CAE de un crédito en pesos.', fuentes: [F.tmc, { t: 'SERNAC: qué es el CAE', url: 'https://www.sernac.cl/portal/607/w3-article-2463.html' }],
     ayuda: ['El CAE junta intereses, impuesto, seguros y gastos en una sola tasa anual: es lo que hay que comparar entre bancos.', `La tasa máxima legal cambia cada mes. En octubre de 2026 era de ${n(D.tmc.a)}% anual hasta 50 UF, ${n(D.tmc.b)}% hasta 200 UF y ${n(D.tmc.c)}% hasta 5.000 UF.`],
     campos: [din('monto', 'Dinero que recibes', 3000000), num('meses', 'Cuotas', 24, 'cuotas'), pct('tasa', 'Tasa de interés mensual', 1.6), din('seg', 'Seguros y gastos incluidos', 90000)],
     calcular(v) { const m = entero(v.meses); if (!m || !(v.monto > 0)) return error('Escribe el monto y las cuotas.'); const imp = (v.monto + pos(v.seg)) * Math.min(0.8, 0.066 * m) / 100, c = v.monto + pos(v.seg) + imp, q = pago(c, v.tasa / 100, m), cae = tasaDe(v.monto, q, m) * 1200, u = v.monto / UF, max = u <= 50 ? D.tmc.a : u <= 200 ? D.tmc.b : D.tmc.c; return salida('Cuota al mes', q, [['Total que pagas', q * m], ['CAE aproximado', cae, 'pct'], ['Costo del crédito', q * m - v.monto], ['Impuesto de timbres', imp], ['Interés anual', v.tasa * 12, 'pct']], [`Por cada $1.000 que pides devuelves ${$f(q * m / v.monto * 1000)}.`, v.tasa * 12 > max ? `Esa tasa supera el máximo legal de referencia (${n(max)}% anual). Revisa la cotización y consulta a la CMF.` : ''], { barra: [['Lo que recibes', v.monto, COR.a], ['Costo', q * m - v.monto, COR.b]] }); },

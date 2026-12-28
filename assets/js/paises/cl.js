@@ -39,7 +39,7 @@
     prev: { t: 'Indicadores previsionales de diciembre de 2026', url: 'https://indicadores.cl/indicadores-previsionales/' },
     previred: { t: 'Previred: topes, tasas AFP e impuesto único', url: 'https://autoconta.cl/indicadores-previsionales/2026-12' },
     imm: { t: 'Ley 21.830: ingreso mínimo y reajuste de enero de 2027', url: 'https://prestigioasesorias.cl/noticias/reajuste-sueldo-minimo-1-enero-2027-ley-21830-ipc.html' },
-    codigo: { t: 'Código del Trabajo (Dirección del Trabajo)', url: 'https://www.dt.gob.cl/legislacion/1624/w3-propertyvalue-145784.html' },
+    codigo: { t: 'Código del Trabajo, edición de noviembre de 2026 (Dirección del Trabajo)', url: 'https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf' },
     igc: { t: 'Tabla del global complementario, año tributario 2027', url: 'https://simplo.cl/recursos/tabla-impuestos-chile/' },
     utm: { t: 'UTM y UTA, valores del SII', url: 'https://simplo.cl/calculadoras/utm/' },
     uf: { t: 'Valor de la UF, tabla del SII', url: 'https://calculadoraliquidacion.com/cl/valor-uf' },
