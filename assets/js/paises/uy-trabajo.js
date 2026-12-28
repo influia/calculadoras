@@ -9,9 +9,9 @@
   const falta = v => !(v.sal > 0) && error('Escribí tu sueldo nominal.');
   const ant = (v = 3) => num('ant', 'Años de antigüedad', v, 'años');
   const mesesEntre = (a, b) => dias(a, b) / 365.25 * 12;
-  const F_NOCTURNO = { t: 'Ley 19.313: trabajo nocturno', url: 'https://www.impo.com.uy/bases/leyes/19313-2014' };
-  const F_PARO = { t: 'BPS: subsidio por desempleo', url: 'https://www.bps.gub.uy/4802/subsidio-por-desempleo.html' };
-  const F_ENF = { t: 'BPS: subsidio por enfermedad', url: 'https://www.bps.gub.uy/4796/subsidio-por-enfermedad.html' };
+  const F_NOCTURNO = { t: 'Ley 19.313: trabajo nocturno', url: 'https://www.impo.com.uy/bases/leyes/19313-2015' };
+  const F_PARO = { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' };
+  const F_ENF = { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' };
   const F_SV = { t: 'MTSS: salario vacacional', url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/institucional/derecho-laboral-uruguayo/salario-vacacional' };
 
   T({
@@ -280,7 +280,7 @@
   T({
     id: 'licencia-maternal', prioridad: 26, titulo: 'Licencia maternal y medio horario', corto: 'Fechas, subsidio y medio horario.',
     desc: 'Con tu fecha probable de parto, mirá cuándo empieza y termina la licencia, cuánto paga el BPS y hasta cuándo podés pedir medio horario.',
-    fuentes: [F.materno, { t: 'BPS: subsidio por maternidad', url: 'https://www.bps.gub.uy/4797/subsidio-por-maternidad.html' }], ayuda: 'Son 14 semanas: seis antes del parto y ocho después. El BPS paga el promedio de los últimos seis meses, más la parte de aguinaldo, licencia y salario vacacional. Después, uno de los dos padres puede trabajar medio horario hasta que el bebé cumpla seis meses.',
+    fuentes: [F.materno, { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' }], ayuda: 'Son 14 semanas: seis antes del parto y ocho después. El BPS paga el promedio de los últimos seis meses, más la parte de aguinaldo, licencia y salario vacacional. Después, uno de los dos padres puede trabajar medio horario hasta que el bebé cumpla seis meses.',
     campos: [dt('p', 'Fecha probable de parto', '2027-05-20'), din('sal', 'Sueldo nominal promedio de los últimos 6 meses', 55000)],
     calcular(v) {
       const p = parse(v.p); if (!p) return error('Elegí la fecha probable de parto.'); if (falta(v)) return falta(v);
@@ -349,7 +349,7 @@
   T({
     id: 'trabajo-domestico', prioridad: 15, titulo: 'Trabajo doméstico: sueldo y BPS', corto: 'Mínimo por hora y aportes de quien contrata.',
     desc: 'Calculá el sueldo mínimo del servicio doméstico por horas, la antigüedad y lo que se paga al BPS.',
-    fuentes: [F.aportes, { t: 'MTSS: Grupo 21, servicio doméstico', url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/politicas-y-gestion/grupo-21-servicio-domestico' }],
+    fuentes: [F.aportes, { t: 'MTSS: Grupo 21, servicio doméstico', url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/comunicacion/noticias/desde-1o-julio-entran-vigor-nuevas-categorias-para-trabajo-domestico' }],
     ayuda: 'Los mínimos son los del Grupo 21 desde el 1 de enero de 2027 (los de julio de 2026 más 3,5 %). La antigüedad suma 0,5 % por año, con máximo de 5 %. El cálculo usa la hora, para jornadas menores a la completa.',
     campos: [op('c', 'Tarea', 'general', [['general', 'Limpieza general'], ['cocina', 'Cocina'], ['cuidados', 'Cuidado de personas']]), num('h', 'Horas por semana', 20, 'horas'), din('hora', 'Pago por hora, si es mayor al mínimo', 0), ant(2), famCampo('Lo declara quien trabaja.')],
     calcular(v) {

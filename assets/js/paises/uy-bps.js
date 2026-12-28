@@ -6,8 +6,8 @@
   const T = d => R(Object.assign({ cat: 'jubilacion' }, d));
   const LEY = { t: 'Ley 20.130: reforma de la seguridad social', url: 'https://www.impo.com.uy/bases/leyes/20130-2023' };
   const LEY95 = { t: 'Ley 16.713: régimen jubilatorio anterior', url: 'https://www.impo.com.uy/bases/leyes/16713-1995' };
-  const F_IASS = { t: 'DGI: IASS', url: 'https://www.gub.uy/direccion-general-impositiva/tematica/iass' };
-  const F_ASIG = { t: 'MIDES: Asignación Única para la infancia', url: 'https://www.gub.uy/ministerio-desarrollo-social/' };
+  const F_IASS = { t: 'DGI: IASS', url: 'https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/impuesto-asistencia-seguridad-social-iass' };
+  const F_ASIG = { t: 'MEF: Asignación Única para la infancia', url: 'https://www.gub.uy/ministerio-economia-finanzas/politicas-y-gestion/combate-pobreza-infantil-asignacion-unica-para-infancia-adolescencia' };
   const ANIO = 2026, sbj = (v = 60000) => din('sbj', 'Sueldo promedio para jubilarte', v, 'Nominal, a valores de hoy. En general, los últimos 10 años o los 20 mejores.');
   const aclara = 'Es una estimación: la cifra oficial la da el BPS con tu historia laboral.';
 
@@ -122,7 +122,7 @@
   T({
     id: 'pension-vejez', prioridad: 16, titulo: 'Pensión por vejez o invalidez', corto: 'La ayuda del BPS que no pide aportes.',
     desc: 'Mirá si te puede corresponder la pensión no contributiva del BPS y cuánto se cobra según tus ingresos.',
-    fuentes: [F.pasividades, { t: 'BPS: pensión por vejez e invalidez', url: 'https://www.bps.gub.uy/3493/pension-vejez-e-invalidez.html' }], ayuda: `La pensión completa es de ${$f(D.pasividad.vejez)} en 2026. Por vejez se pide desde los 70 años, con residencia en el país y pocos ingresos. Tus propios ingresos se restan del monto. También se miran los ingresos de quienes viven con vos y de tus hijos.`,
+    fuentes: [F.pasividades, { t: 'BPS: prestaciones', url: 'https://www.bps.gub.uy/24264/' }], ayuda: `La pensión completa es de ${$f(D.pasividad.vejez)} en 2026. Por vejez se pide desde los 70 años, con residencia en el país y pocos ingresos. Tus propios ingresos se restan del monto. También se miran los ingresos de quienes viven con vos y de tus hijos.`,
     campos: [num('e', 'Edad', 70, 'años'), siNo('inv', '¿Tenés una invalidez reconocida?'), din('ing', 'Tus ingresos por mes', 0)],
     calcular(v) {
       if (v.e < 70 && v.inv !== 'si') return salida('Pensión estimada', 0, [['Años que faltan', 70 - entero(v.e), 'num']], 'Por vejez se pide desde los 70 años. Entre los 65 y los 69 el MIDES tiene una asistencia a la vejez para hogares con muy pocos recursos.');
