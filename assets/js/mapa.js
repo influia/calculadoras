@@ -13,7 +13,7 @@
   const PAISES = {
     ar: { mapa: () => window.MapaAR, titulo: 'Mapa de la República Argentina. Elegí una provincia.' },
     bo: { mapa: () => window.MapaBO, titulo: 'Mapa del Estado Plurinacional de Bolivia. Elegí un departamento.' },
-    mx: { mapa: () => window.MapaMX, titulo: 'Mapa de México. Elige un estado.', rotulo: p => p.ab, ajuste: { aguascalientes: [0, 3], tlaxcala: [5, 3], morelos: [0, 5], 'ciudad-de-mexico': [0, 3], colima: [-8, 8], queretaro: [0, 6], 'baja-california': [6, 0], 'baja-california-sur': [10, 0], veracruz: [16, 14] } },
+    mx: { mapa: () => window.MapaMX, titulo: 'Mapa de México. Elige un estado.', rotulo: p => p.ab, chicos: ['ciudad-de-mexico', 'morelos', 'tlaxcala', 'aguascalientes', 'colima', 'queretaro', 'hidalgo', 'tabasco'], ajuste: { aguascalientes: [0, 3], tlaxcala: [5, 3], morelos: [0, 5], 'ciudad-de-mexico': [0, 3], colima: [-8, 8], queretaro: [0, 6], 'baja-california': [6, 0], 'baja-california-sur': [10, 0], veracruz: [0, 6] } },
     br: { mapa: () => window.MapaBR, titulo: 'Mapa do Brasil. Escolha um estado.', rotulo: p => p.uf, ajuste: { acre: [6, 4], amapa: [0, 4], 'espirito-santo': [16, 4], 'rio-de-janeiro': [14, 12], alagoas: [18, 4], sergipe: [18, 10], pernambuco: [30, 4], paraiba: [24, 4], 'rio-grande-do-norte': [14, 0], goias: [-4, 14], 'distrito-federal': [0, 0], 'santa-catarina': [8, 4], maranhao: [0, 0] } }
   };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
@@ -37,9 +37,9 @@
     const etiqueta = p => {
       if (p.id === 'caba') return '';
       const g = M.p[p.id], a = (PAISES[pais].ajuste || AJUSTE)[p.id] || [0, 0];
-      return `<text class="rot" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${PAISES[pais].rotulo ? PAISES[pais].rotulo(p) : CORTO[p.id] || p.nombre}</text>`;
+      return `<text class="rot${(PAISES[pais].chicos || []).includes(p.id) ? ' chico' : ''}" data-p="${p.id}" x="${g.c[0] + a[0]}" y="${g.c[1] + a[1]}">${PAISES[pais].rotulo ? PAISES[pais].rotulo(p) : CORTO[p.id] || p.nombre}</text>`;
     };
-    caja.classList.add('mapa');
+    caja.classList.add('mapa', 'mapa-' + pais);
     caja.innerHTML = `<svg viewBox="${TODO.join(' ')}" role="group" aria-label="${PAISES[pais].titulo}">
       <defs><filter id="mp-luz" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#020617" flood-opacity=".75"/></filter></defs>
       <g class="base" aria-hidden="true" transform="translate(4 7)">${lista.map(p => `<path d="${M.p[p.id].d}"/>`).join('')}</g>

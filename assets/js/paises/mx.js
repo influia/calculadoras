@@ -136,6 +136,14 @@
       futuro: { nombre: 'Me quiero pensionar', calcs: ['mx/pension-ley-73', 'mx/modalidad-40', 'mx/semanas-ley-97', 'mx/afore-proyeccion'] },
       casa: { nombre: 'Quiero comprar casa o auto', calcs: ['mx/infonavit', 'mx/credito-hipotecario', 'mx/gastos-escrituracion', 'mx/credito-auto'] }
     },
+    /* Franja de la portada: novedades con fecha de salida, para que no queden viejas */
+    avisos: hoy => [
+      ['2027-02-15', `Salario mínimo 2027: ${$f(D.sm)} al día desde el 1 de enero`, 'mx/salario-minimo.html'],
+      ['2027-02-15', 'La jornada baja a 46 horas por semana en 2027', 'mx/reduccion-jornada.html'],
+      ['2027-02-28', 'RESICO: el tope sube a 5 millones de pesos al año', 'mx/resico.html'],
+      ['2027-02-01', 'La UMA nueva rige desde el 1 de febrero', 'mx/uma.html'],
+      ['2027-04-30', 'Declaración anual: revisa si tienes saldo a favor', 'mx/isr-anual.html']
+    ].filter(a => hoy <= parse(a[0])).map(([, texto, url]) => ({ texto, url })),
     vencimientos: [
       { perfiles: ['honorarios', 'plataformas', 'negocio'], titulo: 'Declaración mensual del SAT', detalle: 'ISR e IVA del mes anterior, hasta el día 17.', proxima: proxDia(17) },
       { perfiles: ['negocio'], titulo: 'Cuotas del IMSS', detalle: 'Las cuotas del mes anterior se pagan hasta el día 17.', proxima: proxDia(17) },
@@ -152,7 +160,7 @@
   C.textos.mx = Object.assign({}, ES, {
     locale: 'es-MX',
     bienvenida: `<h1>Calculadoras de sueldo, impuestos, pensión y finanzas en México</h1>
-          <p class="lead">Cifras oficiales con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>`,
+          <p class="lead">Cifras con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>`,
     cats: { jubilacion: 'IMSS y pensión', trabajo: 'Trabajo y nómina', impuestos: 'Impuestos y SAT', negocios: 'Negocios y apps', utiles: 'Trámites y apoyos' },
     menu: z => [['mx/index.html#todas', 'Calculadoras'], ...(z ? [[z.url, z.nombre]] : []), ['mx/perfil.html', 'Mi perfil']],
     pieMenu: [['mx/index.html', 'Calculadoras de México'], ['mx/estados.html', 'Impuestos por estado'], ['como-calculamos.html', 'Cómo calculamos'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']],
