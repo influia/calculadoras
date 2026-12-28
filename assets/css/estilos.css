@@ -304,5 +304,6 @@ details[open]>summary .ch-n::before{content:"▾"}
 .ch-ranking table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px}
 .ch-ranking th,.ch-ranking td{text-align:left;padding:8px 0;border-top:1px solid var(--linea);font-weight:500;vertical-align:top}
 .ch-ranking td{text-align:right;white-space:nowrap;padding-left:12px}
+#ch-evolucion{margin-top:36px}
 #ch-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
 @media(max-width:820px){.ch-panel{grid-template-columns:minmax(0,1fr)}}

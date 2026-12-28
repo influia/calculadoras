@@ -84,9 +84,10 @@
     const q = normal($('ch-buscar').value.trim()), caja = $('ch-hallados');
     if (q.length < 2) { caja.innerHTML = ''; return; }
     const pal = q.split(/\s+/), l = [];
-    // Primero los que empiezan con lo buscado; el catálogo ya viene del más común al menos común
+    // Primero los que están en más supermercados y tienen lo buscado cerca del principio: «leche» antes que «dulce de leche»
+    const lejos = i => Math.max(0, buscables[i].split(' ').findIndex(w => w.startsWith(pal[0])));
     const da = i => zona && zona.tiendas.filter(t => t.precios[i]).length;
-    for (let i = 0; i < buscables.length; i++) if (pal.every(p => (' ' + buscables[i]).includes(' ' + p))) { const n = da(i); if (n !== 0) l.push([i, n]); }
+    for (let i = 0; i < buscables.length; i++) if (pal.every(p => (' ' + buscables[i]).includes(' ' + p))) { const n = da(i); if (n !== 0) l.push([i, (n || 0) - 2 * lejos(i)]); }
     l.sort((a, b) => b[1] - a[1]);
     caja.innerHTML = l.length ? l.slice(0, 12).map(([i]) => {
       const [e, m] = cat.productos[i], p = zona ? zona.tiendas.map(t => precio(t, i)).filter(Boolean) : [];
@@ -97,9 +98,9 @@
   function evolucion() {
     const h = cat.historia; if (h.length < 2) return;
     const u = h[h.length - 1], p = h[0], dia = f => new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
-    const pct = (u[1] / p[1] - 1) * 100, max = Math.max(...h.map(x => x[1])), min = Math.min(...h.map(x => x[1])), alto = (max - min) || 1;
+    const pct = (u[1] / p[1] - 1) * 100, max = Math.max(...h.map(x => x[1])), min = Math.min(...h.map(x => x[1])), alto = Math.max(max - min, max * 0.06); // una variación chica se tiene que ver chica
     const t0 = Date.parse(p[0]), ancho = (Date.parse(u[0]) - t0) || 1;
-    const pts = h.map(x => `${(10 + (Date.parse(x[0]) - t0) / ancho * 580).toFixed(1)},${(110 - (x[1] - min) / alto * 90).toFixed(1)}`);
+    const pts = h.map(x => `${(10 + (Date.parse(x[0]) - t0) / ancho * 580).toFixed(1)},${(60 - (x[1] - (max + min) / 2) / alto * 90).toFixed(1)}`);
     $('ch-evolucion').hidden = false;
     $('ch-evolucion-caja').innerHTML = `<p>La <strong>compra de la semana</strong> cuesta en promedio <strong>${pesos(u[1])}</strong> en todo el país. ${Math.abs(pct) < 0.05 ? 'Está igual' : `${pct > 0 ? 'Subió' : 'Bajó'} ${Math.abs(pct).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %`} desde el ${dia(p[0])}.</p>
       <svg viewBox="0 0 600 120" role="img" aria-label="De ${pesos(p[1])} el ${dia(p[0])} a ${pesos(u[1])} el ${dia(u[0])}"><polyline points="${pts.join(' ')}" fill="none" stroke="#4fc1c6" stroke-width="3" stroke-linejoin="round"/><circle cx="${pts[pts.length - 1].split(',')[0]}" cy="${pts[pts.length - 1].split(',')[1]}" r="5" fill="#f7e463"/></svg>
