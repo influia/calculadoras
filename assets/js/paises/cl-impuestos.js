@@ -117,13 +117,13 @@
     ayuda: [`UTM de diciembre de 2026: ${$f(D.utmDic)}. UTM de ${D.utmMes}: ${$f(UTM)}. La UTA es la UTM del mes por 12.`, 'La UTM sigue el IPC con un mes de desfase. Se usa en multas, impuestos y trámites.'],
     campos: [num('cant', 'Cantidad', 1, '', ''), op('de', 'Convertir', 'utm', [['utm', 'De UTM a pesos'], ['uta', 'De UTA a pesos'], ['clp', 'De pesos a UTM']]), op('mes', 'Mes', 'ene', [['ene', 'Enero de 2027'], ['dic', 'Diciembre de 2026']])],
     calcular(v) { const u = v.mes === 'ene' ? UTM : D.utmDic, r = v.de === 'utm' ? v.cant * u : v.de === 'uta' ? v.cant * u * 12 : v.cant / u; return salida('Equivale a', r, [['Una UTM', u], ['Una UTA', u * 12]], v.de === 'clp' ? `${$f(v.cant)} son ${n(r, 4)} UTM.` : `${n(v.cant)} ${v.de.toUpperCase()} son <strong>${$f(r)}</strong>.`, v.de === 'clp' ? { f: 'num', u: 'UTM' } : {}); },
-    claves: [/\butm\b/, /\buta\b/] });
+    claves: [/\butm\b/, /\buta\b/], desdeTexto: h => m0(h) && { cant: m0(h), de: /\buta\b/.test(h.texto) ? 'uta' : /pesos a utm|a utm /.test(h.texto) ? 'clp' : 'utm' } });
 
-  I({ id: 'conversor-uf', prioridad: 1, titulo: 'Conversor de UF a pesos', corto: 'Con la UF del día', desc: 'Pasa de UF a pesos y de pesos a UF.', fuentes: [F.uf],
+  I({ id: 'conversor-uf', prioridad: 0, titulo: 'Conversor de UF a pesos', corto: 'Con la UF del día', desc: 'Pasa de UF a pesos y de pesos a UF.', fuentes: [F.uf],
     ayuda: ['Funciona con fechas del 10 de diciembre de 2026 al 9 de enero de 2027, con el reajuste oficial de ese período. Para otra fecha escribe la UF a mano.', 'La UF sube cada día según el IPC del mes anterior.'],
     campos: [num('cant', 'Cantidad', 100, '', ''), op('de', 'Convertir', 'uf', [['uf', 'De UF a pesos'], ['clp', 'De pesos a UF']]), dt('dia', 'Fecha', '2027-01-01'), num('otra', 'O escribe el valor de la UF', 0, '$', 'Déjalo en 0 para usar el de la fecha.')],
     calcular(v) { const d = parse(v.dia), u = v.otra > 0 ? v.otra : d && ufDia(d); if (!u) return error('Para esa fecha escribe el valor de la UF a mano: aquí están las del 10 de diciembre de 2026 al 9 de enero de 2027.'); const r = v.de === 'uf' ? v.cant * u : v.cant / u; return salida('Equivale a', r, [['Valor de la UF', '$' + u.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })]], v.de === 'uf' ? `${n(v.cant)} UF son <strong>${$f(r)}</strong>.` : `${$f(v.cant)} son <strong>${n(r)} UF</strong>.`, v.de === 'uf' ? {} : { f: 'num', u: 'UF' }); },
-    claves: [/\buf\b/] });
+    claves: [/\buf\b/], desdeTexto: h => m0(h) && { cant: m0(h), de: /pesos a uf|a uf /.test(h.texto) ? 'clp' : 'uf' } });
 
   I({ id: 'multa-f29', prioridad: 4, titulo: 'Multa por atrasar el F29', corto: 'IVA fuera de plazo', desc: 'Intereses y multa por declarar y pagar tarde.', fuentes: [S.codigo],
     ayuda: ['La multa es de 10% y suma 2% por cada mes o fracción de atraso, con tope de 30%. Si el SII te lo detecta en una fiscalización, sube a 20% con tope de 60%. El interés diario es el del segundo semestre de 2026 y cambia cada semestre.', 'El SII suele condonar una parte si pagas por internet. También se reajusta la deuda por IPC.'],

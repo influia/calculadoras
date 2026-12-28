@@ -21,7 +21,7 @@
         [`De un total imponible de ${$f(imp)} te descuentan <strong>${$f(imp - r.neto)}</strong>, el ${n((imp - r.neto) / imp * 100, 1)}%.`, r.imp ? `Tu tramo del impuesto único es ${n(r.tasa, 1)}%, pero solo se aplica a la parte que supera el tramo anterior.` : 'Con este sueldo no pagas impuesto único: el tramo exento llega a 13,5 UTM.'],
         { barra: [['Líquido', neto, COR.a], ['AFP', r.afp, COR.d], ['Salud', r.salud, COR.c], ['Cesantía e impuesto', r.afc + r.imp, COR.b]] });
     },
-    claves: [/l[ií]quido/, /descuentos? (de mi|del) sueldo/, /cu[aá]nto (me queda|recibo).*sueldo/], desdeTexto: h => m0(h) && { sueldo: m0(h) } });
+    claves: [/l[ií]quido/, /descuentos? (de mi|del) sueldo/, /cu[aá]nto (me queda|recibo)/], desdeTexto: h => m0(h) && { sueldo: m0(h) } });
 
   T({ id: 'sueldo-bruto', prioridad: 2, titulo: 'De líquido a bruto', corto: 'Qué bruto pedir', desc: 'Qué sueldo bruto necesitas para recibir el líquido que quieres.', fuentes: [F.previred],
     ayuda: ['Busca el total imponible que, después de los descuentos, deja el líquido que escribiste. La diferencia sirve para negociar una oferta.'],

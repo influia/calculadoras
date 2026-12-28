@@ -97,16 +97,18 @@
 
   /* ---------- Armado de las calculadoras ---------- */
   const error = t => ({ error: t });
+  const tipo = (v, f) => f || (typeof v === 'string' ? 'texto' : undefined); // fechas y letras van tal cual
   /* salida(rótulo, valor, filas, explicación, { f, u, barra, ranking, html }) */
   const salida = (l, v, filas, explicacion, o = {}) => {
-    const fs = (filas || []).filter(Boolean).map(f => ({ l: f[0], v: f[1], f: f[2], u: f[3] }));
+    const fs = (filas || []).filter(Boolean).map(f => ({ l: f[0], v: f[1], f: tipo(f[1], f[2]), u: f[3] }));
     if ([v, ...fs.map(f => f.v)].some(x => typeof x === 'number' && !isFinite(x)) || /NaN|∞/.test([].concat(explicacion).join())) return error('Revisa los datos: falta completar algún campo.');
-    return { principal: { l, v, f: o.f, u: o.u }, filas: fs, explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })), ranking: o.ranking, html: o.html };
+    return { principal: { l, v, f: tipo(v, o.f), u: o.u }, filas: fs, explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })), ranking: o.ranking, html: o.html };
   };
   const R = d => {
     const f = d.calcular, numeros = d.campos.filter(c => /^(dinero|num|pct)$/.test(c.tipo)).map(c => c.id);
-    /* Un campo de número vacío cuenta como cero */
-    C.registrar(Object.assign({ pais: 'cl', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d, { calcular: v => { const w = Object.assign({}, v); numeros.forEach(k => { if (!isFinite(w[k])) w[k] = 0; }); return f(w); } }));
+    /* Un campo de número vacío cuenta como cero. */
+    /* prioridad (la usa el buscador): la mayor gana. Los temas amplios llevan 1 y los específicos, más */
+    C.registrar(Object.assign({ pais: 'cl', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d, { ayuda: [].concat(d.ayuda || []).join(' '), prioridad: 10 + (d.prioridad || 0), calcular: v => { const w = Object.assign({}, v); numeros.forEach(k => { if (!isFinite(w[k])) w[k] = 0; }); return f(w); }, desdeTexto: h => (d.desdeTexto && d.desdeTexto(h)) || {} }));
   };
   const campo = tipo => (id, label, valor, nota) => ({ id, label, tipo, valor, nota });
   const din = campo('dinero'), pct = campo('pct'), dt = campo('fecha'), txt = campo('texto');

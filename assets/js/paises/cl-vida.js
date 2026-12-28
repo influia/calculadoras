@@ -43,7 +43,7 @@
     ayuda: ['Gravísimas: pasar con luz roja, exceder la velocidad en más de 20 km/h, usar el celular al manejar. Graves: conducir sin cinturón, no respetar un paso de peatones, exceso de 11 a 20 km/h.', 'Si pagas dentro de los 5 días, las que no son gravísimas tienen 25% de descuento, y las de circular sin TAG, 30%.', `Usa la UTM de ${D.utmMes}: ${$f(UTM)}.`],
     campos: [op('tipo', 'Tipo de infracción', 'grave', Object.entries(MULTA).map(([k, x]) => [k, x[0]])), siNo('pronto', '¿Pagarás dentro de los 5 días?', 'si')],
     calcular(v) { const [t, a, b] = MULTA[v.tipo], d = v.pronto === 'si' && v.tipo !== 'gravisima' ? (v.tipo === 'tag' ? 0.7 : 0.75) : 1; return salida(a === b ? 'Multa' : 'Multa máxima', b * UTM * d, [a !== b && ['Multa mínima', a * UTM * d], ['En UTM', a === b ? n(a) : `De ${n(a, 1)} a ${n(b, 1)}`], d < 1 && ['Sin el descuento', b * UTM]], `${t}: ${d < 1 ? `con el ${v.tipo === 'tag' ? 30 : 25}% de descuento por pronto pago.` : 'el juez fija el monto dentro de ese rango.'} Las multas impagas impiden renovar el permiso de circulación.`); },
-    claves: [/multa.*(tr[aá]nsito|auto|velocidad|tag)/, /\bparte\b/, /infracci[oó]n/] });
+    claves: [/multa.*(tr[aá]nsito|auto|velocidad|tag)/, /luz roja/, /infracci[oó]n/] });
 
   V({ id: 'costo-auto', prioridad: 3, titulo: 'Cuánto cuesta tener auto', corto: 'Todos los gastos del año', desc: 'Suma bencina, permiso, seguro, peajes y mantención al mes.', fuentes: [S.combustible],
     ayuda: [`Los precios de referencia de la Región Metropolitana a fines de diciembre de 2026 eran: 93 a ${$f(D.bencina[93])}, 95 a ${$f(D.bencina[95])}, 97 a ${$f(D.bencina[97])} y diésel a ${$f(D.bencina.diesel)}. En regiones extremas suelen ser distintos.`],
@@ -67,13 +67,13 @@
     ayuda: [`El valor por defecto, ${$f(D.kwh)} por kWh, es una referencia de Santiago. Según la comuna y la distribuidora va de unos $200 a $300. El tuyo está en la boleta.`],
     campos: [num('w', 'Potencia del aparato', 1500, 'watts', 'Aparece en la etiqueta.'), num('h', 'Horas de uso al día', 3, 'horas'), num('d', 'Días al mes', 30, 'días'), din('kwh', 'Precio del kWh', D.kwh)],
     calcular(v) { const k = v.w / 1000 * pos(v.h) * pos(v.d); return salida('Suma a tu cuenta', k * v.kwh, [['Consumo', k, 'num', 'kWh'], ['Por hora de uso', v.w / 1000 * v.kwh], ['Al año', k * v.kwh * 12]], `Usarlo una hora cuesta ${$f(v.w / 1000 * v.kwh)}.`); },
-    claves: [/\bluz\b/, /kwh/, /estufa|calefactor|aire acondicionado/] });
+    claves: [/\bluz\b(?! roja)/, /kwh/, /estufa|calefactor|aire acondicionado/] });
 
   V({ id: 'pension-alimentos', prioridad: 2, titulo: 'Pensión de alimentos', corto: 'Mínimo y máximo legal', desc: 'El mínimo que se puede fijar por ley y el tope según el ingreso.', fuentes: [S.alimentos, F.imm],
     ayuda: ['El mínimo legal es 40% del ingreso mínimo por un hijo, o 30% por cada uno si son dos o más. No puede superar 50% de las rentas de quien paga, salvo casos especiales.', 'El juez fija el monto según las necesidades del niño y la capacidad de los dos padres. Se expresa en UTM.', 'Hay mediación gratuita antes del juicio.'],
     campos: [num('hijos', 'Hijos', 1, 'hijos'), din('ing', 'Ingreso líquido de quien paga', 900000), din('gas', 'Gastos de los hijos al mes', 500000), din('otro', 'Ingreso líquido del otro padre o madre', 700000)],
     calcular(v) { const h = Math.max(1, entero(v.hijos)), mi = D.imm * (h === 1 ? 0.4 : 0.3 * h), ma = v.ing * 0.5, par = v.gas * v.ing / ((v.ing + pos(v.otro)) || 1), r = Math.min(ma, Math.max(mi, par)); return salida('Referencia al mes', r, [['Mínimo legal', mi], ['Tope (50% de sus ingresos)', ma], ['Su parte de los gastos, según ingresos', par], ['En UTM', r / UTM, 'num', 'UTM']], mi > ma ? 'El mínimo legal supera la mitad de sus ingresos: el juez puede fijar un monto menor.' : `Reparte los gastos según lo que gana cada uno: a quien paga le toca el ${n(v.ing / ((v.ing + pos(v.otro)) || 1) * 100, 0)}%.`); },
-    claves: [/pensi[oó]n (de alimentos|alimenticia)/, /alimentos/] });
+    claves: [/pensi[oó]n (de alimentos|alimenticia)/, /alimentos/], desdeTexto: h => Object.assign({}, h.hijos ? { hijos: h.hijos } : {}, m0(h) ? { ing: m0(h) } : {}) });
 
   V({ id: 'subsidio-familiar', prioridad: 4, titulo: 'Subsidio Único Familiar', corto: 'SUF y Aporte de marzo', desc: 'Cuánto recibes por tus hijos si no tienes un trabajo formal.', fuentes: [F.imm, { t: 'ChileAtiende: Subsidio Familiar', url: 'https://www.chileatiende.gob.cl/fichas/33112/1/pdf' }],
     ayuda: ['El SUF es para familias del 60% más vulnerable del Registro Social de Hogares sin previsión. Se paga el doble por personas con discapacidad.', `El Aporte Familiar Permanente se paga una vez al año, desde febrero o marzo. En 2026 fue de ${$f(D.marzo)} por carga o familia: el monto de 2027 todavía no se conoce.`],
