@@ -38,6 +38,11 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 Los números salen de las mismas calculadoras. Después de sumar uno: `node herramientas/generar-imagenes.js`
 (crea la portada, necesita Playwright) y `node herramientas/generar-paginas.js`. Si se corrige un artículo, agregarle `actualizado`.
 
+## Franja de noticias de la portada
+
+`Calc.zocalo` (en `core.js`) mezcla el dólar del momento, los próximos vencimientos, los avisos del país (`datos.avisos`, por ahora el de ANSES),
+las `NOTICIAS` de `herramientas/dolar.js` y los tres últimos artículos. Las noticias dejan de mostrarse a los 30 días. No copiar titulares de los diarios.
+
 ## Agregar un país
 
 1. Crear `assets/js/paises/<codigo>.js` con `Calc.datosPais(...)` y sus `Calc.registrar(...)`.

@@ -64,6 +64,7 @@
     tablero: 'Tu tablero', segunPerfil: 'Armado según tu perfil', cambiarPerfil: 'Cambiar perfil',
     armarPerfil: '<a href="perfil.html">Armá tu perfil</a> y te mostramos solo lo que te sirve, con tus próximos vencimientos.',
     preguntale: 'Preguntale a la calculadora', calcular: 'Calcular', buscar: (n, z) => `Buscar entre las ${n} calculadoras generales${z ? ` (y ${z})` : ''}`, buscarEj: 'Ej.: IMC, indemnización, regla de tres, pintura…',
+    zocalo: { hoy: 'Hoy', nombre: 'Noticias y fechas', pausar: 'Pausar', seguir: 'Seguir', hasta: f => `hasta el ${f}`, brecha: p => `El blue está ${p} % arriba del oficial` },
     sinResultados: 'No hay calculadoras con ese nombre. Probá con otra palabra.', mostrando: p => `Mostrando calculadoras para ${p}. Las de finanzas personales sirven en cualquier país.`,
     noEntendi: t => `No entendí bien. Probá nombrando el tema: ${t}…`, teLlevo: 'Te llevo a: ', verZona: n => `Ver las calculadoras de ${n}`,
     ejemplos: ['préstamo de 1 millón en 12 cuotas al 60%', 'ahorro 100 mil por mes durante 5 años al 30%'], temas: 'IVA, sueldo, préstamo, plazo fijo', cadaMes: 'Cada mes',
@@ -485,6 +486,42 @@
       return { def: d, valores };
     },
 
+    /* ---------- Franja de noticias de la portada ----------
+       Junta el dólar del momento, los avisos del país (datos.avisos), los próximos vencimientos y las noticias y
+       artículos que el generador deja en #zocalo. Lo que tiene fecha se va solo: noticias a los 30 días, avisos al pasar. */
+    zocalo(raiz, fijas) {
+      const paisId = Calc.paisActual(), datos = Calc.paises[paisId] || {}, T = Calc.t.zocalo, caja = document.getElementById('zocalo');
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const dia = f => f.toLocaleDateString(Calc.t.locale, { day: 'numeric', month: 'long' });
+      const vencen = [...new Map(Calc.proximosVencimientos(paisId, Object.keys(datos.perfiles || {})).filter(v => v.fecha && v.fecha - hoy <= 31 * 864e5).map(v => [v.titulo, v])).values()];
+      const fechas = [...(datos.avisos ? datos.avisos(hoy) : []), ...vencen.slice(0, 4).map(v => ({ texto: `${v.titulo}: ${T.hasta(dia(v.fecha))}`, url: (Calc.pais().portada ? paisId + '/' : '') + 'perfil.html' }))]
+        .map(a => `<a href="${raiz}${a.url}">${a.texto}</a>`);
+      const noticias = fijas.filter(a => !a.dataset.fecha || hoy - new Date(a.dataset.fecha + 'T00:00') <= 30 * 864e5).map(a => a.outerHTML);
+      const pintar = c => {
+        const dolar = c ? datos.dolar.tipos.filter(([k]) => c[k]).map(([k, n]) => `${n}: <strong>${Calc.fmt(c[k].venta, 'dinero', paisId)}</strong>`) : [];
+        if (c && c.blue && c.oficial && c.blue.venta > c.oficial.venta) dolar.push(T.brecha(((c.blue.venta / c.oficial.venta - 1) * 100).toLocaleString(Calc.t.locale, { maximumFractionDigits: 1 })));
+        const precios = dolar.map(t => Calc.pais().destacado ? `<a href="${raiz}${Calc.pais().destacado.url}">${t}</a>` : `<span>${t}</span>`);
+        /* Mezcla los tres grupos para que no pasen todos los precios juntos */
+        const items = [];
+        for (let i = 0; i < Math.max(precios.length, fechas.length, noticias.length); i++) items.push(...[precios[i], noticias[i], fechas[i]].filter(Boolean));
+        caja.hidden = items.length < 3;
+        if (caja.hidden) return;
+        const lista = items.map(t => `<li>${t}</li>`).join('');
+        caja.innerHTML = `<b>${T.hoy}</b><div class="zocalo-vista"><div class="zocalo-cinta"><ul>${lista}</ul></div></div><button type="button" aria-label="${T.pausar}"></button>`;
+        const cinta = caja.querySelector('.zocalo-cinta'), boton = caja.querySelector('button');
+        /* Copias suficientes para que nunca quede un hueco, aunque haya pocas noticias o la pantalla sea ancha */
+        const ancho = cinta.firstChild.offsetWidth;
+        cinta.insertAdjacentHTML('beforeend', `<ul aria-hidden="true" inert>${lista}</ul>`.repeat(Math.ceil(Math.max(screen.width, innerWidth) / ancho)));
+        cinta.style.setProperty('--paso', -ancho + 'px');
+        cinta.style.animationDuration = Math.round(ancho / 55) + 's';
+        const poner = quieta => { caja.classList.toggle('quieta', quieta); boton.setAttribute('aria-label', quieta ? T.seguir : T.pausar); };
+        poner(leer('zocaloQuieto', false));
+        boton.addEventListener('click', () => { const q = !caja.classList.contains('quieta'); guardar('zocaloQuieto', q); poner(q); });
+      };
+      pintar(null);
+      if (datos.dolar) Calc.cargarDolar(paisId).then(c => { if (c) pintar(c); });
+    },
+
     /* ---------- Portada ---------- */
     /* Encabezado de cada desplegable: lo usan la portada y el HTML fijo del generador */
     tituloGrupo(cat, n) {
@@ -522,6 +559,7 @@
         .map(s => `<a class="tarjeta" href="${raiz}${s.url}"><h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
       const articulos = (document.getElementById('articulos') || { outerHTML: '' }).outerHTML;
 
+      const fijas = paisId === 'ar' ? [...document.querySelectorAll('#zocalo a')] : [];
       const mapa = (Calc.seccionMapa || {})[paisId], zonas = (Calc.zonas || {})[paisId];
       const ejemplos = datos.ejemplos || T.ejemplos;
       document.body.innerHTML = Calc.cabecera(raiz) + `<main>
@@ -539,6 +577,7 @@
       </div></section>
       ${tablero}
       ${accesos ? `<section class="seccion accesos"><div class="envoltura tarjetas">${accesos}</div></section>` : ''}
+      <section class="zocalo" id="zocalo" aria-label="${T.zocalo.nombre}" hidden></section>
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
         <p class="aviso" id="res-prov" hidden></p>
@@ -548,6 +587,7 @@
       ${mapa ? mapa.html(raiz) : ''}
       ${articulos}</main>` + Calc.pie();
       Calc.conectarPais();
+      Calc.zocalo(raiz, fijas);
       /* El listado se arma recién acá: si la dirección trae #todas o #cat-…, hay que ir a mano */
       const destino = location.hash && document.getElementById(location.hash.slice(1));
       if (destino) { if (destino.matches('details')) destino.open = true; destino.scrollIntoView(); }
