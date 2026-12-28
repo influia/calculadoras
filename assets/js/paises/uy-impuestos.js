@@ -40,7 +40,7 @@
 
   const credHijos = (h, disc) => h * 20 * D.bpc + disc * 40 * D.bpc;
   T({
-    id: 'irpf-anual', prioridad: 7, titulo: 'IRPF anual: devolución o saldo', corto: 'Lo que te devuelven o tenés que pagar.',
+    id: 'irpf-anual', prioridad: 13, titulo: 'IRPF anual: devolución o saldo', corto: 'Lo que te devuelven o tenés que pagar.',
     desc: 'Sumá lo que ganaste en el año, tus aportes, hijos y alquiler, y mirá si la DGI te devuelve o si te falta pagar.',
     fuentes: [F.irpfAnual, F.irpf], ayuda: `Aplica la escala anual (12 veces la mensual) a todo lo ganado en el año, con aguinaldo y salario vacacional. Las deducciones restan 14 % si ganaste hasta 180 BPC en el año (${$f(180 * D.bpc)}) y 8 % si ganaste más. Cada hijo suma 20 BPC de deducción y con discapacidad, 40. El alquiler de tu vivienda resta 8 % de lo pagado.`,
     campos: [din('x', 'Ingresos nominales del año', 1300000, 'Con aguinaldo y salario vacacional.'), din('ap', 'Aportes a BPS, FONASA y FRL', 254800), num('h', 'Hijos a cargo', 1, 'hijos', '0,5 si lo compartís.'), num('dis', 'Hijos con discapacidad', 0, 'hijos'), din('alq', 'Alquiler pagado en el año', 0, 'Con contrato escrito de un año o más.'), din('ret', 'IRPF que ya te retuvieron', 45000)],

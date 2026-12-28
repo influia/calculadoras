@@ -94,7 +94,7 @@
   });
 
   T({
-    id: 'devolucion-fonasa', prioridad: 11, titulo: 'Devolución de FONASA', corto: 'Cuánto te puede devolver el BPS en el año.',
+    id: 'devolucion-fonasa', prioridad: 31, titulo: 'Devolución de FONASA', corto: 'Cuánto te puede devolver el BPS en el año.',
     desc: 'Si aportaste más de lo que costó tu cobertura, el BPS te devuelve la diferencia. Calculá cuánto puede ser.',
     fuentes: [F.fonasa, F.valores], ayuda: `Se compara lo que aportaste en el año con el costo de tu cobertura más 25 %. Ese costo es de ${$f(D.cpe)} por mes y por persona (diciembre de 2026). Usa el mismo costo para todo el año, así que es una estimación. Si los dos padres aportan, los hijos se reparten entre ambos.`,
     campos: [din('x', 'Ingreso nominal por mes', 200000), pct('t', 'Tu porcentaje de FONASA', 6), num('m', 'Meses aportados en el año', 12, 'meses'), num('c', 'Personas cubiertas, contándote', 2, 'personas', 'Un hijo compartido cuenta 0,5.')],

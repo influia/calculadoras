@@ -54,7 +54,7 @@
       const d = por[v.dep]; if (!(v.r > 0)) return error('Escribí el consumo del auto.'); const c = q => q.km * v.iv * v.r / 100 * D.nafta, pe = entero(v.p) * v.iv * D.peaje.tele;
       return salida('Nafta y peajes', c(d) + pe, [['Kilómetros por sentido', d.km, 'num'], ['Nafta', c(d)], ['Peajes, con telepeaje', pe], ['Horas por sentido', d.km / 80, 'num']], `Ir a ${d.capital}${v.iv === '2' ? ' y volver' : ''} cuesta cerca de <strong>${$f(c(d) + pe)}</strong>.`, { ranking: { titulo: 'La nafta a cada capital', filas: V.map(q => ({ id: q.id, l: q.capital, v: c(q), url: url(q) })), actual: d.id } });
     },
-    claves: [/(ir|viajar|viaje|distancia|kilometros).*(a|hasta) (artigas|salto|paysandu|rivera|rocha|melo|minas|durazno|florida|trinidad|mercedes|fray bentos|colonia|tacuarembo|treinta y tres|maldonado)/], desdeTexto: h => ({ dep: buscar(h, V) })
+    claves: [/(desde|de) montevideo a|viaje desde montevideo/, /(ir|viajar|viaje|distancia|kilometros).*(a|hasta) (artigas|salto|paysandu|rivera|rocha|melo|minas|durazno|florida|trinidad|mercedes|fray bentos|colonia|tacuarembo|treinta y tres|maldonado)/], desdeTexto: h => ({ dep: buscar(h, V) })
   });
 
   const A = lista.filter(p => p.alq);

@@ -48,7 +48,7 @@
   });
 
   T({
-    id: 'que-regimen-conviene', prioridad: 11, titulo: 'Monotributo, literal E o régimen general', corto: 'Qué pagás en cada uno con tus ventas.',
+    id: 'que-regimen-conviene', prioridad: 15, titulo: 'Monotributo, literal E o régimen general', corto: 'Qué pagás en cada uno con tus ventas.',
     desc: 'Compará cuánto pagarías por mes en monotributo, en literal E y en el régimen general, según lo que vendés y comprás.',
     fuentes: [F_COMP, F_IRAE, F.valores], ayuda: 'Compara una unipersonal sin empleados que vende productos a consumidor final, con más de dos años de actividad. En el régimen general suma BPS, IVA de ventas menos IVA de compras e IRAE ficto. No todos los rubros pueden elegir: los profesionales universitarios no entran en monotributo ni en literal E.',
     campos: [din('v', 'Ventas por mes, lo que cobrás', 80000), din('c', 'Compras con factura por mes', 40000), famCampo()],
@@ -60,7 +60,7 @@
       const L = [['Monotributo', m], ['Literal E', e], ['Régimen general', g]].filter(x => x[1] != null).sort((p, q) => p[1] - q[1]);
       return salida('Pagás menos en', L[0][0], [['Monotributo', m == null ? 'Pasás el tope' : $f(m), 'texto'], ['Literal E', e == null ? 'Pasás el tope' : $f(e), 'texto'], ['Régimen general', $f(g), 'texto']], [`Con estas ventas, <strong>${L[0][0]}</strong> es lo más barato: ${$f(L[0][1])} por mes.`, 'El monotributo aporta a la jubilación por un sueldo más bajo. Mirá también si tus clientes necesitan descontar IVA.'], { f: 'texto' });
     },
-    claves: [/(que|cual).*(regimen|conviene).*|monotributo o/], desdeTexto: h => ({ v: primero(h) })
+    claves: [/(que|cual).*(regimen|conviene).*|monotributo.* o /], desdeTexto: h => ({ v: primero(h) })
   });
 
   /* IRAE ficto: % de las ventas que se toma como renta, por tramos de UI; sobre eso, 25 % */
@@ -118,7 +118,7 @@
       const a = liquido(v.s).liquido * 12 + v.s - aportes(v.s, 'n').total + vacacional(v.s, 'n', 20), r = irpfServ(v.f), b = (v.f - r.bps - r.irpf - pos(v.c)) * 12, d = b - a;
       return salida(d >= 0 ? 'Facturando te queda más' : 'Con sueldo te queda más', Math.abs(d), [['Con sueldo, en el año', a], ['Facturando, en el año', b], ['Diferencia por mes', Math.abs(d) / 12], ['BPS facturando', r.bps], ['IRPF facturando', r.irpf]], [`En el año te quedan <strong>${$f(Math.abs(d))}</strong> más ${d >= 0 ? 'facturando' : 'con sueldo'}.`, 'Con sueldo además tenés licencia paga, seguro de paro, despido y una jubilación mayor. Si cumplís horario y tenés jefe, puede ser una relación laboral aunque factures.']);
     },
-    claves: [/(sueldo|dependencia|empleo).*(factur|unipersonal)|factur.*(sueldo|dependencia)/], desdeTexto: h => ({ s: h.montos[0], f: h.montos[1] })
+    claves: [/(sueldo|dependencia|empleo).*(factur|unipersonal)|factur.*(sueldo|dependencia)|dependiente o/], desdeTexto: h => ({ s: h.montos[0], f: h.montos[1] })
   });
 
   T({
@@ -162,6 +162,6 @@
       if (!(v.b > 0 && v.h > 0)) return error('Completá ingresos y horas.'); const c = v.b * pos(v.c) / 100, nf = pos(v.km) * pos(v.r) / 100 * D.nafta, d = pos(v.km) * pos(v.d), g = v.b - c - nf - d - pos(v.a);
       return salida('Te queda por mes', g, [['Comisión', 0 - c], ['Nafta', 0 - nf], ['Desgaste del auto', 0 - d], ['BPS e impuestos', 0 - pos(v.a)], ['Por hora', g / v.h]], `Te quedan <strong>${$f(g)}</strong>, unos ${$f(g / v.h)} por hora. La hora del salario mínimo es ${$f(D.sm / 200)} nominales.`, g > 0 ? { barra: [['Te queda', g, COR.a], ['Comisión', c, COR.b], ['Nafta', nf, COR.c], ['Desgaste', d, COR.d], ['Impuestos', pos(v.a), COR.e]] } : {});
     },
-    claves: [/uber|cabify|pedidos ?ya|repartidor|delivery/], desdeTexto: h => ({ b: primero(h) })
+    claves: [/uber|cabify|pedidos ?ya|repartidor|delivery|manej.*aplicacion/], desdeTexto: h => ({ b: primero(h) })
   });
 })();

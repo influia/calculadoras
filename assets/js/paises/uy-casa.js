@@ -162,7 +162,7 @@
     fuentes: [F.combustible], ayuda: 'La patente se calcula como 4,5 % del valor con 20 % de descuento por pago anual. El seguro, el service y la pérdida de valor son referencias que podés cambiar.',
     campos: [din('v', 'Valor del auto', 600000), num('km', 'Kilómetros por año', 12000, 'km'), num('r', 'Consumo cada 100 km', 7.5, 'litros'), din('s', 'Seguro por año', 32000), din('m', 'Service, cubiertas y lavado por año', 30000), din('e', 'Garaje por mes', 0), pct('d', 'Pérdida de valor por año', 7)],
     calcular(v) { if (!(v.v > 0 && v.km > 0)) return error('Completá el valor y los kilómetros.'); const nf = v.km * pos(v.r) / 100 * D.nafta, pa = Math.max(D.patenteMinima, v.v * 0.045) * 0.8, d = v.v * pos(v.d) / 100, o = pos(v.s) + pos(v.m) + pos(v.e) * 12, t = nf + pa + d + o; return salida('Costo por mes', t / 12, [['Nafta por año', nf], ['Patente', pa], ['Seguro, service y garaje', o], ['Pérdida de valor', d], ['Costo por kilómetro', t / v.km]], `Tener el auto te cuesta <strong>${$f(t / 12)}</strong> por mes, ${$f(t / v.km)} por kilómetro.`, { barra: [['Nafta', nf, COR.a], ['Patente', pa, COR.b], ['Seguro y service', o, COR.c], ['Pérdida de valor', d, COR.d]] }); },
-    claves: [/(costo|cuesta|gasto).*\bauto\b/], desdeTexto: h => ({ v: primero(h) })
+    claves: [/^(?!.*viaj).*(costo|cuesta|gasto).*\bauto\b/], desdeTexto: h => ({ v: primero(h) })
   });
 
   T({

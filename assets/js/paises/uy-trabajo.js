@@ -98,7 +98,7 @@
       return salida('Líquido del año', t, [['12 sueldos líquidos', l * 12], ['Aguinaldo, sin BPS', ag], ['Salario vacacional', sv], ['Promedio por mes', t / 12]], `En el año te entran <strong>${$f(t)}</strong>. Es como cobrar ${$f(t / 12)} por mes.`,
         { barra: [['Sueldos', l * 12, COR.a], ['Aguinaldo', ag, COR.c], ['Salario vacacional', sv, COR.d]] });
     },
-    claves: [/(sueldo|gano|ingreso).*(anual|al ano|por ano)/], desdeTexto: h => ({ sal: primero(h) })
+    claves: [/(sueldo|gano|ingreso).*(anual|al ano|por ano|todo el ano)/], desdeTexto: h => ({ sal: primero(h) })
   });
 
   T({
@@ -137,7 +137,7 @@
       const a = entero(v.ant), t = diasLicencia(a), m = Math.min(12, pos(v.meses)), x = t * m / 12, prox = a < 5 ? 5 : (Math.floor(a / 4) + 1) * 4;
       return salida('Días de licencia', Math.round(x * 100) / 100, [['Por año completo', t, 'num'], ['Meses trabajados', m, 'num'], ['Ganás otro día al cumplir', prox, 'num', 'años']], `Te corresponden <strong>${n(x)} días</strong>. La licencia ganada en un año se toma al año siguiente.`, { f: 'num', u: 'días' });
     },
-    claves: [/dias de licencia|licencia anual|vacaciones/], desdeTexto: h => ({ ant: h.anios })
+    claves: [/\blicencia\b|licencia anual|vacaciones/], desdeTexto: h => ({ ant: h.anios })
   });
 
   const SALIDA = [sal(50000), dt('ini', 'Fecha de ingreso', '2023-03-01'), dt('fin', 'Último día de trabajo', '2027-01-15'), num('pend', 'Días de licencia sin gozar de años anteriores', 20, 'días'), num('dt', 'Días trabajados sin cobrar', 15, 'días'), famCampo()];
@@ -325,7 +325,7 @@
       const h = v.sal / (v.h * 5), l = liquido(v.sal, v.fam).liquido, real = l * 12 / (v.h * 52);
       return salida('Tu hora nominal', h, [['Jornal nominal', v.sal / 30], ['Sueldo líquido', l], ['Líquido por hora trabajada', real]], `Tu hora vale <strong>${$f(h)}</strong> nominales. Por cada hora que trabajás de verdad te quedan ${$f(real)} en la mano.`);
     },
-    claves: [/(valor|precio).*(hora|jornal)|cuanto vale mi hora|por hora/], desdeTexto: h => ({ sal: primero(h) })
+    claves: [/(valor|precio).*(hora|jornal)|vale (mi|tu) hora|por hora/], desdeTexto: h => ({ sal: primero(h) })
   });
 
   /* Aportes patronales de industria y comercio: 7,5 % jubilatorio, 5 % FONASA, 0,1 % FRL y 0,025 % de garantía de créditos */
@@ -384,7 +384,7 @@
       const l = liquido(v.sal, v.fam, entero(v.hijos)).liquido, m = pos(l - v.sal * 0.35), q = pos(m - pos(v.ret));
       return salida('Margen para nuevas retenciones', q, [['Sueldo después de BPS e IRPF', l], ['Mínimo que te tiene que quedar (35 %)', v.sal * 0.35], ['Máximo a retener', m], ['Ya retenido', 0 - pos(v.ret)]], [q ? `Todavía podrían descontarte hasta <strong>${$f(q)}</strong> por mes.` : 'Ya no hay margen para otra retención.', `Para garantía de alquiler el piso es 30 %: ${$f(v.sal * 0.3)}.`]);
     },
-    claves: [/retencion|me pueden (descontar|retener)|embarg/], desdeTexto: h => ({ sal: primero(h) })
+    claves: [/retencion|(me|te) pueden (descontar|retener)|embarg/], desdeTexto: h => ({ sal: primero(h) })
   });
 
   Object.assign(U, { complemento, PATRONAL });
