@@ -97,7 +97,7 @@
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}index.html"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="Principal">
-          <a href="${raiz}index.html#todas">Calculadoras</a>
+          <a href="${raiz}calculadoras.html">Calculadoras</a>
           ${zonas ? `<a href="${raiz}${zonas.url}">${zonas.nombre}</a>` : ''}
           <a href="${raiz}articulos/index.html">Artículos</a>
           <a href="${raiz}perfil.html">Mi perfil</a>
@@ -120,7 +120,7 @@
       return `<footer class="pie"><div class="envoltura">
         <p>Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas: ${consejo}.</p>
         <p class="aviso">Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.</p>
-        <nav class="pie-nav" aria-label="Pie de página">${[['index.html#todas', 'Calculadoras'], ['articulos/index.html', 'Artículos y novedades'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']].map(([u, t]) => `<a href="${Calc._raiz || './'}${u}">${t}</a>`).join('')}</nav>
+        <nav class="pie-nav" aria-label="Pie de página">${[['calculadoras.html', 'Calculadoras por tema'], ['articulos/index.html', 'Artículos y novedades'], ['glosario.html', 'Glosario'], ['como-calculamos.html', 'Cómo calculamos'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']].map(([u, t]) => `<a href="${Calc._raiz || './'}${u}">${t}</a>`).join('')}</nav>
       </div></footer>`;
     },
     conectarPais() {
@@ -198,6 +198,7 @@
       const relacionadas = (document.getElementById('relacionadas') || { outerHTML: '' }).outerHTML;
       /* Las guías de las calculadoras generales tienen sus ejemplos en pesos argentinos */
       const enPesos = def.pais === 'general' && paisId !== 'ar' && guiaFija && /(^|[^S])\$ ?\d/.test(guiaFija.textContent);
+      const video = (document.getElementById('video') || { outerHTML: '' }).outerHTML;
       const guia = guiaFija ? (enPesos ? '<p class="aviso">Los ejemplos de abajo están en pesos argentinos. Las cuentas son las mismas en cualquier moneda.</p>' : '') + guiaFija.outerHTML : '';
       body.innerHTML = Calc.cabecera(raiz) + `
       <main class="envoltura">
@@ -217,6 +218,7 @@
         </div>
         ${def.ayuda ? `<section class="fuente"><strong>Cómo se calcula.</strong> ${def.ayuda}</section>` : ''}
         ${fuente.length ? `<section class="fuente"><strong>${def.fuentesTitulo || (def.provincia ? 'Fuentes' : 'Fuentes oficiales')}:</strong> ${fuente.map(f => `<a href="${f.url}" rel="noopener" target="_blank">${f.t}</a>`).join(' · ')}${fecha ? `. Última revisión: ${fecha}.` : ''}</section>` : ''}
+        ${video}
         ${guia}
         ${relacionadas}
       </main>` + Calc.pie(def.cat);

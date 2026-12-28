@@ -360,14 +360,15 @@
   }
 
   /* ---------- Patagonia: Ganancias con deducciones 22 % más altas ---------- */
-  function gananciasPatagonia(p) {
-    registrar(p, 'ganancias', {
+  function gananciasPatagonia() {
+    C.registrar({
+      pais: 'ar', id: 'ganancias-patagonia', prioridad: 7, actualizado: '2026-12-21',
       cat: 'impuestos',
-      titulo: `Ganancias de empleados ${en(p)} (zona patagónica)`, tituloCorto: 'Ganancias con zona patagónica',
+      titulo: 'Ganancias en la Patagonia y La Pampa', tituloCorto: 'Ganancias con zona patagónica',
       corto: 'Cuánto te retienen con las deducciones aumentadas un 22 %.',
-      desc: `Estimá el impuesto a las Ganancias de un empleado que trabaja ${en(p)}, donde las deducciones personales son un 22 % más altas.`,
+      desc: 'Estimá el impuesto a las Ganancias si trabajás en Neuquén, Río Negro, Chubut, Santa Cruz, Tierra del Fuego o La Pampa, donde las deducciones personales son un 22 % más altas.',
       fuentes: [FUENTES.patagonia, { t: 'ARCA, escala art. 94 (2026)', url: 'https://www.afip.gob.ar/gananciasYBienes/ganancias/personas-humanas-sucesiones-indivisas/declaracion-jurada/documentos/Tabla-Art-94-LIG-liquidacion-anual-y-final-2026.pdf' }],
-      ayuda: `Usa la misma cuenta que la calculadora nacional de Ganancias, pero con las deducciones personales aumentadas un 22 %, como corresponde a quienes trabajan en la zona patagónica${p.id === 'la-pampa' ? ' (incluye La Pampa)' : ''}. Es un promedio mensual del impuesto anual, sin deducciones extra como alquiler o prepaga.`,
+      ayuda: `Usa la misma cuenta que la calculadora nacional de Ganancias, pero con las deducciones personales aumentadas un 22 %, como corresponde a quienes trabajan en la zona patagónica. Es un promedio mensual del impuesto anual, sin deducciones extra como alquiler o prepaga.`,
       campos: [
         { id: 'sueldo', label: 'Sueldo bruto mensual', tipo: 'dinero', valor: 5000000 },
         { id: 'conyuge', label: '¿Tenés cónyuge o conviviente a cargo?', tipo: 'opciones', valor: 'no', opciones: [['no', 'No'], ['si', 'Sí']] },
@@ -381,16 +382,17 @@
         return {
           principal: { l: 'Ganancias por mes (promedio)', v: g.impuesto / 12 },
           filas: [{ l: 'Sin zona patagónica pagarías', v: n.impuesto / 12 }, { l: 'Ahorro por mes', v: ahorro }, { l: 'Deducciones personales del año', v: g.deducciones }, { l: 'Impuesto del año', v: g.impuesto }],
-          explicacion: [g.impuesto > 0 ? `Pagás unos <strong>${$f(g.impuesto / 12)} por mes</strong>. Por trabajar en zona patagónica te ahorrás ${$f(ahorro)} por mes.` : `Con ese sueldo <strong>no pagás Ganancias</strong> ${en(p)}.${ahorro > 0 ? ` En el resto del país te descontarían unos ${$f(ahorro)} por mes.` : ''}`]
+          explicacion: [g.impuesto > 0 ? `Pagás unos <strong>${$f(g.impuesto / 12)} por mes</strong>. Por trabajar en zona patagónica te ahorrás ${$f(ahorro)} por mes.` : `Con ese sueldo <strong>no pagás Ganancias</strong> en la zona patagónica.${ahorro > 0 ? ` En el resto del país te descontarían unos ${$f(ahorro)} por mes.` : ''}`]
         };
       },
-      temas: [/ganancias|cuarta categoria/],
+      claves: [{ test: t => /ganancias|cuarta categoria/.test(t) && /patagoni|neuquen|rio negro|chubut|santa cruz|tierra del fuego|la pampa/.test(t) }],
       desdeTexto(h) { return { sueldo: h.montos[0], conyuge: h.conyuge ? 'si' : undefined, hijos: h.hijos || undefined }; }
     });
   }
 
   C.provincias = { lista, por, REGIONES, ACTIVIDADES, tasaIIBB, sellosCasa, patente, pct };
   C.zonas = Object.assign(C.zonas || {}, { ar: C.provincias });
+  gananciasPatagonia();
   for (const p of lista) {
     p.calcs = [];
     iibb(p);
@@ -401,6 +403,6 @@
     if (p.patente) patentes(p);
     if (p.justicia) justicia(p);
     if (p.herencia) herencia(p);
-    if (p.patagonia) gananciasPatagonia(p);
+    if (p.patagonia) p.calcs.push('ar/ganancias-patagonia'); // una sola página para las seis provincias
   }
 })();

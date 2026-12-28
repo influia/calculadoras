@@ -99,12 +99,28 @@ ${['core.js', ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script
 }
 
 const GUIAS = require('./guias.js');
+const tablaHTML = ([cab, filas]) => `<div class="tabla-ancha"><table><thead><tr>${cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* Suma a cada guía su ampliación: sección propia, tabla, errores comunes y más preguntas */
+const AMPLIACIONES = require('./ampliaciones.js')(C);
+for (const [id, x] of Object.entries(AMPLIACIONES)) {
+  const g = GUIAS['general/' + id];
+  if (!g) throw new Error('Ampliación sin guía: ' + id);
+  g.extra = `<h2>${esc(x.h)}</h2>${x.p.map(t => `<p>${esc(t)}</p>`).join('')}${tablaHTML(x.t)}<h2>Errores comunes</h2><ul>${x.e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  g.faq = (g.faq || []).concat(x.f);
+}
 function guiaHTML(g) {
   let h = '<section class="guia" id="guia"><h2>Cómo funciona</h2>' + g.intro.map(t => `<p>${esc(t)}</p>`).join('');
   if (g.pasos) h += '<h3>Paso a paso</h3><ol>' + g.pasos.map(t => `<li>${esc(t)}</li>`).join('') + '</ol>';
   if (g.ejemplo) h += `<h2>Ejemplo</h2><p>${esc(g.ejemplo)}</p>`;
+  h += g.extra || '';
   if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   return h + '</section>';
+}
+/* Video vertical de una página: aparece solo si existen assets/videos/<ruta-con-guiones>.mp4 y .jpg */
+function videoHTML(clave, raiz, titulo) {
+  const v = 'assets/videos/' + clave.replace(/\//g, '-');
+  if (!['.mp4', '.jpg'].every(x => fs.existsSync(path.join(RAIZ, v + x)))) return '';
+  return `<section class="video" id="video"><h2>Miralo en un minuto</h2><video controls playsinline preload="none" poster="${raiz}${v}.jpg" aria-label="${esc(titulo)}"><source src="${raiz}${v}.mp4" type="video/mp4"></video></section>`;
 }
 const PROV = require('./guias-provincias.js')(C), DEPTO = require('./guias-departamentos.js')(C);
 const EN_PAIS = { ar: [/argentina/i, ' en Argentina'], bo: [/bolivia/i, ' en Bolivia'] };
@@ -112,7 +128,7 @@ const EN_PAIS = { ar: [/argentina/i, ' en Argentina'], bo: [/bolivia/i, ' en Bol
 function scriptsDe(d) {
   if (d.pais === 'general') return ['paises/ar.js', 'paises/bo.js', d._archivo];
   if (d.pais === 'bo') return d.provincia ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
-  if (d.provincia) return ['paises/ar.js', ...PROVINCIAS];
+  if (d.provincia || d._archivo === 'paises/ar-provincias.js') return ['paises/ar.js', ...PROVINCIAS];
   return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
 }
 function faqLD(g) {
@@ -139,11 +155,11 @@ const urls = [];
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const lugar = EN_PAIS[d.pais];
-  const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
+  const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) && !(d.pais === 'ar' && (d.provincia || /patagonia/i.test(d.titulo))) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
   const g = d.provincia ? (d.pais === 'bo' ? DEPTO : PROV).calculadora(d) : GUIAS[d.clave];
   const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const raiz = '../'.repeat(d.clave.split('/').length - 1);
-  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g ? g.html || guiaHTML(g) : ''}${relacionadas(d, raiz)}</main>`;
+  const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${videoHTML(d.clave, raiz, d.titulo)}${g ? g.html || guiaHTML(g) : ''}${relacionadas(d, raiz)}</main>`;
   const migas = [['Inicio', ''], ...(d.provincia ? [[C.pais(d.pais).zonas.nombre, C.pais(d.pais).zonas.url], [d.provincia.nombre, `${d.pais}/${d.provincia.id}/`]] : []), [d.titulo, ruta]];
   escribir(ruta, pagina({ ruta, titulo, desc, raiz, cuerpo, scripts: scriptsDe(d), llamada: 'Calc.montar()', cat: d.cat, pais: d.pais === 'bo' ? 'bo' : 'ar', extraHead: migasLD(migas) + (g ? faqLD(g) : ''), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
@@ -158,6 +174,15 @@ escribir('ar/provincias.html', pagina({
   cuerpo: `<main class="envoltura"><h1>Calculadoras por provincia</h1>${PROV.mapa()}</main>`
 }));
 urls.push(BASE + 'ar/provincias.html');
+for (const c of PROV.comparativas) {
+  escribir(c.ruta, pagina({ ruta: c.ruta, raiz: '../', scripts: [], llamada: "Calc.paginaTexto('../')", titulo: c.titulo + ' | Todacuenta', desc: c.desc, extraHead: migasLD([['Inicio', ''], ['Provincias', 'ar/provincias.html'], [c.corto, c.ruta]]) + faqLD(c), cuerpo: `<main class="envoltura">${c.html}</main>`, cat: 'impuestos' }));
+  urls.push(BASE + c.ruta);
+}
+/* Direcciones viejas: la calculadora de zona patagónica era una por provincia */
+for (const p of C.provincias.lista.filter(p => p.patagonia)) {
+  const a = BASE + 'ar/ganancias-patagonia.html';
+  fs.writeFileSync(path.join(RAIZ, `ar/${p.id}/ganancias.html`), `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>Ganancias en la zona patagónica | Todacuenta</title><meta name="robots" content="noindex"><link rel="canonical" href="${a}"><meta http-equiv="refresh" content="0; url=${a}"></head><body><p>Esta calculadora se mudó: <a href="${a}">Ganancias en la zona patagónica</a>.</p></body></html>\n`);
+}
 for (const p of C.provincias.lista) {
   const ruta = `ar/${p.id}/`;
   escribir(ruta + 'index.html', pagina({
@@ -201,10 +226,10 @@ for (const a of ARTICULOS) {
     ruta, raiz: '../', scripts: [], llamada: "Calc.paginaTexto('../')", titulo: a.titulo + ' | Todacuenta', desc: a.desc, imagen, tipo: 'article', extraHead,
     cuerpo: `<main class="envoltura"><article class="articulo"><div class="calc-cab"><div class="migas"><a href="../index.html">Inicio</a> › <a href="index.html">Artículos</a> › ${a.chip}</div>
 <h1>${esc(a.titulo)}</h1><p class="bajada">${esc(a.desc)}</p><p class="aviso">Publicado el <time datetime="${a.fecha}">${fechaLarga(a.fecha)}</time>${a.actualizado ? ` · Actualizado el <time datetime="${a.actualizado}">${fechaLarga(a.actualizado)}</time>` : ''} · Por Todacuenta</p></div>
-<img class="portada-art" src="../${imagen}" alt="${esc(a.portada.join('. '))}" width="1200" height="630">${a.html}
+<img class="portada-art" src="../${imagen}" alt="${esc(a.portada.join('. '))}" width="1200" height="630">${videoHTML('articulos/' + a.slug, '../', a.titulo)}${a.html}
 ${a.fuentes.length ? `<section class="fuente"><strong>Fuentes:</strong> ${a.fuentes.map(([t, u]) => `<a href="${u}" rel="noopener" target="_blank">${t}</a>`).join(' · ')}</section>` : ''}
 <p class="aviso">Este artículo es informativo y no reemplaza el consejo de un profesional. ¿Viste un error? <a href="../contacto.html">Escribinos</a>.</p></article>
-<section class="relacionadas"><h2>Hacé la cuenta</h2><div class="tarjetas">${a.calcs.map(k => C.defs[k] ? tarjetaCalc(C.defs[k], '../') : `<a class="tarjeta" href="../${k}.html"><h3>Calculadoras por provincia</h3><p>Ingresos Brutos, sellos, patente y más, según dónde vivís.</p></a>`).join('')}</div></section></main>`
+<section class="relacionadas"><h2>Hacé la cuenta</h2><div class="tarjetas">${a.calcs.map(k => { const c = PROV.comparativas.find(c => c.ruta === k + '.html'); return c ? `<a class="tarjeta" href="../${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>` : C.defs[k] ? tarjetaCalc(C.defs[k], '../') : `<a class="tarjeta" href="../${k}.html"><h3>Calculadoras por provincia</h3><p>Ingresos Brutos, sellos, patente y más, según dónde vivís.</p></a>`; }).join('')}</div></section></main>`
   }));
   urls.push(BASE + ruta);
 }
@@ -217,6 +242,46 @@ escribir('articulos/index.html', pagina({
 <section class="seccion"><h2>Novedades del sitio</h2><ul class="novedades">${NOVEDADES.map(([f, t]) => `<li><time datetime="${f}">${fechaLarga(f)}</time><span>${t}</span></li>`).join('')}</ul></section></main>`
 }));
 urls.push(BASE + 'articulos/');
+
+/* Índice por tema, glosario y cómo calculamos */
+const TEMAS_INTRO = {
+  impuestos: 'Lo que pagás al fisco nacional y a tu provincia: IVA, monotributo, Ganancias, Ingresos Brutos, sellos y patente. Cada una muestra la fuente y la fecha de los valores.',
+  trabajo: 'Para entender tu recibo y saber qué te corresponde: sueldo en mano, aguinaldo, vacaciones, horas extra, renuncia y despido.',
+  jubilacion: 'Estimá cuánto cobrarías y si te alcanzan los años de aportes, según las reglas de cada país.',
+  finanzas: 'Préstamos, plazos fijos, ahorro, tarjetas y tasas. Sirven en cualquier país, porque la matemática es la misma.',
+  negocios: 'Para ponerle precio a lo que vendés, saber cuánto te queda y cuántas ventas necesitás para cubrir los gastos.',
+  mercadopago: 'Comisiones, plazos para recibir la plata, cuotas y rendimiento de Mercado Pago en Argentina.',
+  matematica: 'De la escuela a la vida diaria: porcentajes, fracciones, regla de tres, áreas, volúmenes y ecuaciones, con la fórmula explicada.',
+  salud: 'Referencias generales para adultos sobre peso, calorías, agua, sueño y entrenamiento. No reemplazan una consulta médica.',
+  fechas: 'Contá días corridos o hábiles, calculá una edad exacta o averiguá en qué día cae una fecha.',
+  conversiones: 'Pasá de una unidad a otra: pulgadas, libras, grados, PSI, millas y más, con tablas de valores frecuentes.',
+  hogar: 'Pintura, pisos, hormigón, consumo eléctrico, viajes y gastos compartidos, para comprar justo y no quedarte corto.',
+  utiles: 'Otras cuentas que resuelven dudas de todos los días.'
+};
+escribir('calculadoras.html', pagina({
+  ruta: 'calculadoras.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Todas las calculadoras por tema | Todacuenta', desc: 'Índice completo de calculadoras gratis de Todacuenta, ordenadas por tema: impuestos, trabajo, finanzas, negocios, matemática, salud, hogar y más.',
+  extraHead: migasLD([['Inicio', ''], ['Calculadoras por tema', 'calculadoras.html']]),
+  cuerpo: `<main class="envoltura"><section class="calc-cab"><div class="migas"><a href="index.html">Inicio</a> › Calculadoras por tema</div><h1>Todas las calculadoras por tema</h1><p>Elegí un tema y entrá a la calculadora que necesitás. Si no sabés cuál es, <a href="index.html">escribí tu pregunta en la portada</a>.</p></section>
+<nav class="chips" aria-label="Temas">${Object.keys(TEMAS_INTRO).filter(c => defs.some(d => d.cat === c && !d.provincia)).map(c => `<a href="#${c}">${C.CATEGORIAS[c].nombre}</a>`).join('')}<a href="#zonas">Por provincia o departamento</a></nav>
+${Object.keys(TEMAS_INTRO).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<section class="seccion" id="${c}"><h2>${C.CATEGORIAS[c].nombre}</h2><p>${TEMAS_INTRO[c]}</p><div class="tarjetas">${ds.map(d => `<a class="tarjeta" href="${d.clave}.html"><h3>${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' (Bolivia)' : ''}</h3><p>${d.corto || esc(sinHtml(d.desc))}</p></a>`).join('')}</div></section>` : ''; }).join('')}
+<section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
+}));
+const GLOSARIO = require('./glosario.js').slice().sort((a, b) => a[0].localeCompare(b[0], 'es'));
+const nombreDe = k => { const c = PROV.comparativas.find(c => c.ruta === k + '.html'), a = ARTICULOS.find(a => 'articulos/' + a.slug === k); if (!c && !a && !C.defs[k]) throw new Error('Glosario: no existe ' + k); return c ? c.corto : a ? a.titulo : C.defs[k].titulo; };
+escribir('glosario.html', pagina({
+  ruta: 'glosario.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Glosario de impuestos, trabajo y finanzas en palabras simples | Todacuenta', desc: `Qué quieren decir alícuota, TNA, CFT, base imponible, sellos y otros términos: ${GLOSARIO.length} palabras explicadas en criollo.`,
+  extraHead: migasLD([['Inicio', ''], ['Glosario', 'glosario.html']]),
+  cuerpo: `<main class="envoltura"><section class="calc-cab"><div class="migas"><a href="index.html">Inicio</a> › Glosario</div><h1>Glosario en palabras simples</h1><p>Las palabras que aparecen en boletas, recibos y contratos, explicadas sin vueltas. Cada una lleva a la página donde se usa.</p></section>
+<dl class="glosario">${GLOSARIO.map(([t, x, k]) => `<dt>${esc(t)}</dt><dd>${esc(x)} <a href="${k}.html">${esc(nombreDe(k))}</a></dd>`).join('')}</dl></main>`
+}));
+escribir('como-calculamos.html', pagina({
+  ruta: 'como-calculamos.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  titulo: 'Cómo calculamos y de dónde salen los datos | Todacuenta', desc: 'Qué fuentes usamos, cada cuánto cambian los valores, qué hacemos si no podemos confirmar un dato y cómo avisarnos de un error.',
+  cuerpo: fs.readFileSync(path.join(__dirname, 'como-calculamos.html'), 'utf8')
+}));
+urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
 const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
 escribir('index.html', pagina({
@@ -259,7 +324,9 @@ fs.writeFileSync(path.join(RAIZ, '404.html'), `<!DOCTYPE html>
 <title>Página no encontrada | Todacuenta</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="${BASE}assets/css/estilos.css"></head>
 <body><main class="envoltura" style="padding:60px 16px"><h1>No encontramos esa página</h1>
-<p><a href="${BASE}">Volver a todas las calculadoras</a></p>
+<p>Puede que la dirección haya cambiado o tenga un error de tipeo. Esto es lo que más se busca:</p>
+<ul>${['ar/sueldo-neto', 'ar/monotributo', 'ar/aguinaldo', 'ar/indemnizacion', 'general/prestamo', 'general/porcentajes', 'bo/finiquito'].map(k => `<li><a href="${BASE}${k}.html">${esc(C.defs[k].titulo)}</a></li>`).join('')}</ul>
+<p><a href="${BASE}calculadoras.html">Ver todas las calculadoras por tema</a> · <a href="${BASE}ar/provincias.html">Impuestos por provincia</a> · <a href="${BASE}articulos/">Artículos</a> · <a href="${BASE}glosario.html">Glosario</a></p>
 <p><a href="${BASE}acerca.html">Quiénes somos</a> · <a href="${BASE}contacto.html">Contacto</a> · <a href="${BASE}privacidad.html">Privacidad y cookies</a></p></main></body></html>
 `);
 const porCat = {};

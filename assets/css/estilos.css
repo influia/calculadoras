@@ -238,3 +238,10 @@ button.sec:hover{background:var(--sup2)}
 .guia .enlaces li{margin:0}
 .guia .enlaces{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 18px}
 @media (max-width:480px){.filas li span:last-child{white-space:normal;overflow-wrap:anywhere}.filas li span:first-child{min-width:0}.filas li span.num:last-child{white-space:nowrap;overflow-wrap:normal;flex-shrink:0}}
+
+.guia.ancha{max-width:none}.guia.ancha>p,.guia.ancha>ul,.guia.ancha>h3{max-width:760px}
+.guia ul:not(.enlaces){padding-left:22px;margin:0 0 14px}
+.video{max-width:340px;margin:32px 0}
+.video h2{font:800 24px/1.2 "Red Hat Display",sans-serif;margin:0 0 10px}
+.video video{display:block;width:100%;aspect-ratio:9/16;border-radius:12px;background:#000}
+.glosario{max-width:760px}.glosario dt{font-weight:700;margin-top:20px}.glosario dd{margin:4px 0 0;color:var(--suave)}

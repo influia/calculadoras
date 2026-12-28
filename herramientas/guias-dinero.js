@@ -3,6 +3,26 @@
 'use strict';
 
 module.exports = {
+  'ar/ganancias-patagonia': {
+    intro: [
+      'Quienes trabajan en Neuquén, Río Negro, Chubut, Santa Cruz, Tierra del Fuego o La Pampa tienen las deducciones personales de Ganancias aumentadas un 22 %. Como se resta más antes de aplicar la escala, el impuesto baja y hay sueldos que dejan de pagar.',
+      'Lo que cuenta es el lugar donde trabajás, no dónde está la oficina central de la empresa. La calculadora hace las dos cuentas, con y sin el beneficio, y te muestra la diferencia por mes.'
+    ],
+    pasos: [
+      'Escribí tu sueldo bruto mensual, antes de los descuentos.',
+      'Indicá si tenés cónyuge o conviviente e hijos menores a cargo.',
+      'Mirá el impuesto promedio por mes y cuánto te ahorrás por la zona.',
+      'Compará con tu recibo: la retención de un mes puede ser distinta, pero el total del año debería parecerse.'
+    ],
+    ejemplo: 'Con un sueldo bruto de $ 5.000.000 y sin cargas de familia, el impuesto promedio es de $ 108.877 por mes. En el resto del país serían $ 230.494. La diferencia es de $ 121.617 por mes.',
+    faq: [
+      ['¿Tengo que hacer un trámite para tener el 22 %?', 'No. Tu empleador lo aplica al calcular la retención según el lugar donde trabajás. Revisá tu recibo y, si no figura, consultalo.'],
+      ['¿La Pampa cuenta como Patagonia?', 'Para este beneficio, sí. Está incluida junto con las cinco provincias patagónicas.'],
+      ['¿Los jubilados también lo tienen?', 'Los jubilados tienen un régimen propio, con un mínimo calculado en haberes jubilatorios.'],
+      ['¿El aguinaldo entra en la cuenta?', 'Sí. Se calcula sobre 13 sueldos: los 12 meses más el aguinaldo.']
+    ]
+  },
+
   'ar/renuncia': {
     intro: [
       'Si renunciás no cobrás indemnización ni preaviso, pero el empleador te tiene que pagar la liquidación final: los días trabajados del mes, el aguinaldo proporcional y las vacaciones que no llegaste a tomar.',
