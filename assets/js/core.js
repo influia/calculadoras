@@ -38,7 +38,7 @@
 
   /* Textos de la interfaz. Los de otros idiomas se cargan aparte (idioma-pt.js) */
   const ES = {
-    locale: 'es-AR', inicio: 'Inicio', pais: 'País', prontito: 'muy pronto', principal: 'Principal',
+    locale: 'es-AR', inicio: 'Inicio', pais: 'País', principal: 'Principal',
     menu: z => [['calculadoras.html', 'Calculadoras'], ...(z ? [[z.url, z.nombre]] : []), ['articulos/index.html', 'Artículos'], ['perfil.html', 'Mi perfil']],
     pie: 'Todacuenta: calculadoras gratuitas para países de habla hispana. Los resultados son estimaciones orientativas:',
     pieFuentes: 'Cada calculadora indica de dónde salen sus cifras y la fecha en que se actualizaron.', piePagina: 'Pie de página',
@@ -135,8 +135,7 @@
     cabecera(raiz) {
       Calc._raiz = raiz;
       const t = Calc.t, { zonas, destacado } = Calc.pais();
-      const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
-      const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
+      const opciones = PAISES.filter(p => p.activo).map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''}>${p.nombre}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
         <a class="marca" href="${raiz}${Calc.pais().portada || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="${t.principal}">
@@ -224,6 +223,8 @@
         const pre = JSON.parse(sessionStorage.getItem('calc:prellenar') || 'null');
         if (pre && pre.clave === clave) { Object.assign(escenarios[0], pre.valores); sessionStorage.removeItem('calc:prellenar'); }
       } catch (e) {}
+      /* Un enlace puede traer un valor elegido: …/herencias.html#depto=beni */
+      new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { const c = def.campos.find(c => c.id === k); if (c && c.tipo === 'opciones' && c.opciones.some(([o]) => String(o) === v)) escenarios[0][k] = v; });
       let vista = 'local', cotizaciones = null, dolarManual = null;
 
       const fuente = def.fuentes || [];
@@ -520,7 +521,7 @@
 
       const accesos = [...(pais.destacado ? [{ ...pais.destacado, vivo: true }] : []), ...(pais.secciones || [])]
         .map(s => `<a class="tarjeta" href="${raiz}${s.url}"><h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
-      const articulos = (document.getElementById('articulos') || { outerHTML: '' }).outerHTML;
+      const articulos = ['sitio', 'articulos'].map(id => (document.getElementById(id) || { outerHTML: '' }).outerHTML).join('');
 
       const mapa = (Calc.seccionMapa || {})[paisId], zonas = (Calc.zonas || {})[paisId];
       const ejemplos = datos.ejemplos || T.ejemplos;
@@ -540,7 +541,7 @@
       ${tablero}
       ${accesos ? `<section class="seccion accesos"><div class="envoltura tarjetas">${accesos}</div></section>` : ''}
       <section class="seccion" id="todas"><div class="envoltura">
-        <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
+        <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales > 1 ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
         <p class="aviso" id="res-prov" hidden></p>
         <div id="grupos" class="grupos">${grupos}</div><p id="sin-res" class="aviso" hidden>${T.sinResultados}</p>
         <p class="aviso">${T.mostrando(pais.nombre)}</p>

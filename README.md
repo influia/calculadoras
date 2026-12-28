@@ -83,3 +83,10 @@ Todo está en `config.json`: el ID de Google Analytics (`G-…`), el de AdSense 
 el código de verificación de Search Console y el dominio propio. Después de cambiarlo,
 correr `node herramientas/generar-paginas.js`: agrega las etiquetas a todas las páginas y
 genera `ads.txt`, `CNAME`, `robots.txt` y `sitemap.xml`.
+
+### Dónde va el código de anuncios
+
+`pagina({ anuncios: false })` deja una página sin el código de AdSense. Está así en el perfil, contacto, privacidad y las
+calculadoras de cada provincia o estado, porque Google pide no ponerlo en páginas armadas en serie ni sin contenido propio.
+Las calculadoras de Bolivia por departamento son dos páginas (`bo/herencias.html` y `bo/dias-habiles.html`) con el
+departamento para elegir; las direcciones viejas llevan ahí.

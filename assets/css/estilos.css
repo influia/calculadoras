@@ -282,6 +282,7 @@ button.sec:hover{background:var(--sup2)}
 @media(max-width:480px){.nav:has(.boton-dolar){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav:has(.boton-dolar) a{font-size:13px;padding:10px 3px;white-space:nowrap;flex:none}.nav .boton-dolar{min-height:36px;padding:5px 10px 5px 6px!important;gap:5px;margin-right:6px}.nav .boton-dolar svg{width:19px;height:19px}}
 
 @media(max-width:380px){.nav:has(.boton-dolar){margin:4px -8px;width:calc(100% + 16px)}.nav:has(.boton-dolar) a{font-size:12.5px}}
+.texto-portada p{max-width:70ch}
 .rotulo{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.digitos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .digitos button{min-height:52px;font-size:20px;background:var(--bg);border:1px solid var(--linea);color:var(--ink)}.digitos button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .tilde{display:flex;gap:10px;align-items:center;margin-top:14px}.tilde input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--sol)}

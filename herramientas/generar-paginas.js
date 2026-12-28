@@ -38,10 +38,12 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const sinHtml = s => String(s).replace(/<[^>]+>/g, '');
 
 /* Analytics, AdSense y verificación de Search Console, según config.json */
-function terceros() {
+function terceros(anuncios) {
   let h = '';
   if (CONFIG.googleVerificacion) h += `<meta name="google-site-verification" content="${esc(CONFIG.googleVerificacion)}">\n`;
-  if (CONFIG.adsenseCliente) h += `<meta name="google-adsense-account" content="${esc(CONFIG.adsenseCliente)}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(CONFIG.adsenseCliente)}" crossorigin="anonymous"></script>\n`;
+  if (CONFIG.adsenseCliente) h += `<meta name="google-adsense-account" content="${esc(CONFIG.adsenseCliente)}">\n`;
+  /* Google pide no poner anuncios en páginas armadas en serie ni en pantallas sin contenido propio (perfil, contacto, privacidad) */
+  if (CONFIG.adsenseCliente && anuncios) h += `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(CONFIG.adsenseCliente)}" crossorigin="anonymous"></script>\n`;
   if (CONFIG.googleAnalytics) h += `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(CONFIG.googleAnalytics)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(CONFIG.googleAnalytics)}');</script>\n`;
   if (CONFIG.cloudflareAnalytics) h += `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(CONFIG.cloudflareAnalytics)}"}'></script>\n`;
   return h;
@@ -60,7 +62,7 @@ const ld = datos => `<script type="application/ld+json">${JSON.stringify({ '@con
 /* pasos: [[nombre, ruta], …]; el último es la página actual */
 const migasLD = pasos => ld({ '@type': 'BreadcrumbList', itemListElement: pasos.map(([name, r], i) => ({ '@type': 'ListItem', position: i + 1, name, item: BASE + r })) });
 
-function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '', cat, pais = 'ar', imagen = 'assets/img/todacuenta.png', tipo = 'website' }) {
+function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos = '', extraHead = '', cat, pais = 'ar', imagen = 'assets/img/todacuenta.png', tipo = 'website', anuncios = true }) {
   const url = BASE + ruta.replace(/(^|\/)index\.html$/, '$1');
   C._paisPagina = pais; C.elegirPais(pais);
   C._raiz = raiz; // el pie va también en el HTML fijo, para buscadores que no ejecutan JavaScript
@@ -87,7 +89,7 @@ ${extraHead}<link rel="canonical" href="${url}">
 <link rel="icon" href="${raiz}assets/img/icono-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="${raiz}assets/img/icono-180.png">
 ${['text', 'display'].map(f => `<link rel="preload" href="${raiz}assets/fonts/red-hat-${f}-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
-${terceros()}
+${terceros(anuncios)}
 <link rel="stylesheet" href="${raiz}assets/css/estilos.css">
 </head>
 <body${atributos}>
@@ -131,7 +133,7 @@ const EN_PAIS = { ar: [/argentina/i, ' en Argentina'], bo: [/bolivia/i, ' en Bol
 /* Archivos que necesita la página de una calculadora */
 function scriptsDe(d) {
   if (d.pais === 'general') return ['paises/ar.js', 'paises/bo.js', d._archivo];
-  if (d.pais === 'bo') return d.provincia ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
+  if (d.pais === 'bo') return d._archivo === DEPARTAMENTOS ? ['paises/bo.js', DEPARTAMENTOS] : ['paises/bo.js'];
   if (d.provincia || d._archivo === 'paises/ar-provincias.js') return ['paises/ar.js', ...PROVINCIAS];
   return d._archivo === 'paises/ar.js' ? ['paises/ar.js'] : ['paises/ar.js', d._archivo];
 }
@@ -155,17 +157,17 @@ function relacionadas(d, raiz) {
   if (!otras.length && !notas.length) return '';
   return `<section class="relacionadas" id="relacionadas"><h2>También te puede servir</h2>${notas.map(a => `<p><a href="${raiz}articulos/${a.slug}.html">${esc(a.titulo)}</a></p>`).join('')}<div class="tarjetas">${otras.map(o => tarjetaCalc(o, raiz)).join('')}</div></section>`;
 }
-const urls = [];
+const urls = [], NOINDEX = '<meta name="robots" content="noindex">\n';
 for (const d of defs) {
   const ruta = d.clave + '.html';
   const lugar = EN_PAIS[d.pais];
   const titulo = d.titulo + (lugar && !lugar[0].test(d.titulo) && !(d.pais === 'ar' && (d.provincia || /patagonia/i.test(d.titulo))) ? (d.pais === 'bo' && d.provincia ? ', Bolivia' : lugar[1]) : '') + ' | Todacuenta';
-  const g = d.provincia ? (d.pais === 'bo' ? DEPTO : PROV).calculadora(d) : GUIAS[d.clave];
+  const g = d._archivo === DEPARTAMENTOS ? DEPTO.calculadora(d) : d.provincia ? PROV.calculadora(d) : GUIAS[d.clave];
   const desc = (g && g.meta) || sinHtml(d.desc).slice(0, 300);
   const raiz = '../'.repeat(d.clave.split('/').length - 1);
   const cuerpo = `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${videoHTML(d.clave, raiz, d.titulo)}${g ? g.html || guiaHTML(g) : ''}${relacionadas(d, raiz)}</main>`;
   const migas = [['Inicio', ''], ...(d.provincia ? [[C.pais(d.pais).zonas.nombre, C.pais(d.pais).zonas.url], [d.provincia.nombre, `${d.pais}/${d.provincia.id}/`]] : []), [d.titulo, ruta]];
-  escribir(ruta, pagina({ ruta, titulo, desc, raiz, cuerpo, scripts: scriptsDe(d), llamada: 'Calc.montar()', cat: d.cat, pais: d.pais === 'bo' ? 'bo' : 'ar', extraHead: migasLD(migas) + (g ? faqLD(g) : ''), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
+  escribir(ruta, pagina({ ruta, titulo, desc, raiz, cuerpo, scripts: scriptsDe(d), anuncios: !d.provincia, llamada: 'Calc.montar()', cat: d.cat, pais: d.pais === 'bo' ? 'bo' : 'ar', extraHead: migasLD(migas) + (g ? faqLD(g) : ''), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
 }
 
@@ -202,11 +204,13 @@ for (const c of PROV.comparativas) {
   escribir(c.ruta, pagina({ ruta: c.ruta, raiz: '../', scripts: [], llamada: "Calc.paginaTexto('../')", titulo: c.titulo + ' | Todacuenta', desc: c.desc, extraHead: migasLD([['Inicio', ''], ['Provincias', 'ar/provincias.html'], [c.corto, c.ruta]]) + faqLD(c), cuerpo: `<main class="envoltura">${c.html}</main>`, cat: 'impuestos' }));
   urls.push(BASE + c.ruta);
 }
-/* Direcciones viejas: la calculadora de zona patagónica era una por provincia */
-for (const p of C.provincias.lista.filter(p => p.patagonia)) {
-  const a = BASE + 'ar/ganancias-patagonia.html';
-  fs.writeFileSync(path.join(RAIZ, `ar/${p.id}/ganancias.html`), `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>Ganancias en la zona patagónica | Todacuenta</title><meta name="robots" content="noindex"><link rel="canonical" href="${a}"><meta http-equiv="refresh" content="0; url=${a}"></head><body><p>Esta calculadora se mudó: <a href="${a}">Ganancias en la zona patagónica</a>.</p></body></html>\n`);
+/* Direcciones viejas de calculadoras que se unieron en una sola */
+function mudar(vieja, nueva, titulo) {
+  const a = BASE + nueva;
+  fs.writeFileSync(path.join(RAIZ, vieja), `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)} | Todacuenta</title><meta name="robots" content="noindex"><link rel="canonical" href="${a.split('#')[0]}"><meta http-equiv="refresh" content="0; url=${a}"></head><body><p>Esta calculadora se mudó: <a href="${a}">${esc(titulo)}</a>.</p></body></html>\n`);
 }
+for (const p of C.provincias.lista.filter(p => p.patagonia)) mudar(`ar/${p.id}/ganancias.html`, 'ar/ganancias-patagonia.html', 'Ganancias en la zona patagónica');
+for (const p of C.zonas.bo.lista) for (const t of ['herencias', 'dias-habiles']) mudar(`bo/${p.id}/${t}.html`, `bo/${t}.html#depto=${p.id}`, C.defs['bo/' + t].titulo);
 for (const p of C.provincias.lista) {
   const ruta = `ar/${p.id}/`;
   escribir(ruta + 'index.html', pagina({
@@ -218,6 +222,8 @@ for (const p of C.provincias.lista) {
   urls.push(BASE + ruta);
 }
 
+/* Lista fija de las calculadoras de un lugar, para quien lee la página sin JavaScript */
+const enlaces = claves => `<ul>${claves.map(k => `<li><a href="../../${k}.html">${esc(C.defs[k].titulo)}</a></li>`).join('')}</ul>`;
 /* Bolivia: mapa y portada de cada departamento */
 const DE_DEPTO = ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO];
 escribir('bo/departamentos.html', pagina({
@@ -233,7 +239,7 @@ for (const p of C.zonas.bo.lista) {
     ruta, raiz: '../../', scripts: DE_DEPTO, llamada: 'Calc.paginaDepartamento()', atributos: ` data-departamento="${p.id}"`, pais: 'bo',
     titulo: `Calculadoras de ${p.nombre}, Bolivia: herencias y feriados | Todacuenta`,
     desc: `Calculadoras para ${p.nombre}: ${p.calcs.map(k => C.defs[k].tituloCorto.toLowerCase().replace('cobija', 'Cobija')).join(', ')}, con el feriado del ${p.fecha}.`,
-    cuerpo: `<main class="envoltura"><h1>Calculadoras de ${esc(p.nombre)}</h1>${DEPTO.departamento(p)}</main>`
+    cuerpo: `<main class="envoltura"><h1>Calculadoras de ${esc(p.nombre)}</h1>${enlaces(p.calcs)}${DEPTO.departamento(p)}</main>`
   }));
   urls.push(BASE + ruta);
 }
@@ -250,7 +256,7 @@ for (const p of C.zonas.bo.lista) {
     const tema = nacionales.filter(o => o.cat === d.cat), i = tema.indexOf(d), otras = p ? [] : tema.slice(i + 1).concat(tema.slice(0, i)).slice(0, 4);
     const rel = otras.length ? `<section class="relacionadas" id="relacionadas"><h2>Também pode ajudar</h2><div class="tarjetas">${otras.map(o => tarjetaCalc(o, raiz)).join('')}</div></section>` : '';
     const migas = [['Início', 'br/'], ...(p ? [['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]] : []), [d.titulo, ruta]];
-    salir({ ruta, raiz, desc, titulo: d.titulo, scripts: scriptsBR(d), llamada: 'Calc.montar()', cat: d.cat, extraHead: migasLD(migas) + faqLD(g), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"`,
+    salir({ ruta, raiz, desc, titulo: d.titulo, scripts: scriptsBR(d), anuncios: !p, llamada: 'Calc.montar()', cat: d.cat, extraHead: migasLD(migas) + faqLD(g), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"`,
       cuerpo: `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g.html || guiaHTML(g, true)}${rel}</main>` });
   }
   GUIA_BR.conferir();
@@ -260,7 +266,7 @@ for (const p of C.zonas.bo.lista) {
     extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html']]), cuerpo: `<main class="envoltura"><h1>Impostos por estado</h1>${ESTADOS.mapa()}</main>` });
   for (const p of C.zonas.br.lista) salir({ ruta: `br/${p.id}/index.html`, raiz: '../../', scripts: mapaBR, llamada: 'Calc.paginaEstado()', atributos: ` data-estado="${p.id}"`, cat: 'impuestos', titulo: `Impostos ${p.de} 2027: IPVA, herança e ICMS`,
     desc: `Calcule os impostos ${p.de}: IPVA 2027 de carro e moto, ${p.itcmd ? `${p.itcmd.nome} sobre herança e doação` : 'isenções'} e ICMS de ${p.icms.toLocaleString('pt-BR')}%, com exemplos e comparação com a região.`,
-    extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]]), cuerpo: `<main class="envoltura"><h1>Impostos ${esc(p.de)}</h1>${ESTADOS.estado(p)}</main>` });
+    extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]]), cuerpo: `<main class="envoltura"><h1>Impostos ${esc(p.de)}</h1>${enlaces(defsBR.filter(d => d.provincia && d.provincia.id === p.id).map(d => d.clave))}${ESTADOS.estado(p)}</main>` });
   C._paisPagina = 'br';
   const grupos = Object.keys(C.CATEGORIAS).map(c => { const ds = nacionales.filter(d => d.cat === c); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');
   const bienvenida = C.bienvenida();
@@ -268,9 +274,10 @@ for (const p of C.zonas.bo.lista) {
     desc: `${nacionales.length} calculadoras gratuitas para o Brasil e mais ${defsBR.length - nacionales.length} por estado: salário líquido, rescisão, férias, aposentadoria, Imposto de Renda, MEI, financiamento, IPVA e herança. Valores com fonte e data.`,
     extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta Brasil', url: BASE + 'br/', inLanguage: 'pt-BR' }),
     cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="estados.html">Impostos por estado: IPVA, herança e ICMS</a></p><div class="grupos">${grupos}</div></div></section></main>` });
-  salir({ ruta: 'br/perfil.html', raiz: '../', scripts: BRASIL, llamada: "Calc.fijarPais('br'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Meu perfil', desc: 'Monte seu painel com as calculadoras que servem para você e seus próximos vencimentos.', cuerpo: '<main class="envoltura"><h1>Meu perfil</h1></main>' });
+  salir({ ruta: 'br/perfil.html', raiz: '../', scripts: BRASIL, llamada: "Calc.fijarPais('br'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Meu perfil', desc: 'Monte seu painel com as calculadoras que servem para você e seus próximos vencimentos.', anuncios: false, extraHead: NOINDEX, cuerpo: `<main class="envoltura"><h1>Meu perfil</h1><p>${C.t.perfil.bajada}</p></main>` });
+  urls.pop(); // o perfil não vai no sitemap
   for (const [a, titulo, desc] of [['sobre', 'Quem somos e como calculamos', 'O que é o Todacuenta, de onde vêm os valores das calculadoras do Brasil e o que fazemos quando um dado não pode ser confirmado.'], ['contato', 'Contato', 'Como avisar de um erro, sugerir uma calculadora ou tirar uma dúvida sobre o site.'], ['privacidade', 'Política de privacidade e cookies', 'Que dados o site usa, que cookies os anúncios do Google usam e como desativá-los.']])
-    salir({ ruta: `br/${a}.html`, raiz: '../', scripts: [], llamada: "Calc.fijarPais('br'); Calc.paginaTexto('../')", titulo, desc, cuerpo: fs.readFileSync(path.join(__dirname, `br-${a}.html`), 'utf8').replace(/{{FECHA}}/g, '2026-12-28') });
+    salir({ ruta: `br/${a}.html`, raiz: '../', scripts: [], anuncios: a === 'sobre', llamada: "Calc.fijarPais('br'); Calc.paginaTexto('../')", titulo, desc, cuerpo: fs.readFileSync(path.join(__dirname, `br-${a}.html`), 'utf8').replace(/{{FECHA}}/g, '2026-12-28') });
 }
 
 /* Artículos */
@@ -352,15 +359,15 @@ escribir('index.html', pagina({
   extraHead: ld({ '@type': 'WebSite', name: 'Todacuenta', url: BASE, inLanguage: 'es' }) + ld({ '@type': 'Organization', ...EDITOR, email: 'contacto@todacuenta.com' }) + `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,
   cuerpo: `<main><section class="portada"><div class="envoltura"><div>${C.BIENVENIDA}</div></div></section>
 <section class="seccion"><div class="envoltura"><h2>Todas las calculadoras</h2><ul>${lista}</ul><div class="grupos">${gruposES}</div></div></section>
-<section class="seccion" id="articulos"><div class="envoltura"><h2>Artículos y novedades</h2><div class="tarjetas con-foto">${ARTICULOS.slice(0, 3).map(a => tarjetaArticulo(a, './')).join('')}</div><p style="margin-top:20px"><a href="articulos/index.html">Ver todos los artículos y novedades</a></p></div></section></main>`
+${fs.readFileSync(path.join(__dirname, 'portada.html'), 'utf8')}<section class="seccion" id="articulos"><div class="envoltura"><h2>Artículos y novedades</h2><div class="tarjetas con-foto">${ARTICULOS.slice(0, 3).map(a => tarjetaArticulo(a, './')).join('')}</div><p style="margin-top:20px"><a href="articulos/index.html">Ver todos los artículos y novedades</a></p></div></section></main>`
 }));
 escribir('perfil.html', pagina({
   ruta: 'perfil.html', raiz: './', scripts: ARCHIVOS, llamada: 'Calc.paginaPerfil()',
   titulo: 'Mi perfil | Todacuenta', desc: 'Armá tu tablero con las calculadoras que te sirven y tus próximos vencimientos.',
-  cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>'
+  anuncios: false, extraHead: NOINDEX, cuerpo: `<main class="envoltura"><h1>Mi perfil</h1><p>${C.textos.es.perfil.bajada}</p></main>`
 }));
 escribir('privacidad.html', pagina({
-  ruta: 'privacidad.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  ruta: 'privacidad.html', raiz: './', scripts: [], anuncios: false, llamada: 'Calc.paginaTexto()',
   titulo: 'Política de privacidad y cookies | Todacuenta', desc: 'Qué datos usa el sitio, qué cookies usan los anuncios de Google y cómo desactivarlas.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'privacidad.html'), 'utf8').replace(/{{FECHA}}/g, PRIVACIDAD)
 }));
@@ -370,7 +377,7 @@ escribir('acerca.html', pagina({
   cuerpo: fs.readFileSync(path.join(__dirname, 'acerca.html'), 'utf8')
 }));
 escribir('contacto.html', pagina({
-  ruta: 'contacto.html', raiz: './', scripts: [], llamada: 'Calc.paginaTexto()',
+  ruta: 'contacto.html', raiz: './', scripts: [], anuncios: false, llamada: 'Calc.paginaTexto()',
   titulo: 'Contacto | Todacuenta', desc: 'Cómo escribirnos para avisar de un error, proponer una calculadora o hacer una consulta sobre el sitio.',
   cuerpo: fs.readFileSync(path.join(__dirname, 'contacto.html'), 'utf8')
 }));
