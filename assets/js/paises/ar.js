@@ -126,7 +126,7 @@
       { perfiles: ['empleado'], titulo: 'Aguinaldo: primera cuota', detalle: 'Se paga hasta el 30 de junio (con 4 días hábiles de tolerancia).', proxima: proxDia(30, 5) },
       { perfiles: ['empleado'], titulo: 'Aguinaldo: segunda cuota', detalle: 'Se paga hasta el 18 de diciembre.', proxima: proxDia(18, 11) },
       { perfiles: ['empleado'], titulo: 'Cargar deducciones de Ganancias (SiRADIG)', detalle: 'Hasta el 31 de marzo para las deducciones del año anterior: alquiler, prepaga, hijos, cónyuge.', proxima: proxDia(31, 2) },
-      { perfiles: ['jubilado'], titulo: 'Cobro de haberes de ANSES', detalle: 'Todos los meses, en la fecha que corresponde a la terminación de tu DNI.', cuando: 'Cada mes', proxima: () => null },
+      { perfiles: ['jubilado'], titulo: 'Cobro de haberes de ANSES', detalle: 'Todos los meses, en la fecha que corresponde a la terminación de tu DNI. <a href="' + (C._raiz || './') + 'ar/cuando-cobro.html">Ver mi fecha y mi monto</a>.', cuando: 'Cada mes', proxima: () => null },
       { perfiles: ['jubilado', 'futuroJubilado'], titulo: 'Aumento por movilidad', detalle: 'Las jubilaciones suben todos los meses según la inflación de dos meses antes. En diciembre 2026 fue de ' + D.jubilacion.movilidad.toLocaleString('es-AR') + ' %.', cuando: 'Cada mes', proxima: () => null }
     ]
   });
