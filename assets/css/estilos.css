@@ -273,6 +273,7 @@ button.sec:hover{background:var(--sup2)}
 
 @media(max-width:380px){.nav:has(.boton-dolar){margin:4px -8px;width:calc(100% + 16px)}.nav:has(.boton-dolar) a{font-size:12.5px}}
 /* Dónde rinde más */
+.resultado+.explicacion{margin-top:14px}
 .cotizaciones .mejor th,.cotizaciones .mejor td{background:var(--sup2)}.cotizaciones .mejor th:first-child{padding-left:10px;border-radius:8px 0 0 8px}.cotizaciones .mejor td:last-child{padding-right:10px;border-radius:0 8px 8px 0}
 .meses{margin:16px 0;background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:18px}.meses figcaption{font-weight:700}
 .meses-plot{position:relative;display:flex;height:220px;margin:18px 0 26px;padding-left:36px}
@@ -280,5 +281,5 @@ button.sec:hover{background:var(--sup2)}
 .mes{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
 .mes i{width:min(38%,18px);border-radius:4px 4px 0 0}
 .mes em{position:absolute;top:100%;margin-top:6px;font:500 12px "Red Hat Text",sans-serif;color:var(--suave)}
-.mes .globo{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap}.mes:nth-child(-n+4) .globo{left:0;transform:none}.mes:nth-last-child(-n+3) .globo{left:auto;right:0;transform:none}
+.mes .globo{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);z-index:4;width:max-content}.mes:nth-child(-n+4) .globo{left:0;transform:none}.mes:nth-last-child(-n+3) .globo{left:auto;right:0;transform:none}
 .mes:hover .globo,.mes:focus .globo{display:grid}.mes:hover{background:rgba(255,255,255,.05)}
