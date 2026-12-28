@@ -9,7 +9,7 @@
   const S = {
     transito: { t: 'Ley de Tránsito 18.290', url: 'https://www.bcn.cl/leychile/navegar?idNorma=1007469' },
     feriados: { t: 'La Tercera: feriados de 2027 en Chile', url: 'https://www.latercera.com/servicios/noticia/feriados-2027-en-chile-que-dias-pedir-libres-para-extender-los-fines-de-semana-largos/' },
-    alimentos: { t: 'Ley 14.908 sobre pago de pensiones alimenticias', url: 'https://www.bcn.cl/leychile/navegar?idNorma=172986' },
+    alimentos: { t: 'Ley 14.908 sobre pago de pensiones alimenticias', url: 'https://www.bcn.cl/leychile/navegar?idLey=14908' },
     combustible: { t: 'La Tercera: precios de bencinas y diésel desde el 24 de diciembre de 2026', url: 'https://www.latercera.com/pulso/noticia/el-valor-de-las-bencinas-y-diesel-a-partir-de-este-jueves-24-de-dicimebre-de-2026/' },
     paes: { t: 'DEMRE: acceso a la educación superior', url: 'https://demre.cl/' },
     registro: { t: 'ChileAtiende: transferencia de vehículos', url: 'https://www.chileatiende.gob.cl/fichas/4204' }

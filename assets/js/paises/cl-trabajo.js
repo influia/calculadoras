@@ -138,7 +138,7 @@
   T({ id: 'licencia-medica', prioridad: 3, titulo: 'Licencia médica', corto: 'Cuánto te pagan', desc: 'El subsidio por una licencia y los días que no se pagan.', fuentes: [F.codigo, F.previred],
     ayuda: ['Con licencias de 10 días o menos no se pagan los 3 primeros. Desde 11 días se pagan todos.', 'Necesitas 6 meses de afiliación y 3 de cotización en los últimos 6. Algunos empleadores completan el sueldo por contrato.', 'Se calcula con el promedio de los 3 meses anteriores, después de descuentos e impuestos. En enfermedades laborales y prenatal se pagan todos los días.'],
     campos: [din('neto', 'Promedio líquido de los últimos 3 meses', 800000, 'Imponible menos descuentos legales, sin colación ni movilización.'), num('dias', 'Días de licencia', 7, 'días')],
-    calcular(v) { const d = entero(v.dias), p = d > 10 ? d : Math.max(0, d - 3), dia = Math.max(v.neto / 30, D.imm * 0.5 / 30), s = dia * p; return salida('Subsidio de la licencia', s, [['Días que se pagan', p, 'num', 'días'], ['Valor de cada día', dia], ['Lo que dejas de recibir', Math.max(0, v.neto / 30 * d - s)]], d <= 10 ? `De ${d} días se pagan ${p}: los 3 primeros no se cubren.` : `Como la licencia supera los 10 días, se pagan los ${d}.`); },
+    calcular(v) { const d = entero(v.dias), p = d > 10 ? d : Math.max(0, d - 3), dia = Math.max(v.neto / 30, D.immNoRem * 0.5 / 30), s = dia * p; return salida('Subsidio de la licencia', s, [['Días que se pagan', p, 'num', 'días'], ['Valor de cada día', dia], ['Lo que dejas de recibir', Math.max(0, v.neto / 30 * d - s)]], d <= 10 ? `De ${d} días se pagan ${p}: los 3 primeros no se cubren.` : `Como la licencia supera los 10 días, se pagan los ${d}.`); },
     claves: [/licencia/, /subsidio por incapacidad/], desdeTexto: h => Object.assign({}, m0(h) ? { neto: m0(h) } : {}, h.dias ? { dias: h.dias } : {}) });
 
   T({ id: 'posnatal', prioridad: 4, titulo: 'Pre y posnatal', corto: 'Fechas y pago', desc: 'Fechas del prenatal, el posnatal y el parental, y cuánto te pagan.', fuentes: [F.codigo, F.previred],
@@ -155,9 +155,9 @@
     claves: [/cesant[ií]a/, /desemple/, /sin trabajo/], desdeTexto: h => m0(h) && { prom: m0(h) } });
 
   T({ id: 'descuento-ausencia', prioridad: 6, titulo: 'Descuento por faltar o llegar tarde', corto: 'Días y minutos', desc: 'Cuánto te pueden descontar por días no trabajados y atrasos.', fuentes: [F.codigo],
-    ayuda: ['El empleador solo puede descontar el tiempo no trabajado. Una multa aparte necesita estar en el reglamento interno y no puede pasar del 25% de la remuneración diaria.'],
+    ayuda: ['El empleador solo puede descontar el tiempo no trabajado. Según la Dirección del Trabajo, el atraso se mira al cerrar la semana: si lo compensaste con tiempo extra de esa misma semana, no hay descuento. Una multa aparte necesita estar en el reglamento interno y no puede pasar del 25% de la remuneración diaria.'],
     campos: [din('sueldo', 'Sueldo mensual', 700000), num('dias', 'Días que faltaste', 1, 'días'), num('min', 'Minutos de atraso en el mes', 40, 'minutos'), num('jornada', 'Horas por semana', H, 'horas')],
-    calcular(v) { const d = v.sueldo / 30 * pos(v.dias), a = v.sueldo * factorHora(v.jornada || H) * pos(v.min) / 60; return salida('Descuento máximo', d + a, [['Por los días', d], ['Por los atrasos', a], ['Sueldo después del descuento', v.sueldo - d - a]], 'Los atrasos no se pueden redondear hacia arriba: se descuentan los minutos exactos.'); },
+    calcular(v) { const d = v.sueldo / 30 * pos(v.dias), a = v.sueldo * factorHora(v.jornada || H) * pos(v.min) / 60; return salida('Descuento máximo', d + a, [['Por los días', d], ['Por los atrasos', a], ['Sueldo después del descuento', v.sueldo - d - a]], 'Solo se descuenta el tiempo que faltó para completar tu jornada de la semana.'); },
     claves: [/atraso/, /falt[eé]/, /ausencia/, /inasistencia/], desdeTexto: h => m0(h) && { sueldo: m0(h) } });
 
   T({ id: 'domingos-comercio', prioridad: 7, titulo: 'Domingos en el comercio', corto: 'Recargo del 30%', desc: 'Cuánto suma trabajar los domingos en comercio y servicios.', fuentes: [F.codigo],
@@ -199,7 +199,7 @@
     claves: [/aumento/, /reajuste de sueldo/], desdeTexto: h => m0(h) && { sueldo: m0(h) } });
 
   T({ id: 'trabajadora-casa-particular', prioridad: 4, titulo: 'Trabajadora de casa particular', corto: 'Sueldo y cotizaciones', desc: 'Cuánto paga el empleador y cuánto recibe quien trabaja en tu casa.', fuentes: [F.reforma, F.imm],
-    ayuda: ['El empleador paga 3% de seguro de cesantía y 1,11% de indemnización a todo evento, además del aporte previsional y la mutual.', 'No corresponde gratificación. El sueldo mínimo es el mismo que para el resto y no se pueden pagar menos cotizaciones por acuerdo.'],
+    ayuda: ['El empleador paga 3% de seguro de cesantía y 1,11% de indemnización a todo evento, además del aporte previsional y la mutual.', 'Esta cuenta no suma gratificación. El sueldo mínimo es el mismo que para el resto y no se pueden pagar menos cotizaciones por acuerdo.'],
     campos: [din('sueldo', 'Sueldo bruto acordado', 650000), campoAFP('uno'), op('jornada', 'Horario', 'completo', [['completo', 'Jornada completa'], ['parcial', 'Hasta 30 horas por semana']])],
     calcular(v) { const b = Math.min(v.sueldo, topeAFP), r = liquido(v.sueldo, { afp: v.afp, plazo: true }), ap = b * D.empleador / 100, mu = b * D.mutual / 100, ces = Math.min(v.sueldo, topeAFC) * 0.03, ind = b * 0.0111, t = v.sueldo + ap + mu + ces + ind;
       if (v.jornada === 'completo' && v.sueldo < D.imm) return error(`El sueldo bruto no puede ser menor que ${$f(D.imm)} en jornada completa.`);

@@ -8,9 +8,9 @@
   const S = {
     hipo: { t: 'Diario Financiero: tasa de los créditos hipotecarios (Banco Central)', url: 'https://www.df.cl/mercados/banca-fintech/tasa-de-interes-de-creditos-hipotecarios-cae-por-quinto-mes-consecutivo' },
     ds1: { t: 'Minvu: subsidio para sectores medios DS1', url: 'https://www.minvu.gob.cl/postulacion/segundo-llamado-nacional-2026-para-postular-al-subsidio-para-sectores-medios-d-s-1/' },
-    prepago: { t: 'Ley 18.010 sobre operaciones de crédito de dinero', url: 'https://www.bcn.cl/leychile/navegar?idNorma=29438' },
-    cobranza: { t: 'Ley 19.496 de protección al consumidor, artículo 37', url: 'https://www.bcn.cl/leychile/navegar?idNorma=61438' },
-    arriendo: { t: 'Ley 18.101 sobre arrendamiento de predios urbanos', url: 'https://www.bcn.cl/leychile/navegar?idNorma=29526' }
+    prepago: { t: 'Ley 18.010 sobre operaciones de crédito de dinero', url: 'https://www.bcn.cl/leychile/navegar?idLey=18010' },
+    cobranza: { t: 'Ley 19.496 de protección al consumidor, artículo 37', url: 'https://iura.cl/19496/37' },
+    arriendo: { t: 'Ley 18.101 sobre arrendamiento de predios urbanos', url: 'https://www.bcn.cl/leychile/navegar?idLey=18101' }
   };
   const tasaHip = v => pct('tasa', 'Tasa anual sobre la UF', v || D.hipotecario, 'El promedio del mercado en noviembre de 2026 fue de 4,1%.');
 
