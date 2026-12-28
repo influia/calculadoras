@@ -10,8 +10,8 @@
   const ant = (v = 3) => num('ant', 'Años de antigüedad', v, 'años');
   const mesesEntre = (a, b) => dias(a, b) / 365.25 * 12;
   const F_NOCTURNO = { t: 'Ley 19.313: trabajo nocturno', url: 'https://www.impo.com.uy/bases/leyes/19313-2015' };
-  const F_PARO = { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' };
-  const F_ENF = { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' };
+  const F_PARO = { t: 'MTSS: seguro de paro', url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/politicas-y-gestion/derecho-reglamentacion-laboral/derecho-laboral-uruguayo/seguro-paro' };
+  const F_ENF = { t: 'BPS: subsidio por enfermedad', url: 'https://www.bps.gub.uy/4774/subsidio-por-enfermedad.html' };
   const F_SV = { t: 'MTSS: salario vacacional', url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/institucional/derecho-laboral-uruguayo/salario-vacacional' };
 
   T({
@@ -162,7 +162,7 @@
       const e = egreso(v); if (!e) return error('Revisá las fechas: la de salida tiene que ser posterior al ingreso.');
       const dl = diasLicencia(e.anios) / 12, j = v.sal / 30, base = v.sal + v.sal / 12 + j * dl + vacacional(v.sal, v.fam, dl), m = Math.min(6, e.meses), x = base * m;
       return salida('Total a cobrar', x + e.total, [['Mensualidad con sus partes', base], ['Mensualidades', m, 'num'], ['Indemnización por despido', x], ...filasEgreso(e, v)],
-        [`Te corresponden ${m} ${m === 1 ? 'mensualidad' : 'mensualidades'}: <strong>${$f(x)}</strong> de indemnización, más ${$f(e.total)} de liquidación final.`, 'La indemnización legal no paga BPS ni IRPF. Para reclamar tenés un año desde el despido.'],
+        [`Te corresponden ${m} ${m === 1 ? 'mensualidad' : 'mensualidades'}: <strong>${$f(x)}</strong> de indemnización, más ${$f(e.total)} de liquidación final.`, 'La indemnización legal no paga IRPF. Para reclamar tenés un año desde el despido.'],
         { barra: [['Indemnización', x, COR.a], ['Liquidación final', e.total, COR.c]] });
     },
     claves: [/despid|despedir|indemniz|me echaron/], desdeTexto: h => ({ sal: primero(h) })
@@ -176,7 +176,7 @@
     calcular(v) {
       if (falta(v)) return falta(v);
       const e = egreso(v); if (!e) return error('Revisá las fechas: la de salida tiene que ser posterior al ingreso.');
-      return salida('Liquidación final', e.total, filasEgreso(e, v), [`Te tienen que pagar cerca de <strong>${$f(e.total)}</strong>.`, 'Estos créditos se cobran siempre, también si el despido fue por notoria mala conducta, salvo el aguinaldo en ese último caso.'],
+      return salida('Liquidación final', e.total, filasEgreso(e, v), [`Te tienen que pagar cerca de <strong>${$f(e.total)}</strong>.`, 'Si en cambio te despiden por notoria mala conducta, se pierde el aguinaldo proporcional.'],
         { barra: [['Días trabajados', e.dt, COR.a], ['Licencia', e.lic, COR.c], ['Salario vacacional', e.sv, COR.d], ['Aguinaldo', e.ag, COR.e]] });
     },
     claves: [/renunci|liquidacion final|egreso/], desdeTexto: h => ({ sal: primero(h) })
@@ -189,7 +189,7 @@
     campos: [din('j', 'Jornal nominal', 1800), num('a', 'Años con 240 jornadas o más', 3, 'años'), num('r', 'Jornadas trabajadas en el resto', 100, 'jornadas', 'El período que no llegó a 240.'), famCampo()],
     calcular(v) {
       if (!(v.j > 0)) return error('Escribí tu jornal.');
-      const a = entero(v.a), r = Math.min(239, entero(v.r)); if (!a && r < 100) return error('Con menos de 100 jornadas trabajadas no hay indemnización.');
+      const a = entero(v.a), r = Math.min(239, entero(v.r)); if (!a && r < 100) return error('Con menos de 100 jornadas trabajadas no hay indemnización por despido.');
       const k = Math.min(150, a * 25 + Math.floor(r / 25) * 2), tasa = aportes(v.j * 25, v.fam).total / (v.j * 25), base = v.j * (1 + 1 / 12 + 0.066 + 0.066 * (1 - tasa));
       return salida('Indemnización', base * k, [['Jornales que corresponden', k, 'num'], ['Jornal con sus partes', base]], [`Te corresponden ${k} jornales: <strong>${$f(base * k)}</strong>.`, 'Aparte te deben los días trabajados, la licencia no gozada, el salario vacacional y el aguinaldo.']);
     },
@@ -213,8 +213,8 @@
   T({
     id: 'horas-extra', prioridad: 11, titulo: 'Calculadora de horas extra', corto: 'Al doble en días hábiles, 2,5 veces en descanso.',
     desc: 'Calculá cuánto te tienen que pagar por las horas extra en días comunes, en tu día de descanso y en feriados.',
-    fuentes: [F.extras], ayuda: 'En día hábil la hora extra se paga con 100 % de recargo. En descanso semanal o feriado no laborable, con 150 %. El máximo es de 8 horas extra por semana. El valor de la hora sale de dividir el sueldo entre 5 veces tus horas semanales (240 horas al mes con 48 semanales, 220 con 44).',
-    campos: [sal(50000), num('h', 'Horas de trabajo por semana', 44, 'horas'), num('e', 'Horas extra en días hábiles', 10, 'horas'), num('f', 'Horas extra en descanso o feriado', 0, 'horas')],
+    fuentes: [F.extras], ayuda: 'En día hábil la hora extra se paga con 100 % de recargo. En descanso semanal o feriado no laborable, con 150 %. El máximo es de 8 horas extra por semana. Si trabajás tu día libre, las horas de la jornada común van al doble y solo el exceso a 2,5. El valor de la hora es el sueldo dividido 30 y después dividido por las horas de cada día, contando seis días por semana.',
+    campos: [sal(50000), num('h', 'Horas de trabajo por semana', 44, 'horas'), num('e', 'Horas extra en días hábiles', 10, 'horas'), num('f', 'Horas extra en descanso o feriado', 0, 'horas', 'Solo las que pasan de tu jornada común.')],
     calcular(v) {
       if (falta(v)) return falta(v); if (!(v.h > 0)) return error('Poné tus horas semanales.');
       const h = v.sal / (v.h * 5), a = pos(v.e) * h * 2, b = pos(v.f) * h * 2.5;
@@ -254,8 +254,8 @@
   T({
     id: 'seguro-de-paro', prioridad: 11, titulo: 'Calculadora de seguro de paro', corto: 'Lo que cobrás cada uno de los seis meses.',
     desc: 'Estimá el subsidio por desempleo del BPS mes a mes si te despidieron, con los topes de 2026 y el suplemento por familia.',
-    fuentes: [F_PARO, F.valores], ayuda: 'Para despidos, el mensual cobra 66 % del promedio de los últimos seis meses el primer mes y baja hasta 40 % en el sexto. Cada mes tiene un tope. Con familia a cargo se suma 20 %. Hacen falta 180 días de aportes en los últimos 12 meses y pedirlo dentro de los 30 días. Topes de 2026.',
-    campos: [din('sal', 'Sueldo nominal promedio de los últimos 6 meses', 55000), siNo('fam', '¿Tenés familia a cargo?'), siNo('may', '¿Tenés 50 años o más?')],
+    fuentes: [F_PARO, F.valores], ayuda: 'Para despidos, el mensual cobra 66 % del promedio de los últimos seis meses el primer mes y baja hasta 40 % en el sexto. Cada mes tiene un tope. Con familia a cargo se suma 20 %. Si cobrás por mes, hacen falta seis meses registrados en los últimos 12. Hay que pedirlo dentro de los 30 días. Topes de 2026.',
+    campos: [din('sal', 'Sueldo nominal promedio de los últimos 6 meses', 55000), siNo('fam', '¿Tenés familia a cargo?', 'no', 'Cónyuge o concubino, hijos menores de 21 o familiares con incapacidad.'), siNo('may', '¿Tenés 50 años o más?')],
     calcular(v) {
       if (falta(v)) return falta(v);
       const k = v.fam === 'si' ? 1.2 : 1, m = D.paro.map(([p, t]) => Math.min(v.sal * p / 100, t) * k), t = m.reduce((a, b) => a + b, 0);
@@ -280,7 +280,7 @@
   T({
     id: 'licencia-maternal', prioridad: 26, titulo: 'Licencia maternal y medio horario', corto: 'Fechas, subsidio y medio horario.',
     desc: 'Con tu fecha probable de parto, mirá cuándo empieza y termina la licencia, cuánto paga el BPS y hasta cuándo podés pedir medio horario.',
-    fuentes: [F.materno, { t: 'BPS: prestaciones de actividad', url: 'https://www.bps.gub.uy/24264/' }], ayuda: 'Son 14 semanas: seis antes del parto y ocho después. El BPS paga el promedio de los últimos seis meses, más la parte de aguinaldo, licencia y salario vacacional. Después, uno de los dos padres puede trabajar medio horario hasta que el bebé cumpla seis meses.',
+    fuentes: [F.materno, { t: 'BPS: subsidio por maternidad', url: 'https://www.bps.gub.uy/4804/subsidio-por-maternidad.html' }], ayuda: 'Son 14 semanas: seis antes del parto y ocho después. El BPS paga el promedio de los últimos seis meses, más la parte de aguinaldo, licencia y salario vacacional. Después, uno de los dos padres puede trabajar medio horario hasta que el bebé cumpla seis meses.',
     campos: [dt('p', 'Fecha probable de parto', '2027-05-20'), din('sal', 'Sueldo nominal promedio de los últimos 6 meses', 55000)],
     calcular(v) {
       const p = parse(v.p); if (!p) return error('Elegí la fecha probable de parto.'); if (falta(v)) return falta(v);

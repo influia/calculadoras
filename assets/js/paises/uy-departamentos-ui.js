@@ -12,7 +12,7 @@
     { id: 'ingreso', nombre: 'Ingresos', valor: p => p.ing, texto: p => n(p.ing, 0), cortes: [65, 80, 90, 100], leyenda: ['Hasta 65', 'Hasta 80', 'Hasta 90', 'Hasta 100', 'Más de 100'], explica: 'Ingreso por persona de los hogares en 2023. El promedio del país es 100.' },
     { id: 'poblacion', nombre: 'Población', valor: p => p.pob, texto: p => n(p.pob, 0), cortes: [60000, 90000, 140000, 700000], leyenda: ['Hasta 60.000', 'Hasta 90.000', 'Hasta 140.000', 'Hasta 700.000', 'Más de 1 millón'], explica: 'Personas que viven en cada departamento, censo de 2023.' },
     { id: 'nafta', nombre: 'Nafta en la frontera', valor: p => p.fr || 0, texto: p => p.fr ? `${p.fr} % menos en ${p.paso}` : 'Sin descuento', cortes: [0, 10, 24, 30], leyenda: ['Sin descuento', null, '24 % en pasos con Argentina', null, '35 % en pasos con Brasil'], sinTabla: true, explica: 'Descuento por pago electrónico en estaciones hasta 20 km de los pasos de frontera. No vale en todo el departamento.' },
-    { id: 'distancia', nombre: 'Distancia', valor: p => p.km, texto: p => `${p.km} km`, cortes: [100, 200, 300, 450], leyenda: ['Hasta 100 km', 'Hasta 200 km', 'Hasta 300 km', 'Hasta 450 km', 'Más de 450 km'], explica: 'Kilómetros por ruta entre Montevideo y la capital de cada departamento.' }
+    { id: 'distancia', nombre: 'Distancia', valor: p => p.km, texto: p => `${p.km} km`, cortes: [100, 200, 300, 450], leyenda: ['Hasta 100 km', 'Hasta 200 km', 'Hasta 300 km', 'Hasta 450 km', 'Más de 450 km'], explica: 'Kilómetros aproximados por ruta entre Montevideo y la capital de cada departamento (en Maldonado, Punta del Este).' }
   ].map(c => Object.assign({ sinDato: 'Dato a confirmar' }, c));
 
   function datos(p) {
