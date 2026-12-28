@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const C = window.Calc, MP = window.MapaProvincias, Z = C.zonas.es, U = C.paises.es.util;
-  const pct = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' %', eur = n => Math.round(n).toLocaleString('es-ES') + ' €';
+  const pct = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '\u00a0%', eur = n => Math.round(n).toLocaleString('es-ES') + '\u00a0€';
   const url = (id, raiz) => raiz + 'es/' + id + '/index.html';
   const alfabetica = Z.lista.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const NACIONALES = ['es/impuesto-sucesiones', 'es/irpf-por-comunidad', 'es/coche-segunda-mano', 'es/dias-laborables'];
@@ -26,7 +26,7 @@
     }).join('');
   }
   function datos(p) {
-    const d = [['Capital', p.capital], ['ITP de vivienda', p.itp.length > 1 ? `del ${pct(p.itp[0][1])} al ${pct(p.itp[p.itp.length - 1][1])}` : pct(p.itp[0][1])], ['Un hijo hereda 300.000 €', herencia(p) < 1 ? 'paga menos de 1 €' : 'paga ' + eur(herencia(p))], ['IRPF con 30.000 € de sueldo', p.irpf ? eur(renta(p)) : 'impuesto foral'], ['ITP de coche usado', pct(p.coche.t)]];
+    const d = [['Capital', p.capital], ['ITP de vivienda', p.itp.length > 1 ? `del ${pct(p.itp[0][1])} al ${pct(p.itp[p.itp.length - 1][1])}` : pct(p.itp[0][1])], ['Un hijo hereda 300.000&nbsp;€', herencia(p) < 1 ? 'paga menos de 1 €' : 'paga ' + eur(herencia(p))], ['IRPF con 30.000&nbsp;€ de sueldo', p.irpf ? eur(renta(p)) : 'impuesto foral'], ['ITP de coche usado', pct(p.coche.t)]];
     return `<dl class="datos">${d.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
 

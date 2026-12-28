@@ -42,7 +42,7 @@
   const bruto = h => h.montos[0] ? (h.montos[0] < 9000 && h.montos[0] > 300 ? h.montos[0] * 14 : h.montos[0]) : undefined;
 
   I({
-    id: 'renta-2026', prioridad: 7, titulo: 'Calculadora de la Renta 2026', corto: '¿Te sale a pagar o a devolver? Con la escala de tu comunidad.',
+    id: 'renta-2026', prioridad: -4, titulo: 'Calculadora de la Renta 2026', corto: '¿Te sale a pagar o a devolver? Con la escala de tu comunidad.',
     desc: 'Simula tu declaración de la Renta 2026, que se presenta en 2027: cuota de IRPF con la escala de tu comunidad y resultado a pagar o a devolver.',
     fuentes: [F.irpf, F.escalas],
     campos: [COMUNIDAD(), din('bruto', 'Salario bruto de 2026', 26000), din('ret', 'IRPF que te han retenido en el año', 3700, 'Está en el certificado de retenciones de tu empresa.'), num('hijos', 'Hijos menores de 25 años', 0), num('menores3', 'De ellos, menores de 3 años', 0), siNo('mitad', '¿Te los repartes con el otro progenitor?', 'si'), num('edad', 'Tu edad', 40, 'años'), din('otras', 'Otros ingresos netos (alquileres, actividades)', 0), din('ded', 'Deducciones que te corresponden', 0)],
@@ -57,7 +57,7 @@
   });
 
   I({
-    id: 'irpf-por-comunidad', titulo: 'IRPF por comunidad autónoma', corto: 'El mismo sueldo, en las 15 comunidades de régimen común.',
+    id: 'irpf-por-comunidad', prioridad: 2, titulo: 'IRPF por comunidad autónoma', corto: 'El mismo sueldo, en las 15 comunidades de régimen común.',
     desc: 'Compara cuánto IRPF se paga por el mismo sueldo en cada comunidad autónoma, con las escalas de 2026 y una clasificación completa.',
     fuentes: [F.escalas, F.irpf],
     campos: [COMUNIDAD(), din('bruto', 'Salario bruto anual', 35000), num('hijos', 'Hijos', 0)],
@@ -68,7 +68,7 @@
         ['Cada comunidad decide la mitad de los tramos del IRPF. La otra mitad es igual en toda España.', 'Ceuta y Melilla deducen el 60 % de la cuota. Navarra y el País Vasco no aparecen porque tienen un impuesto propio.', notaMinimo],
         { ranking: { titulo: 'IRPF al año por este sueldo', filas: t, actual: v.comunidad, nota: 'Solo el efecto de las escalas de 2026, sin deducciones autonómicas.' } });
     },
-    claves: [/comunidad/, /donde.*menos impuestos/], desdeTexto: h => ({ bruto: bruto(h) })
+    claves: [/comunidad(?! de (vecin|propiet))|irpf.*\ben (andalucia|aragon|asturias|baleares|canarias|cantabria|castilla|cataluna|valencia|extremadura|galicia|madrid|murcia|la rioja)/, /donde.*menos impuestos/], desdeTexto: h => ({ bruto: bruto(h) })
   });
 
   const VASCO = [[18080, 23], [36160, 28], [54240, 35], [77450, 40], [107260, 45], [142960, 46], [208390, 47], [Infinity, 49]];
@@ -117,7 +117,7 @@
   });
 
   I({
-    id: 'venta-vivienda-irpf', prioridad: 6, titulo: 'Impuestos al vender una vivienda', corto: 'Lo que pagas de IRPF y cuándo no pagas nada.',
+    id: 'venta-vivienda-irpf', titulo: 'Impuestos al vender una vivienda', corto: 'Lo que pagas de IRPF y cuándo no pagas nada.',
     desc: 'Calcula la ganancia y el IRPF al vender un piso, con la exención por reinversión en vivienda habitual y la de mayores de 65 años.',
     fuentes: [F.irpf],
     campos: [din('compra', 'Precio de compra', 150000), din('gc', 'Gastos e impuestos de la compra', 14000), din('venta', 'Precio de venta', 230000), din('gv', 'Gastos de la venta (agencia, plusvalía municipal)', 9000), siNo('hab', '¿Era tu vivienda habitual?', 'si'), num('edad', 'Tu edad', 45, 'años'), din('hip', 'Hipoteca pendiente que cancelas', 40000), din('reinv', 'Dinero que reinviertes en otra vivienda habitual', 0)],
@@ -134,7 +134,7 @@
 
   const COEFS = [0.16, 0.16, 0.17, 0.17, 0.19, 0.21, 0.23, 0.24, 0.25, 0.22, 0.18, 0.14, 0.12, 0.11, 0.11, 0.11, 0.11, 0.13, 0.20, 0.30];
   I({
-    id: 'plusvalia-municipal', prioridad: 7, titulo: 'Calculadora de plusvalía municipal', corto: 'Con los coeficientes que rigen desde diciembre de 2026.',
+    id: 'plusvalia-municipal', titulo: 'Calculadora de plusvalía municipal', corto: 'Con los coeficientes que rigen desde diciembre de 2026.',
     desc: 'Calcula la plusvalía municipal por los dos métodos, el objetivo y el real, con los coeficientes máximos vigentes desde el 1 de diciembre de 2026.',
     fuentes: [F.plusvalia, F.haciendas],
     campos: [din('suelo', 'Valor catastral del suelo', 45000, 'Está en el recibo del IBI.'), din('total', 'Valor catastral total', 90000), dt('compra', 'Fecha de compra', '2014-06-15'), dt('venta', 'Fecha de venta', '2027-01-20'), din('pc', 'Precio de compra', 140000), din('pv', 'Precio de venta', 190000), pct('tipo', 'Tipo de tu ayuntamiento', 29, 'El máximo es el 30 %. En Madrid es el 29 % y en Barcelona, el 30 %.')],
@@ -148,7 +148,7 @@
   });
 
   I({
-    id: 'iva', prioridad: 7, titulo: 'Calculadora de IVA', corto: 'Añade o quita el 21 %, el 10 % o el 4 %.',
+    id: 'iva', prioridad: -2, titulo: 'Calculadora de IVA', corto: 'Añade o quita el 21 %, el 10 % o el 4 %.',
     desc: 'Suma el IVA a un precio o sácalo de un total con el 21 %, el 10 % o el 4 %, y mira qué tipo lleva cada producto.',
     fuentes: [F.iva],
     campos: [op('modo', 'Quiero', 'sumar', [['sumar', 'Añadir el IVA'], ['quitar', 'Quitar el IVA de un total']]), din('imp', 'Importe', 100), op('tipo', 'Tipo de IVA', '21', [['21', '21 % general'], ['10', '10 % reducido'], ['4', '4 % superreducido']])],
@@ -176,7 +176,7 @@
 
   const DEPR = [100, 84, 67, 56, 47, 39, 34, 28, 24, 19, 17, 13, 10];
   I({
-    id: 'coche-segunda-mano', prioridad: 6, titulo: 'Impuesto al comprar un coche de segunda mano', corto: 'El ITP de tu comunidad y la tasa de Tráfico.',
+    id: 'coche-segunda-mano', titulo: 'Impuesto al comprar un coche de segunda mano', corto: 'El ITP de tu comunidad y la tasa de Tráfico.',
     desc: 'Calcula el impuesto de transmisiones de un coche usado entre particulares en cada comunidad, con la depreciación de Hacienda y la tasa de la DGT.',
     fuentes: [F.itp, { t: 'DGT: tasas', url: 'https://sede.dgt.gob.es/es/otros-tramites/pago-de-tasas/' }],
     campos: [VARIAS(), din('precio', 'Precio que pagas', 7000), din('nuevo', 'Valor del modelo nuevo en las tablas de Hacienda', 21000, 'Es el valor oficial sin depreciar. Si no lo sabes, déjalo en 0.'), num('anos', 'Años del coche', 8, 'años'), siNo('potente', '¿Más de 15 caballos fiscales?')],
@@ -207,7 +207,7 @@
   });
 
   I({
-    id: 'impuesto-sucesiones', prioridad: 7, titulo: 'Calculadora del impuesto de sucesiones', corto: 'Herencias de hijos, cónyuge y padres en cada comunidad.',
+    id: 'impuesto-sucesiones', titulo: 'Calculadora del impuesto de sucesiones', corto: 'Herencias de hijos, cónyuge y padres en cada comunidad.',
     desc: 'Calcula el impuesto de sucesiones en tu comunidad autónoma por la herencia de un padre, un hijo o tu cónyuge, y compáralo con el resto.',
     fuentes: [F.isd, F.escalas],
     campos: [Object.assign(VARIAS(), { label: 'Comunidad donde vivía la persona fallecida' }), op('quien', 'Heredas como', 'hijo', [['hijo', 'Hijo o nieto'], ['conyuge', 'Cónyuge o pareja registrada'], ['padre', 'Padre o madre']]), din('valor', 'Valor de lo que heredas tú', 300000, 'Tu parte, ya restadas las deudas.'), num('edad', 'Tu edad', 45, 'años'), din('patrimonio', 'Patrimonio que ya tenías', 0)],
@@ -224,7 +224,7 @@
 
   const BONIF_OTROS = [['0', 'Ninguna o no lo sé'], ['50', '50 %'], ['25', '25 %'], ['99.9', '99,9 % (Canarias, tíos, sobrinos y hermanos)']];
   I({
-    id: 'herencia-hermanos-sobrinos', titulo: 'Impuesto de una herencia de hermanos, tíos o amigos', corto: 'La familia menos cercana paga mucho más.',
+    id: 'herencia-hermanos-sobrinos', prioridad: 1, titulo: 'Impuesto de una herencia de hermanos, tíos o amigos', corto: 'La familia menos cercana paga mucho más.',
     desc: 'Calcula el impuesto de sucesiones cuando heredas de un hermano, un tío o alguien que no es de tu familia, con la tarifa estatal.',
     fuentes: [F.isd],
     campos: [op('grupo', 'Heredas de', '3', [['3', 'Hermano, tío o suegro'], ['4', 'Primo, pareja no registrada o amigo']]), din('valor', 'Valor de lo que heredas', 60000), din('patrimonio', 'Patrimonio que ya tenías', 0), op('bonif', 'Bonificación de tu comunidad', '0', BONIF_OTROS, 'Madrid bonifica el 50 % entre hermanos y el 50 % a sobrinos por consanguinidad. La Comunidad Valenciana, el 25 %.')],
@@ -238,7 +238,7 @@
   });
 
   I({
-    id: 'deduccion-alquiler', prioridad: 5, titulo: 'Deducción por alquiler en la Renta', corto: 'La nueva deducción estatal del 10 % para inquilinos.',
+    id: 'deduccion-alquiler', titulo: 'Deducción por alquiler en la Renta', corto: 'La nueva deducción estatal del 10 % para inquilinos.',
     desc: 'Calcula la deducción estatal del 10 % por el alquiler de tu vivienda habitual según tu base imponible, con un máximo de 1.163 €.',
     fuentes: [F.vivienda, F.irpf],
     campos: [din('alq', 'Alquiler al mes', 750), num('meses', 'Meses pagados en el año', 12), din('base', 'Tu base imponible', 21000, 'Aproximadamente, tu sueldo bruto menos la Seguridad Social y 2.000 €.')],
@@ -251,7 +251,7 @@
   });
 
   I({
-    id: 'alquiler-propietario-irpf', titulo: 'IRPF del propietario que alquila', corto: 'Con las reducciones nuevas según cuánto sube la renta.',
+    id: 'alquiler-propietario-irpf', prioridad: -1, titulo: 'IRPF del propietario que alquila', corto: 'Con las reducciones nuevas según cuánto sube la renta.',
     desc: 'Calcula cuánto tributa un piso alquilado: ingresos, gastos, amortización y la reducción que toca según la fecha del contrato y la subida de renta.',
     fuentes: [F.vivienda, F.irpf],
     campos: [din('renta', 'Alquiler que cobras al año', 10800), din('gastos', 'Gastos del año (comunidad, IBI, seguro, intereses, reparaciones)', 2600), din('valor', 'Valor de compra de la construcción, sin el suelo', 90000), op('red', 'Contrato', '50', [['60', 'Firmado antes del 26 de mayo de 2023: 60 %'], ['50', 'General: 50 %'], ['70', 'Primer alquiler a jóvenes en zona tensionada: 70 %'], ['90', 'Zona tensionada con rebaja de más del 5 %: 90 %'], ['40', 'Desde diciembre de 2026, con subida de hasta el 5 %: 40 %'], ['30', 'Desde diciembre de 2026, con subida de hasta el 10 %: 30 %'], ['15', 'Desde diciembre de 2026, con subida de más del 20 %: 15 %'], ['0', 'No es vivienda habitual del inquilino: 0 %']]), pct('marg', 'Tu tipo marginal de IRPF', 30, 'El tipo por el siguiente euro: lo ves en la calculadora de la Renta.')],

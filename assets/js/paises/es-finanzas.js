@@ -18,7 +18,7 @@
   const mes = a => a / 1200;
 
   H({
-    id: 'hipoteca', prioridad: 8, titulo: 'Calculadora de hipoteca', corto: 'La cuota, los intereses y lo que ganas acortando el plazo.',
+    id: 'hipoteca', prioridad: -3, titulo: 'Calculadora de hipoteca', corto: 'La cuota, los intereses y lo que ganas acortando el plazo.',
     desc: 'Calcula la cuota mensual de tu hipoteca fija, los intereses totales y qué pasa si cambias el plazo o el tipo de interés.',
     fuentes: [F.bde, F.lci],
     campos: [din('precio', 'Precio de la vivienda', 220000), din('ent', 'Ahorros que pones de entrada', 50000, 'Aparte necesitas entre un 8 % y un 12 % para impuestos y gastos.'), pct('tin', 'Interés anual (TIN)', 3), num('anos', 'Plazo', 30, 'años'), din('ing', 'Ingresos netos al mes en casa', 2800)],
@@ -32,7 +32,7 @@
   });
 
   H({
-    id: 'hipoteca-variable', prioridad: 9, titulo: 'Hipoteca variable: revisión con el euríbor', corto: 'Cuánto cambia tu cuota en la próxima revisión.',
+    id: 'hipoteca-variable', prioridad: 1, titulo: 'Hipoteca variable: revisión con el euríbor', corto: 'Cuánto cambia tu cuota en la próxima revisión.',
     desc: 'Calcula tu nueva cuota de hipoteca variable con el último euríbor publicado y tu diferencial, y prueba subidas o bajadas.',
     fuentes: [F.eur, F.bde],
     campos: [din('p', 'Capital que te queda', 120000), num('anos', 'Años que te quedan', 20, 'años'), pct('ant', 'Euríbor de tu última revisión', 2.5, 'Míralo en la carta del banco.'), pct('eur', 'Euríbor nuevo', D.euribor, 'Noviembre de 2026: 3,314 %.'), pct('dif', 'Diferencial', 0.99)],
@@ -88,7 +88,7 @@
   });
 
   H({
-    id: 'prestamo-personal', prioridad: 6, titulo: 'Calculadora de préstamo personal', corto: 'La cuota, los intereses y la TAE con comisiones.',
+    id: 'prestamo-personal', prioridad: -1, titulo: 'Calculadora de préstamo personal', corto: 'La cuota, los intereses y la TAE con comisiones.',
     desc: 'Calcula la cuota de un préstamo personal, los intereses y la TAE real con comisiones de apertura y seguros.',
     fuentes: [F.cons, F.bde],
     campos: [din('p', 'Dinero que pides', 10000), pct('tin', 'Interés anual (TIN)', 7.5), num('m', 'Plazo', 60, 'meses'), pct('ap', 'Comisión de apertura', 1), din('seg', 'Seguro al mes', 0)],
@@ -117,7 +117,7 @@
   });
 
   H({
-    id: 'interes-compuesto', prioridad: 6, titulo: 'Calculadora de interés compuesto', corto: 'Cuánto crece tu dinero ahorrando cada mes.',
+    id: 'interes-compuesto', prioridad: -3, titulo: 'Calculadora de interés compuesto', corto: 'Cuánto crece tu dinero ahorrando cada mes.',
     desc: 'Calcula cuánto tendrás con una aportación mensual y una rentabilidad, después de impuestos y descontando la inflación.',
     fuentes: [F.bde, F.irpf],
     campos: [din('ini', 'Dinero inicial', 5000), din('ap', 'Aportación al mes', 200), pct('r', 'Rentabilidad anual', 5), num('anos', 'Años', 20, 'años'), pct('ipc', 'Inflación anual', 2)],
@@ -174,7 +174,7 @@
   function cuotaMeta(v, i) { const m = v.m + 12, f = Math.pow(1 + i, m), q = Math.max(0, v.meta - (v.ten || 0) * f); return i ? q * i / (f - 1) : q / m; }
 
   H({
-    id: 'inflacion', titulo: 'Calculadora de inflación', corto: 'Lo que vale hoy el dinero de hace años, y al revés.',
+    id: 'inflacion', prioridad: -1, titulo: 'Calculadora de inflación', corto: 'Lo que vale hoy el dinero de hace años, y al revés.',
     desc: 'Calcula cuánto poder de compra pierde tu dinero con la inflación y cuánto necesitarás para comprar lo mismo.',
     fuentes: [F.ine],
     campos: [din('p', 'Cantidad', 1000), pct('ipc', 'Inflación anual', D.ipc12, 'La última interanual, de noviembre de 2026, es del 4 %.'), num('anos', 'Años', 5, 'años')],

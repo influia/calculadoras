@@ -170,7 +170,7 @@
   const notaForal = 'Navarra, Álava, Bizkaia y Gipuzkoa tienen sus propias tablas de retención. Esta cuenta vale para el resto de España.';
 
   T({
-    id: 'sueldo-neto', prioridad: 9, titulo: 'Calculadora de sueldo neto 2027', corto: 'Lo que te ingresan cada mes después de Seguridad Social e IRPF.',
+    id: 'sueldo-neto', prioridad: -5, titulo: 'Calculadora de sueldo neto 2027', corto: 'Lo que te ingresan cada mes después de Seguridad Social e IRPF.',
     desc: 'Pasa tu salario bruto anual a neto mensual con las cotizaciones y las retenciones de IRPF de 2027, en 12 o 14 pagas.',
     fuentes: [F.ss, F.ret, F.rdl38],
     campos: [din('bruto', 'Salario bruto anual', 26000), PAGAS, ...FAMILIA, CONTRATO],
@@ -186,7 +186,7 @@
   });
 
   T({
-    id: 'neto-a-bruto', prioridad: 10, titulo: 'De neto a bruto: qué salario pedir', corto: 'El bruto anual que necesitas para cobrar un neto concreto.',
+    id: 'neto-a-bruto', prioridad: 2, titulo: 'De neto a bruto: qué salario pedir', corto: 'El bruto anual que necesitas para cobrar un neto concreto.',
     desc: 'Escribe lo que quieres cobrar limpio al mes y calcula el salario bruto anual que tienes que negociar en 2027.',
     fuentes: [F.ss, F.ret],
     campos: [din('neto', 'Neto que quieres al mes', 1800), op('pagas', 'Repartido en', '12', [['12', '12 pagas'], ['14', '14 pagas iguales de media']]), ...FAMILIA, CONTRATO],
@@ -196,11 +196,11 @@
       return salida('Salario bruto anual', b, [['Bruto al mes en 12 pagas', b / 12], ['Bruto al mes en 14 pagas', b / 14], ['Seguridad Social, al año', -x.ss], [`IRPF (${n(x.r.tipo)} %)`, -x.irpf], ['Neto al año', x.neto]],
         [`Para llevarte ${$f(v.neto * +v.pagas)} limpios al año tienes que pedir unos ${$f(Math.ceil(b / 100) * 100, 'entero')} € brutos.`, notaForal]);
     },
-    claves: [/(neto|limpio).*(bruto|pedir)/, /que bruto|cuanto pedir/], desdeTexto: h => ({ neto: aMes(h) })
+    claves: [/(neto|limpio).*(bruto|pedir)|bruto.*netos?\b/, /que bruto|cuanto pedir/], desdeTexto: h => ({ neto: aMes(h) })
   });
 
   T({
-    id: 'retencion-irpf', prioridad: 8, titulo: 'Retención de IRPF en la nómina 2027', corto: 'El porcentaje que te tiene que descontar la empresa.',
+    id: 'retencion-irpf', titulo: 'Retención de IRPF en la nómina 2027', corto: 'El porcentaje que te tiene que descontar la empresa.',
     desc: 'Calcula el tipo de retención de IRPF de tu nómina en 2027 según tu sueldo, tus hijos, tu edad y tu situación familiar.',
     fuentes: [F.ret, F.rdl38, F.irpf],
     campos: [din('bruto', 'Salario bruto anual', 25000), ...FAMILIA, num('edad', 'Tu edad', 40, 'años'), siNo('corto', '¿Contrato de menos de un año?')],
@@ -214,7 +214,7 @@
   });
 
   T({
-    id: 'cotizacion-seguridad-social', titulo: 'Cotización a la Seguridad Social 2027', corto: 'Lo que pagáis tú y tu empresa cada mes.',
+    id: 'cotizacion-seguridad-social', prioridad: -1, titulo: 'Cotización a la Seguridad Social 2027', corto: 'Lo que pagáis tú y tu empresa cada mes.',
     desc: 'Desglosa la cotización de tu nómina en 2027: contingencias comunes, desempleo, formación, MEI y cuota de solidaridad.',
     fuentes: [F.ss, F.ssMax, F.lgss],
     campos: [din('bruto', 'Salario bruto anual', 26000), CONTRATO, pct('at', 'Accidentes de trabajo (empresa)', 1.5, 'Depende de la actividad. En oficinas es el 1,5 %.')],
@@ -280,7 +280,7 @@
     return parte(n0) / 365 + parte(jul) / 365;
   };
   T({
-    id: 'finiquito', prioridad: 9, titulo: 'Calculadora de finiquito', corto: 'Días del mes, vacaciones sin disfrutar y pagas extra al irte.',
+    id: 'finiquito', prioridad: 1, titulo: 'Calculadora de finiquito', corto: 'Días del mes, vacaciones sin disfrutar y pagas extra al irte.',
     desc: 'Calcula el finiquito al terminar tu contrato: salario pendiente, vacaciones no disfrutadas y parte proporcional de las pagas extra.',
     fuentes: [F.et],
     campos: [din('bruto', 'Salario bruto anual', 24000), dt('inicio', 'Primer día en la empresa', '2023-03-01'), dt('fin', 'Último día de trabajo', '2027-01-20'), num('vac', 'Días de vacaciones ya disfrutados este año', 0, 'días', 'Contados como días naturales.'), op('pagas', 'Pagas extra', 'semestral', [['semestral', 'Dos pagas de devengo semestral'], ['anual', 'Dos pagas de devengo anual'], ['12', 'Prorrateadas cada mes']])],
@@ -301,7 +301,7 @@
   /* Indemnización: días por año con prorrateo por meses (la fracción de mes cuenta entera) */
   const mesesServicio = (a, b) => { const d = mas(b, 1), m = mesesEntre(a, d); return masMeses(a, m) < d ? m + 1 : m; };
   T({
-    id: 'indemnizacion-despido', prioridad: 9, titulo: 'Indemnización por despido', corto: 'Improcedente, objetivo o disciplinario: lo que te corresponde.',
+    id: 'indemnizacion-despido', prioridad: 1, titulo: 'Indemnización por despido', corto: 'Improcedente, objetivo o disciplinario: lo que te corresponde.',
     desc: 'Calcula la indemnización por despido improcedente (33 días por año, 45 antes de 2012), objetivo o colectivo (20 días) con sus topes.',
     fuentes: [F.et, F.irpf],
     campos: [op('tipo', 'Tipo de despido', 'improcedente', [['improcedente', 'Improcedente'], ['objetivo', 'Objetivo o colectivo (ERE)'], ['disciplinario', 'Disciplinario procedente']]), din('bruto', 'Salario bruto anual (con extras)', 26000), dt('inicio', 'Primer día en la empresa', '2018-05-01'), dt('fin', 'Fecha del despido', '2027-01-15')],
@@ -358,7 +358,7 @@
   });
 
   T({
-    id: 'precio-hora', titulo: 'Cuánto cobro por hora', corto: 'Tu salario anual convertido a precio por hora.',
+    id: 'precio-hora', prioridad: -1, titulo: 'Cuánto cobro por hora', corto: 'Tu salario anual convertido a precio por hora.',
     desc: 'Convierte tu salario anual en precio por hora bruto y neto según tu jornada, y al revés.',
     fuentes: [F.et, F.smi],
     campos: [din('bruto', 'Salario bruto anual', 24000), num('horas', 'Horas al año según convenio', 1780, 'h', 'A 40 horas por semana el máximo legal es de 1.826.'), num('extra', 'Recargo de la hora extra', 0, '%', 'Solo si lo dice tu convenio.')],
@@ -414,7 +414,7 @@
   });
 
   T({
-    id: 'baja-medica', prioridad: 6, titulo: 'Cuánto cobro de baja médica', corto: 'Enfermedad común o accidente laboral, día a día.',
+    id: 'baja-medica', titulo: 'Cuánto cobro de baja médica', corto: 'Enfermedad común o accidente laboral, día a día.',
     desc: 'Calcula cuánto cobras durante una baja: 60 % del día 4 al 20 y 75 % desde el 21 en enfermedad común, 75 % en accidente de trabajo.',
     fuentes: [F.lgss],
     campos: [op('causa', 'Motivo de la baja', 'comun', [['comun', 'Enfermedad común o accidente no laboral'], ['laboral', 'Accidente de trabajo o enfermedad profesional']]), din('base', 'Base de cotización del mes anterior', 2000, 'Está al pie de tu nómina.'), num('dias', 'Días de baja', 30, 'días'), pct('mejora', 'Tu convenio completa hasta el', 0, 'Déjalo en 0 si no mejora la prestación.')],
@@ -445,7 +445,7 @@
 
   const DURACION = c => c < 360 ? 0 : Math.min(720, 120 + Math.floor((c - 360) / 180) * 60);
   T({
-    id: 'paro', prioridad: 8, titulo: 'Calculadora de paro (prestación por desempleo)', corto: 'Cuánto cobras cada mes y durante cuánto tiempo.',
+    id: 'paro', titulo: 'Calculadora de paro (prestación por desempleo)', corto: 'Cuánto cobras cada mes y durante cuánto tiempo.',
     desc: 'Calcula tu prestación contributiva por desempleo: importe del primer semestre, del resto, topes según hijos y meses que te corresponden.',
     fuentes: [F.lgss, { t: 'SEPE: prestación contributiva', url: 'https://www.sepe.es/HomeSepe/prestaciones-desempleo/prestacion-contributiva.html' }],
     campos: [din('base', 'Base de cotización mensual media (últimos 180 días)', 1900, 'Tu bruto anual entre 12.'), num('cot', 'Días cotizados en los últimos 6 años', 1100, 'días'), num('hijos', 'Hijos a cargo menores de 26 años', 0), pct('parcial', 'Jornada que tenías', 100)],
@@ -462,7 +462,7 @@
   });
 
   T({
-    id: 'subsidio-desempleo', titulo: 'Subsidio por desempleo', corto: 'Si se te acabó el paro o no llegas a un año cotizado.',
+    id: 'subsidio-desempleo', prioridad: 1, titulo: 'Subsidio por desempleo', corto: 'Si se te acabó el paro o no llegas a un año cotizado.',
     desc: 'Comprueba si cumples el límite de rentas del subsidio por desempleo en 2027 y cuánto cobrarías cada mes.',
     fuentes: [F.lgss, F.subsidio],
     campos: [op('caso', 'Tu situación', 'agotado', [['agotado', 'He agotado el paro'], ['corto', 'Tengo entre 90 y 359 días cotizados'], ['m52', 'Tengo 52 años o más']]), num('cot', 'Meses cotizados (si no llegas al año)', 6, 'meses'), num('edad', 'Tu edad', 47, 'años'), din('propias', 'Tus ingresos al mes', 0), din('familia', 'Ingresos del resto de la familia', 900), num('personas', 'Personas en la unidad familiar, contigo', 3)],
@@ -474,7 +474,7 @@
       return salida(m52 ? 'Cobras al mes' : 'Cobras al mes al principio', m52 ? 480 : 570, [!m52 && ['Meses 7 a 12', 540], !m52 && ['Desde el mes 13', 480], ['Límite de rentas en 2027', lim], ['Media por persona en casa', media], meses && ['Duración aproximada', meses, 'entero', 'meses']],
         [m52 ? 'Desde los 52 años se cobra el 80 % del IPREM hasta la jubilación, y la Seguridad Social cotiza por ti. Hay que haber cotizado 15 años, 6 de ellos por desempleo.' : 'La cuantía es el 95 % del IPREM los seis primeros meses, el 90 % los seis siguientes y el 80 % después.', v.caso === 'agotado' && !cargas && v.edad < 45 && 'Con menos de 45 años y sin responsabilidades familiares, solo hay subsidio si el paro que agotaste duraba al menos 360 días.', 'La duración definitiva depende de tu edad, tus cargas y el paro que hayas agotado: la confirma el SEPE.', 'Hay seis meses para pedirlo.']);
     },
-    claves: [/subsidio/, /52 anos/], desdeTexto: h => ({ propias: h.montos[0] })
+    claves: [/subsidio/, /52 anos/], desdeTexto: h => ({ propias: h.montos.find(x => x > 60) })
   });
 
   /* RDL 46/2026 y orden de cotización: [retribución mensual hasta, base] */

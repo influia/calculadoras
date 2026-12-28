@@ -23,7 +23,7 @@
   const TIPO_IVA = op('iva', 'IVA', '21', [['21', '21 %'], ['10', '10 %'], ['4', '4 %'], ['0', 'Exento o fuera de España']]);
 
   N({
-    id: 'cuota-autonomos', prioridad: 8, titulo: 'Cuota de autónomos 2027', corto: 'Lo que pagas cada mes según lo que ganas.',
+    id: 'cuota-autonomos', prioridad: -3, titulo: 'Cuota de autónomos 2027', corto: 'Lo que pagas cada mes según lo que ganas.',
     desc: 'Calcula tu cuota de autónomos de 2027 por tramos de ingresos reales: base mínima, cuota mensual y total del año.',
     fuentes: [F.auto, F.lgss],
     campos: [din('ing', 'Ingresos al mes, sin IVA', 2200), din('gas', 'Gastos deducibles al mes, sin la cuota', 400), op('tipo', 'Eres', 'persona', [['persona', 'Autónomo persona física'], ['soc', 'Societario o familiar colaborador de sociedad']]), din('base', 'Base que quieres cotizar (opcional)', '', 'Si la dejas vacía se usa la mínima de tu tramo.')],
@@ -37,7 +37,7 @@
   });
 
   N({
-    id: 'tarifa-plana-autonomos', prioridad: 9, titulo: 'Tarifa plana de autónomos 2027', corto: '80 € al mes el primer año, y cuándo se puede alargar.',
+    id: 'tarifa-plana-autonomos', titulo: 'Tarifa plana de autónomos 2027', corto: '80 € al mes el primer año, y cuándo se puede alargar.',
     desc: 'Calcula cuánto ahorras con la tarifa plana de 80 € para nuevos autónomos en 2027 y si te corresponde el segundo año.',
     fuentes: [F.auto, F.lgss],
     campos: [din('r', 'Lo que esperas ganar al mes, ya sin gastos', 1100), siNo('dos', '¿Has sido autónomo en los últimos 2 años (3 si tuviste la tarifa)?')],
@@ -51,7 +51,7 @@
   });
 
   N({
-    id: 'neto-autonomo', prioridad: 9, titulo: 'Cuánto gana limpio un autónomo', corto: 'Ingresos menos gastos, cuota e IRPF de tu comunidad.',
+    id: 'neto-autonomo', prioridad: 1, titulo: 'Cuánto gana limpio un autónomo', corto: 'Ingresos menos gastos, cuota e IRPF de tu comunidad.',
     desc: 'Calcula lo que te queda al mes como autónomo en 2027 después de gastos, cuota de la Seguridad Social e IRPF.',
     fuentes: [F.auto, F.irpf, F.nov],
     campos: [COMUNIDAD(), din('ing', 'Ingresos al mes, sin IVA', 3000), din('gas', 'Gastos deducibles al mes, sin la cuota', 500), num('hijos', 'Hijos', 0)],
@@ -82,7 +82,7 @@
   });
 
   N({
-    id: 'factura-autonomo', prioridad: 7, titulo: 'Calculadora de factura con IVA e IRPF', corto: 'Base, IVA, retención y lo que vas a cobrar.',
+    id: 'factura-autonomo', prioridad: -1, titulo: 'Calculadora de factura con IVA e IRPF', corto: 'Base, IVA, retención y lo que vas a cobrar.',
     desc: 'Calcula el total de una factura de autónomo con IVA y retención de IRPF del 15 % o del 7 %, o saca la base desde el total.',
     fuentes: [F.iva, F.ret],
     campos: [op('modo', 'El importe que escribo es', 'base', [['base', 'La base (sin IVA)'], ['total', 'Lo que quiero cobrar']]), din('imp', 'Importe', 1000), TIPO_IVA, op('ret', 'Retención de IRPF', '15', [['15', '15 % (general)'], ['7', '7 % (los tres primeros años)'], ['2', '2 % (agrícolas y forestales)'], ['1', '1 % (algunas actividades en módulos)'], ['0', 'Sin retención (clientes particulares)']])],
@@ -96,7 +96,7 @@
   });
 
   N({
-    id: 'iva-trimestral-303', prioridad: 6, titulo: 'IVA del trimestre (modelo 303)', corto: 'Lo que has cobrado menos lo que has pagado.',
+    id: 'iva-trimestral-303', titulo: 'IVA del trimestre (modelo 303)', corto: 'Lo que has cobrado menos lo que has pagado.',
     desc: 'Calcula el resultado del modelo 303: IVA repercutido menos IVA soportado, con cuotas a compensar y las fechas de presentación.',
     fuentes: [F.iva, F.nov],
     campos: [din('v21', 'Facturado al 21 % (sin IVA)', 9000), din('v10', 'Facturado al 10 % (sin IVA)', 0), din('sop', 'IVA de tus gastos y compras', 620), din('comp', 'IVA a compensar de trimestres anteriores', 0)],
@@ -105,7 +105,7 @@
       return salida(q >= 0 ? 'A ingresar' : 'A compensar', Math.abs(q), [['IVA cobrado', r], ['IVA pagado', -(v.sop || 0)], v.comp > 0 && ['Compensación anterior', -v.comp]],
         [q >= 0 ? 'Aparta este dinero desde que cobras cada factura.' : 'Si sale negativo, se guarda para los trimestres siguientes. En el cuarto puedes pedir la devolución.', 'Se presenta del 1 al 20 de abril, julio y octubre, y del 1 al 30 de enero. Si domicilias, el plazo acaba unos días antes.', 'Con una facturación pequeña, de hasta 85.000 € al año, desde 2027 hay un régimen voluntario con una sola declaración anual.'], { barra: [['IVA pagado', v.sop || 0, COR.a], ['Diferencia', Math.max(0, q), COR.b]] });
     },
-    claves: [/303|iva.*trimestr|trimestr.*iva/], desdeTexto: h => ({ v21: h.montos[0], sop: h.montos[0] ? h.montos[1] || 0 : undefined })
+    claves: [/303|iva.*trimestr|trimestr.*iva/], desdeTexto: h => ({ v21: h.montos.find(x => x !== 303) })
   });
 
   N({
@@ -125,7 +125,7 @@
   const IS = { 2026: { micro: [19, 21], erd: 23 }, 2027: { micro: [17, 20], erd: 22 } };
   const sociedades = (b, ano, clase) => { const t = IS[ano]; return clase === 'micro' ? Math.min(b, 50000) * t.micro[0] / 100 + Math.max(0, b - 50000) * t.micro[1] / 100 : b * { erd: t.erd, general: 25, nueva: 15 }[clase] / 100; };
   N({
-    id: 'impuesto-sociedades', prioridad: 6, titulo: 'Impuesto sobre Sociedades', corto: 'Con los tipos rebajados para empresas pequeñas.',
+    id: 'impuesto-sociedades', titulo: 'Impuesto sobre Sociedades', corto: 'Con los tipos rebajados para empresas pequeñas.',
     desc: 'Calcula el Impuesto sobre Sociedades de 2026 y 2027 para microempresas, pymes, empresas nuevas y el tipo general del 25 %.',
     fuentes: [F.is, { t: 'Ley 27/2014 del Impuesto sobre Sociedades (BOE)', url: boe('BOE-A-2014-12328') }],
     campos: [din('b', 'Beneficio del año (base imponible)', 60000), op('clase', 'Tipo de empresa', 'micro', [['micro', 'Factura menos de 1 millón'], ['erd', 'Factura de 1 a 10 millones'], ['general', 'Factura 10 millones o más'], ['nueva', 'Empresa nueva (primer año con beneficio y el siguiente)']]), op('ano', 'Ejercicio', '2026', [['2026', '2026 (se presenta en julio de 2027)'], ['2027', '2027']]), din('perd', 'Pérdidas de años anteriores', 0)],

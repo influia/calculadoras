@@ -32,7 +32,7 @@
   const meses = v => entero(v.anos) * 12 + entero(v.mes);
 
   J({
-    id: 'edad-jubilacion', prioridad: 7, titulo: '¿Cuándo me puedo jubilar?', corto: 'Tu fecha de jubilación ordinaria y la primera anticipada.',
+    id: 'edad-jubilacion', titulo: '¿Cuándo me puedo jubilar?', corto: 'Tu fecha de jubilación ordinaria y la primera anticipada.',
     desc: 'Calcula tu edad de jubilación en España según tu fecha de nacimiento y tus años cotizados: ordinaria, anticipada voluntaria y forzosa.',
     fuentes: [F.lgss],
     campos: [dt('nace', 'Fecha de nacimiento', '1966-05-10'), ...COTIZADO, siNo('sigue', '¿Seguirás cotizando hasta entonces?', 'si')],
@@ -46,7 +46,7 @@
   });
 
   J({
-    id: 'pension-jubilacion', prioridad: 8, titulo: 'Calculadora de pensión de jubilación', corto: 'Cuánto cobrarás según tu base y tus años cotizados.',
+    id: 'pension-jubilacion', prioridad: -4, titulo: 'Calculadora de pensión de jubilación', corto: 'Cuánto cobrarás según tu base y tus años cotizados.',
     desc: 'Estima tu pensión de jubilación de 2027 con tu base reguladora, tus años cotizados y si adelantas o retrasas la jubilación.',
     fuentes: [F.lgss, F.cuantias, F.anticipada],
     campos: [din('base', 'Base reguladora mensual', 1800, 'Si no la sabes, calcúlala con la calculadora de base reguladora.'), num('anos', 'Años cotizados al jubilarte', 35, 'años'), num('mes', 'y meses', 0, 'meses'), op('conyuge', 'Situación, para la pensión mínima', 'sola', [['sola', 'Sin cónyuge'], ['conyuge', 'Con cónyuge a cargo'], ['no', 'Con cónyuge no a cargo']]), num('hijos', 'Hijos (complemento de brecha de género)', 0, '', 'Solo si te corresponde el complemento. Máximo 4.')],
@@ -84,7 +84,7 @@
   const coef = (tipo, adel, cot) => { const c = col(cot); if (tipo === 'vol') return VOL[adel][c]; if (adel <= 6) return FORZ1[adel - 1][c]; if (adel <= 21) return VOL[adel][c]; return [0.625, 7 / 12, 0.5417, 0.5][c] * adel; };
   P.coef = coef;
   J({
-    id: 'jubilacion-anticipada', prioridad: 7, titulo: 'Jubilación anticipada: cuánto pierdes', corto: 'El recorte mes a mes, voluntaria o por despido.',
+    id: 'jubilacion-anticipada', titulo: 'Jubilación anticipada: cuánto pierdes', corto: 'El recorte mes a mes, voluntaria o por despido.',
     desc: 'Calcula el recorte de tu pensión si te jubilas antes: hasta 24 meses por voluntad propia o 48 por despido, y cuándo lo recuperas.',
     fuentes: [F.lgss, F.anticipada],
     campos: [op('tipo', 'Tipo', 'vol', [['vol', 'Voluntaria'], ['forz', 'Por despido (no voluntaria)']]), num('adel', 'Meses que te adelantas', 12, 'meses'), num('anos', 'Años cotizados al jubilarte', 39, 'años'), num('mes', 'y meses', 0, 'meses'), din('base', 'Base reguladora mensual', 2000)],
@@ -127,7 +127,7 @@
   });
 
   J({
-    id: 'subida-pension', prioridad: 6, titulo: 'Subida de las pensiones 2027', corto: 'Tu pensión nueva con el 3,5 % y las mínimas.',
+    id: 'subida-pension', titulo: 'Subida de las pensiones 2027', corto: 'Tu pensión nueva con el 3,5 % y las mínimas.',
     desc: 'Calcula tu pensión de 2027 con la subida del 3,5 % y compara con la pensión mínima y la máxima.',
     fuentes: [F.subida, F.cuantias],
     campos: [din('p', 'Tu pensión bruta mensual en 2026', 1300), op('clase', 'Tipo de pensión', 'jub', [['jub', 'Jubilación desde los 65 años'], ['jub64', 'Jubilación con menos de 65'], ['viu', 'Viudedad'], ['otra', 'Otra pensión contributiva']]), op('conyuge', 'Situación', 'sola', [['sola', 'Sin cónyuge'], ['conyuge', 'Con cónyuge a cargo'], ['no', 'Con cónyuge no a cargo']])],

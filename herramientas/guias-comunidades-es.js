@@ -4,7 +4,7 @@
 module.exports = function (C) {
   const Z = C.zonas.es, U = C.paises.es.util, limpio = s => String(s).replace(/<[^>]+>/g, '');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const n = x => x.toLocaleString('es-ES', { maximumFractionDigits: 2 }), pc = x => n(x) + ' %', eur = x => C.fmt(x, 'dinero', 'es'), red = x => Math.round(x).toLocaleString('es-ES') + ' €';
+  const n = x => x.toLocaleString('es-ES', { maximumFractionDigits: 2 }), pc = x => n(x) + '\u00a0%', eur = x => C.fmt(x, 'dinero', 'es'), red = x => Math.round(x).toLocaleString('es-ES') + '\u00a0€';
   const tabla = (cab, l) => `<div class="tabla-ancha"><table><thead><tr>${cab.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${l.map(f => `<tr>${f.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const preguntas = faq => '<h2>Preguntas frecuentes</h2>' + faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   const lista = Z.lista.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];

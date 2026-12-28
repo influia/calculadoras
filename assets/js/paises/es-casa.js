@@ -35,7 +35,7 @@
   U.notaria = notaria; U.registro = registro;
 
   H({
-    id: 'gastos-compra-vivienda', prioridad: 7, titulo: 'Gastos de comprar una vivienda', corto: 'Impuestos, notaría, registro y gestoría en tu comunidad.',
+    id: 'gastos-compra-vivienda', prioridad: -1, titulo: 'Gastos de comprar una vivienda', corto: 'Impuestos, notaría, registro y gestoría en tu comunidad.',
     desc: 'Calcula todos los gastos de comprar un piso nuevo o de segunda mano en tu comunidad: ITP o IVA y AJD, notaría, registro y gestoría.',
     fuentes: [F.itp, F.not, F.reg],
     campos: [VARIAS(), din('p', 'Precio de la vivienda', 200000), op('t', 'La vivienda es', 'usada', [['usada', 'De segunda mano'], ['nueva', 'Nueva']]), din('ges', 'Gestoría', 350), din('tas', 'Tasación (si pides hipoteca)', 350), din('aho', 'Ahorros que tienes', 60000)],
@@ -88,7 +88,7 @@
   });
 
   H({
-    id: 'subida-alquiler', prioridad: 6, titulo: 'Subida del alquiler: cuánto te pueden subir', corto: 'Con el tope del 2 % hasta el final de 2027.',
+    id: 'subida-alquiler', titulo: 'Subida del alquiler: cuánto te pueden subir', corto: 'Con el tope del 2 % hasta el final de 2027.',
     desc: 'Calcula cuánto puede subir tu alquiler en 2027 según lo que diga tu contrato, con el tope del 2 %, el IRAV y el IPC.',
     fuentes: [F.irav, F.lau],
     campos: [din('alq', 'Alquiler actual al mes', 800), op('tipo', 'Qué dice tu contrato', 'ipc', [['ipc', 'Sube cada año con el IPC o un índice'], ['fijo', 'Sube un porcentaje fijo'], ['nada', 'No dice nada de subidas'], ['local', 'Es un local u oficina']]), pct('ipc', 'IPC o porcentaje del contrato', D.ipc12, 'IPC de noviembre de 2026: 4 %.'), pct('irav', 'IRAV del mes', D.irav, 'Noviembre de 2026: 2,32 %. Lo publica el INE.')],
@@ -98,7 +98,7 @@
       return salida('Nuevo alquiler', a, [['Subida máxima', s, 'pct'], ['Pagas más al mes', a - v.alq], ['Pagas más al año', (a - v.alq) * 12], v.tipo !== 'local' && v.ipc > s && ['Con el IPC completo sería', v.alq * (1 + v.ipc / 100)]],
         [v.tipo === 'nada' ? 'Si el contrato, firmado desde abril de 2015, no habla de actualizar la renta, no te la pueden subir mientras dure.' : v.tipo === 'local' ? 'En locales y oficinas no hay tope: se aplica lo pactado.' : 'Entre el 8 de octubre de 2026 y el 31 de diciembre de 2027 la subida anual no puede pasar del 2 %, salvo que firméis un acuerdo nuevo.', 'Solo puede subir una vez al año y te lo tienen que avisar por escrito con un mes de antelación.', 'Al terminar el contrato y firmar otro, esta regla ya no se aplica.']);
     },
-    claves: [/(sub|actualiz).*alquiler|alquiler.*(sub|actualiz)|\birav\b/], desdeTexto: h => ({ alq: h.montos[0] })
+    claves: [/(sub(e|ir|ida|en)\b|actualiz).*alquiler|alquiler.*(sub|actualiz)|\birav\b/], desdeTexto: h => ({ alq: h.montos[0] })
   });
 
   H({
@@ -158,7 +158,7 @@
   });
 
   H({
-    id: 'factura-luz', prioridad: 6, titulo: 'Calculadora de la factura de la luz', corto: 'Potencia, consumo e impuestos, línea a línea.',
+    id: 'factura-luz', titulo: 'Calculadora de la factura de la luz', corto: 'Potencia, consumo e impuestos, línea a línea.',
     desc: 'Calcula tu factura de la luz con tu potencia, tu consumo y los precios de tu tarifa, y lo que ahorras bajando la potencia.',
     fuentes: [F.cnmc],
     campos: [num('kwh', 'Consumo del mes', 250, 'kWh'), din('pk', 'Precio de la energía por kWh', 0.15, 'Cópialo de tu factura.'), num('kw', 'Potencia contratada', 4.6, 'kW'), din('pp', 'Precio de la potencia por kW y día', 0.09, 'Suma de punta y valle.'), num('dias', 'Días facturados', 30, 'días'), din('alq', 'Alquiler del contador', 0.81), pct('ie', 'Impuesto eléctrico', 5.11, 'Copia el de tu factura: ha cambiado varias veces.'), op('iva', 'IVA de tu factura', '21', [['21', '21 %'], ['10', '10 %'], ['5', '5 %']])],
@@ -226,7 +226,7 @@
   /* Anexo IV de la Ley de Tráfico: velocidad a partir de la que empieza cada tramo de multa */
   const MULTAS = { 20: [21, 41, 51, 61, 71], 30: [31, 51, 61, 71, 81], 40: [41, 61, 71, 81, 91], 50: [51, 71, 81, 91, 101], 60: [61, 91, 111, 121, 131], 70: [71, 101, 121, 131, 141], 80: [81, 111, 131, 141, 151], 90: [91, 121, 141, 151, 161], 100: [101, 131, 151, 161, 171], 110: [111, 141, 161, 171, 181], 120: [121, 151, 171, 181, 191] };
   H({
-    id: 'multa-velocidad', prioridad: 6, titulo: 'Multa por exceso de velocidad', corto: 'Euros, puntos y descuento según el límite.',
+    id: 'multa-velocidad', titulo: 'Multa por exceso de velocidad', corto: 'Euros, puntos y descuento según el límite.',
     desc: 'Calcula la multa y los puntos por exceso de velocidad según el límite de la vía, con el margen del radar y el pago con descuento.',
     fuentes: [F.traf],
     campos: [op('lim', 'Límite de la vía', '120', Object.keys(MULTAS).map(k => [k, k + ' km/h'])), num('v', 'Velocidad que marcó el radar', 142, 'km/h'), op('r', 'Tipo de radar', 'fijo', [['fijo', 'Fijo'], ['movil', 'Móvil'], ['ya', 'La velocidad ya está corregida (la de la multa)']])],
@@ -268,7 +268,7 @@
   const nota = id => Z.por[id].notaFiestas || '';
 
   T({
-    id: 'dias-habiles', prioridad: 6, titulo: 'Calculadora de días hábiles', corto: 'Cuándo vence un plazo, sin sábados, domingos ni festivos.',
+    id: 'dias-habiles', titulo: 'Calculadora de días hábiles', corto: 'Cuándo vence un plazo, sin sábados, domingos ni festivos.',
     desc: 'Suma días hábiles a una fecha para saber cuándo acaba un plazo de Hacienda, un recurso o un trámite, con los festivos de tu comunidad.',
     fuentes: [F.lpac, F.fest],
     campos: [VARIAS(), dt('a', 'Fecha de la notificación', '2027-01-11'), num('n', 'Días de plazo', 10, 'días'), op('t', 'Los días son', 'habiles', [['habiles', 'Hábiles (administración)'], ['naturales', 'Naturales (todos cuentan)']])],
@@ -313,7 +313,7 @@
   });
 
   T({
-    id: 'edad-exacta', titulo: 'Calculadora de edad', corto: 'Años, meses y días, y tu próximo cumpleaños.',
+    id: 'edad-exacta', prioridad: -2, titulo: 'Calculadora de edad', corto: 'Años, meses y días, y tu próximo cumpleaños.',
     desc: 'Calcula tu edad exacta en una fecha y cuándo cumples 18, 65 o 67 años.',
     fuentes: [F.cc],
     campos: [dt('n', 'Fecha de nacimiento', '1990-06-15'), dt('f', 'Edad en esta fecha', '2027-01-01'), num('c', 'Avísame cuándo cumplo', 67, 'años')],
@@ -358,7 +358,7 @@
   const A = d => U.R(Object.assign({ cat: 'utiles' }, d));
   const RG = 10045 / 12;
   A({
-    id: 'ingreso-minimo-vital', prioridad: 7, titulo: 'Calculadora del ingreso mínimo vital 2027', corto: 'Cuánto te corresponde según tu familia y tus ingresos.',
+    id: 'ingreso-minimo-vital', titulo: 'Calculadora del ingreso mínimo vital 2027', corto: 'Cuánto te corresponde según tu familia y tus ingresos.',
     desc: 'Calcula el ingreso mínimo vital de 2027 según las personas que vivís en casa, los ingresos y el complemento por hijos.',
     fuentes: [F.imv, F.pnc],
     campos: [num('ad', 'Adultos en casa', 2), num('me', 'Menores de edad en casa', 1), siNo('mono', '¿Es una familia monoparental?'), din('ing', 'Ingresos de todos al mes', 500, 'Los netos del año pasado, entre 12.'), num('h3', 'Menores de 3 años', 0), num('h6', 'De 3 a 5 años', 1), num('h18', 'De 6 a 17 años', 0)],
@@ -372,7 +372,7 @@
   });
 
   A({
-    id: 'bono-social-luz', prioridad: 7, titulo: 'Bono social de la luz 2027', corto: 'Si te corresponde y cuánto te descuentan.',
+    id: 'bono-social-luz', titulo: 'Bono social de la luz 2027', corto: 'Si te corresponde y cuánto te descuentan.',
     desc: 'Comprueba si puedes pedir el bono social eléctrico en 2027 según tu renta y tu familia, y cuánto ahorras al mes.',
     fuentes: [F.bono, F.rdBono],
     campos: [din('r', 'Renta anual de todos en casa', 14000, 'La base imponible de la última declaración.'), num('ad', 'Adultos', 2), num('me', 'Menores de edad', 1), siNo('mono', '¿Familia monoparental?'), siNo('fn', '¿Familia numerosa?'), siNo('esp', '¿Alguien con discapacidad desde el 33 %, dependencia o víctima de violencia?'), siNo('pen', '¿Todos sois pensionistas con pensión mínima?'), din('luz', 'Lo que pagas de luz al mes (energía y potencia)', 45), op('f', 'Descuentos de', 'feb', [['ene', 'Enero de 2027'], ['feb', 'Febrero de 2027 en adelante']])],
