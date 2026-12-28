@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -66,6 +66,12 @@ Correr el generador. En diciembre, cargar el `CALENDARIO` del año siguiente. Si
 Las leyes impositivas provinciales cambian cada enero. Revisar `ar-provincias-datos.js` provincia por provincia,
 cambiar la ley citada y correr el generador. Si un valor no se puede confirmar, sacar el campo: la calculadora
 de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha visible es `revisado` (o la de `registrar`).
+
+### México
+
+Datos y cuentas compartidas en `assets/js/paises/mx.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `mx-trabajo.js`, `mx-imss.js`, `mx-impuestos.js`, `mx-finanzas.js`, `mx-vida.js` y `mx-estados.js`; lo que cambia por estado, en `mx-estados-datos.js`. Guías: `herramientas/guias-mexico.js`. Textos en "tú", con portada propia (`mx/index.html`) que suma las generales. No hay una página por estado: casi todo es federal y quedarían 32 páginas iguales. Un dato sin confirmar en dos fuentes va en `null`.
+
+En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el empleo, montos de Bienestar y becas, ISAI de la CDMX, ISN, hospedaje y tenencia, y si se publicó en el DOF el IVA de 8% de la frontera. Cada mes: Cetes, UDI y precios de CFE.
 
 ### Brasil
 
