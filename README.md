@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México y Brasil (en portugués).
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -76,6 +76,14 @@ En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el e
 ### Brasil
 
 En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-desemprego y límite del abono en `br.js`; unidades fiscales, IPVA e ITCMD en `br-estados-dados.js`. Durante el año: Selic, CDI, poupança, IPCA e IGP-M (`D`). En marzo de 2027 empieza la CBS y sale PIS/Cofins. Las guías están en `herramientas/guias-brasil.js` y `guias-estados-br.js`. Brasil tiene portada propia (`br/index.html`) y no se mezcla con las calculadoras generales ni con los listados en español.
+
+### España
+
+`assets/js/paises/es.js` tiene las cifras oficiales (`D`), las fuentes (`F`) y las cuentas compartidas; siguen `es-pensiones.js`, `es-impuestos.js`, `es-negocios.js`, `es-finanzas.js` y `es-casa.js`. Por comunidad: `es-comunidades-datos.js` (escalas, ITP, herencias, festivos), `es-comunidades.js` y `es-comunidades-ui.js`. Los textos de la interfaz están en `idioma-es-es.js`, las guías en `herramientas/guias-espana.js` y `guias-comunidades-es.js`, y las páginas las arma `herramientas/espana.js`. Va en español de España (tuteo), con portada propia (`es/index.html`), sin mezclarse con las generales. No lleva el código de anuncios hasta activar en AdSense el mensaje de consentimiento que exige la UE.
+
+En enero: orden de cotización 2027 (bases, MEI y tramos de empleada de hogar), leyes autonómicas de 2027 (Aragón, Castilla y León, Galicia y Navarra), interés de demora comercial del semestre y complemento de infancia del IMV. En febrero: descuento del bono social. En junio: herencias entre hermanos en la Comunidad Valenciana. Cada mes: euríbor, IPC e IRAV.
+
+`claves` con `prioridad`: en España las calculadoras generales (sueldo neto, Renta, hipoteca) llevan prioridad negativa para que gane la más específica.
 
 ### Bolivia
 
