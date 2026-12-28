@@ -1,0 +1,16 @@
+[
+  {"id": "semana", "nombre": "Compra de la semana", "productos": [
+    ["7793704000928", 1, "yerba"], ["7790742363008", 4, "leche"], ["7790070012050", 1, "aceite"], ["7791120031557", 1, "arroz"],
+    ["7790070336149", 2, "fideos"], ["7792540250450", 1, "azúcar"], ["7792180004871", 1, "harina"], ["7793940054006", 1, "manteca"],
+    ["7794990879656", 1, "queso crema"], ["7790742625304", 1, "dulce de leche"], ["7790580146115", 2, "puré de tomate"],
+    ["7790072001014", 1, "sal"], ["7791866001364", 1, "mayonesa"], ["7790895000997", 1, "gaseosa"], ["7790250015840", 1, "papel higiénico"],
+    ["7790132098459", 1, "lavandina"], ["7790990003039", 1, "detergente"], ["7509546687292", 1, "crema dental"]]},
+  {"id": "desayuno", "nombre": "Desayuno y merienda", "productos": [
+    ["7793704000911", 1, "yerba"], ["7790550000157", 1, "café"], ["7790742363008", 2, "leche"], ["7793940054006", 1, "manteca"],
+    ["7790742625304", 1, "dulce de leche"], ["7790580132170", 1, "mermelada"], ["7622201735906", 1, "galletitas"], ["7795735000335", 2, "bizcochos"]]},
+  {"id": "limpieza", "nombre": "Limpieza", "productos": [
+    ["7790132098459", 2, "lavandina"], ["7790990003039", 1, "detergente"], ["7790250056881", 1, "rollo de cocina"], ["7790250015840", 1, "papel higiénico"],
+    ["7791130683661", 1, "limpiador"], ["7791290793446", 1, "jabón en polvo"], ["7793253004231", 1, "desodorante de ambientes"]]},
+  {"id": "higiene", "nombre": "Higiene personal", "productos": [
+    ["7791293045740", 1, "shampoo"], ["7791293050836", 1, "jabón"], ["7509546687292", 1, "crema dental"], ["7791293043791", 1, "desodorante"], ["7891024183120", 1, "hilo dental"]]}
+]

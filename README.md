@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia y Brasil (en portugués).
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -18,6 +18,7 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
 - `assets/js/paises/ar-dolar.js`: precios, historia y calculadoras del dólar. `assets/js/dolar-ui.js` arma la página `ar/dolar.html` y `herramientas/dolar.js` tiene su texto fijo y las noticias (`NOTICIAS`, escritas por nosotros con enlace a la fuente).
 - `assets/js/paises/ar-rendimientos.js`: "Dónde rinde más tu plata", con las tasas del día. Su texto y su gráfico están en `herramientas/guia-donde-rinde.js`. Una vez por mes, cuando sale la inflación, correr `node herramientas/actualizar-rendimiento-mp.js` y el generador.
+- `ar/changuito.html`: comparador de supermercados. `herramientas/changuito.py` resume cada día la base SEPA y `.github/workflows/changuito.yml` deja el resultado en la rama `datos` (un solo commit que se pisa). `assets/js/changuito-ui.js` arma la página, `herramientas/changuito-pagina.js` tiene el texto fijo y `herramientas/changuito-canastas.json` las listas armadas.
 - `assets/js/paises/ar-anses.js`: calendario y montos de ANSES. `assets/js/anses-ui.js` arma `ar/cuando-cobro.html` y `herramientas/anses.js` tiene su texto fijo.
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
@@ -38,6 +39,11 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 `herramientas/articulos.js` tiene los artículos (`ARTICULOS`) y los cambios del sitio (`NOVEDADES`), del más nuevo al más viejo.
 Los números salen de las mismas calculadoras. Después de sumar uno: `node herramientas/generar-imagenes.js`
 (crea la portada, necesita Playwright) y `node herramientas/generar-paginas.js`. Si se corrige un artículo, agregarle `actualizado`.
+
+## Franja de noticias de la portada
+
+`Calc.zocalo` (en `core.js`) mezcla el dólar del momento, los próximos vencimientos, los avisos del país (`datos.avisos`, por ahora el de ANSES),
+las `NOTICIAS` de `herramientas/dolar.js` y los tres últimos artículos. Las noticias dejan de mostrarse a los 30 días. No copiar titulares de los diarios.
 
 ## Agregar un país
 
@@ -62,9 +68,35 @@ Las leyes impositivas provinciales cambian cada enero. Revisar `ar-provincias-da
 cambiar la ley citada y correr el generador. Si un valor no se puede confirmar, sacar el campo: la calculadora
 de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha visible es `revisado` (o la de `registrar`).
 
+### México
+
+Datos y cuentas compartidas en `assets/js/paises/mx.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `mx-trabajo.js`, `mx-imss.js`, `mx-impuestos.js`, `mx-finanzas.js`, `mx-vida.js` y `mx-estados.js`; lo que cambia por estado, en `mx-estados-datos.js`. Guías: `herramientas/guias-mexico.js`. Textos en "tú", con portada propia (`mx/index.html`) que suma las generales. No hay una página por estado: casi todo es federal y quedarían 32 páginas iguales. Un dato sin confirmar en dos fuentes va en `null`.
+
+En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el empleo, montos de Bienestar y becas, ISAI de la CDMX, ISN, hospedaje y tenencia, y si se publicó en el DOF el IVA de 8% de la frontera. Cada mes: Cetes, UDI y precios de CFE.
+
 ### Brasil
 
 En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-desemprego y límite del abono en `br.js`; unidades fiscales, IPVA e ITCMD en `br-estados-dados.js`. Durante el año: Selic, CDI, poupança, IPCA e IGP-M (`D`). En marzo de 2027 empieza la CBS y sale PIS/Cofins. Las guías están en `herramientas/guias-brasil.js` y `guias-estados-br.js`. Brasil tiene portada propia (`br/index.html`) y no se mezcla con las calculadoras generales ni con los listados en español.
+
+### España
+
+`assets/js/paises/es.js` tiene las cifras oficiales (`D`), las fuentes (`F`) y las cuentas compartidas; siguen `es-pensiones.js`, `es-impuestos.js`, `es-negocios.js`, `es-finanzas.js` y `es-casa.js`. Por comunidad: `es-comunidades-datos.js` (escalas, ITP, herencias, festivos), `es-comunidades.js` y `es-comunidades-ui.js`. Los textos de la interfaz están en `idioma-es-es.js`, las guías en `herramientas/guias-espana.js` y `guias-comunidades-es.js`, y las páginas las arma `herramientas/espana.js`. Va en español de España (tuteo), con portada propia (`es/index.html`), sin mezclarse con las generales. No lleva el código de anuncios hasta activar en AdSense el mensaje de consentimiento que exige la UE.
+
+En enero: orden de cotización 2027 (bases, MEI y tramos de empleada de hogar), leyes autonómicas de 2027 (Aragón, Castilla y León, Galicia y Navarra), interés de demora comercial del semestre y complemento de infancia del IMV. En febrero: descuento del bono social. En junio: herencias entre hermanos en la Comunidad Valenciana. Cada mes: euríbor, IPC e IRAV.
+
+`claves` con `prioridad`: en España las calculadoras generales (sueldo neto, Renta, hipoteca) llevan prioridad negativa para que gane la más específica.
+
+### Chile
+
+Datos y cuentas compartidas en `assets/js/paises/cl.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cl-trabajo.js`, `cl-pension.js`, `cl-impuestos.js`, `cl-negocios.js`, `cl-finanzas.js`, `cl-vida.js` y `cl-regiones.js`; lo que cambia por región, en `cl-regiones-datos.js`. Páginas: `herramientas/chile.js`; guías: `herramientas/guias-chile.js`. Textos en "tú", con portada propia (`cl/index.html`) que suma las generales. No hay una página por región: casi todo es nacional. El mapa (`cl-mapa.js`) va cortado en tres tramos porque el país es muy largo.
+
+En enero: ingreso mínimo (decreto, a más tardar el 15), asignación familiar y SUF, contribuciones del primer semestre, interés penal del F29. En febrero: PGU y topes imponibles (90 UF y 135,2 UF). En marzo: topes del Fondo de Cesantía Solidario. En agosto: aporte del empleador (4,25%). Cada mes: UTM, UF (`ufDia` cubre del 10/12/2026 al 9/1/2027), IPC, tasa máxima convencional y tasa hipotecaria.
+
+### Uruguay
+
+Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `uy-trabajo.js`, `uy-bps.js`, `uy-impuestos.js`, `uy-negocios.js`, `uy-finanzas.js`, `uy-casa.js` y `uy-departamentos.js`, que también tiene los datos de los 19 departamentos. Guías: `herramientas/guias-uruguay.js`; páginas: `herramientas/uruguay.js`. Portada propia (`uy/index.html`) que suma las generales, y un solo mapa sin una página por departamento. Un dato sin confirmar va en `null`.
+
+En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y literal E, topes de seguro de paro y enfermedad, pasividades, tarifas de UTE y OSE, y el coeficiente de alquileres. En julio: salario mínimo (`D.smJulio`) y servicio doméstico. Cada mes: UI, UR, combustibles, letras del BCU y coeficiente de alquileres.
 
 ### Bolivia
 

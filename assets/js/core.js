@@ -5,14 +5,16 @@
   'use strict';
 
   /* ---------- Países ---------- */
+  const PEGADO = ['pt', 'mx', 'cl']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
-    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o billetera paga más hoy para tu monto, y si le ganás a la inflación.' }, { url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }] },
-    { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: false },
-    { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: false },
+    { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o billetera paga más hoy para tu monto, y si le ganás a la inflación.' }, { url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
+    /* Comparte las calculadoras generales, pero tiene página de inicio y textos propios (mx.js) */
+    { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: true, idioma: 'mx', inicio: 'mx/index.html', zonas: { url: 'mx/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true } },
+    { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
-    { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: false },
+    { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true } },
     { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: false },
-    { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: false },
+    { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: false },
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: false },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
@@ -36,7 +38,7 @@
     utiles: { nombre: 'Útiles', color: '#c9d1f5' }
   };
 
-  /* Textos de la interfaz. Los de otros idiomas se cargan aparte (idioma-pt.js) */
+  /* Textos de la interfaz. Los de otros idiomas se cargan aparte (idioma-pt.js, idioma-es-es.js) */
   const ES = {
     locale: 'es-AR', inicio: 'Inicio', pais: 'País', prontito: 'muy pronto', principal: 'Principal',
     menu: z => [['calculadoras.html', 'Calculadoras'], ...(z ? [[z.url, z.nombre]] : []), ['articulos/index.html', 'Artículos'], ['perfil.html', 'Mi perfil']],
@@ -64,6 +66,7 @@
     tablero: 'Tu tablero', segunPerfil: 'Armado según tu perfil', cambiarPerfil: 'Cambiar perfil',
     armarPerfil: '<a href="perfil.html">Armá tu perfil</a> y te mostramos solo lo que te sirve, con tus próximos vencimientos.',
     preguntale: 'Preguntale a la calculadora', calcular: 'Calcular', buscar: (n, z) => `Buscar entre las ${n} calculadoras generales${z ? ` (y ${z})` : ''}`, buscarEj: 'Ej.: IMC, indemnización, regla de tres, pintura…',
+    zocalo: { hoy: 'Hoy', nombre: 'Noticias y fechas', pausar: 'Pausar', seguir: 'Seguir', hasta: f => `hasta el ${f}`, brecha: p => `El blue está ${p} % arriba del oficial` },
     sinResultados: 'No hay calculadoras con ese nombre. Probá con otra palabra.', mostrando: p => `Mostrando calculadoras para ${p}. Las de finanzas personales sirven en cualquier país.`,
     noEntendi: t => `No entendí bien. Probá nombrando el tema: ${t}…`, teLlevo: 'Te llevo a: ', verZona: n => `Ver las calculadoras de ${n}`,
     ejemplos: ['préstamo de 1 millón en 12 cuotas al 60%', 'ahorro 100 mil por mes durante 5 años al 30%'], temas: 'IVA, sueldo, préstamo, plazo fijo', cadaMes: 'Cada mes',
@@ -84,7 +87,9 @@
     idioma() { return Calc.pais().idioma || 'es'; },
     get t() { return Calc.textos[Calc.idioma()] || ES; },
     nombreCat(cat) { return (Calc.t.cats || {})[cat] || (CATEGORIAS[cat] || CATEGORIAS.utiles).nombre; },
-    clavePerfil() { return Calc.pais().portada ? 'perfil:' + Calc.paisActual() : 'perfil'; },
+    /* Página de inicio propia del país, si tiene */
+    inicio() { return Calc.pais().portada || Calc.pais().inicio; },
+    clavePerfil() { return Calc.inicio() ? 'perfil:' + Calc.paisActual() : 'perfil'; },
     bienvenida() { return Calc.t.bienvenida || Calc.BIENVENIDA; },
 
     paisActual() { if (Calc._paisPagina && PAISES.some(p => p.id === Calc._paisPagina && p.portada)) return Calc._paisPagina; const id = leer('pais', 'ar'); return PAISES.some(p => p.id === id && p.activo && !p.portada) ? id : 'ar'; },
@@ -107,19 +112,21 @@
       if (n == null || (typeof n === 'number' && !isFinite(n))) return '—';
       const p = Calc.pais(paisId);
       if (f === 'texto') return esc(n);
-      if (f === 'pct') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 }) + (p.idioma === 'pt' ? '%' : ' %');
+      if (f === 'pct') return n.toLocaleString(p.locale, { maximumFractionDigits: 2 }) + (PEGADO.includes(p.idioma) ? '%' : ' %');
       if (f === 'num') return n.toLocaleString(p.locale, { maximumFractionDigits: Math.abs(n) < 1 && n !== 0 ? 6 : 2 });
       if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const dec = Math.abs(n) >= 100000 ? 0 : 2;
+      if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%]/g, '').replace(/^(US|Bs\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€]/g, '').replace(/^(US|Bs\.?|R(?=\d))/i, '');
       if (!s) return NaN;
+      if (Calc.paisActual() === 'mx') return parseFloat(s.replace(/,/g, ''));
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
       else if ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
       return parseFloat(s);
@@ -134,13 +141,13 @@
     },
     cabecera(raiz) {
       Calc._raiz = raiz;
-      const t = Calc.t, { zonas, destacado } = Calc.pais();
+      const t = Calc.t, { zonas, destacado, secciones = [] } = Calc.pais();
       const enMenu = [...PAISES].sort((a, b) => b.activo - a.activo); // primero los países activos
       const opciones = enMenu.map(p => `<option value="${p.id}" ${p.id === Calc.paisActual() ? 'selected' : ''} ${p.activo ? '' : 'disabled'}>${p.nombre}${p.activo ? '' : ` (${t.prontito})`}</option>`).join('');
       return `<header class="cabecera"><div class="envoltura">
-        <a class="marca" href="${raiz}${Calc.pais().portada || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
+        <a class="marca" href="${raiz}${Calc.inicio() || 'index.html'}"><i><b></b><b></b><b></b><b></b></i>Todacuenta</a>
         <nav class="nav" aria-label="${t.principal}">
-          ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
+          ${destacado ? `<a class="boton-dolar" href="${raiz}${destacado.url}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M15.6 8.9c-.5-1.2-1.8-1.9-3.6-1.9-2 0-3.5.9-3.5 2.4 0 3.4 7.2 1.7 7.2 5.1 0 1.6-1.6 2.6-3.7 2.6-1.9 0-3.3-.8-3.8-2.1M12 5v14" fill="none" stroke="#14713d" stroke-width="2" stroke-linecap="round"/></svg>${destacado.nombre}</a>` : ''}${secciones.filter(s => s.boton).map(s => `<a class="boton-super" href="${raiz}${s.url}"><img src="${raiz}${s.icono}" alt="" width="34" height="26">${s.boton}</a>`).join('')}${t.menu(zonas).map(([u, n]) => `<a href="${raiz}${u}">${n}</a>`).join('\n          ')}
         </nav>
         <label class="pais-btn"><span class="aviso">${t.pais}</span>
           <select id="pais-cab" aria-label="${t.pais}" style="min-height:40px;width:auto">${opciones}</select></label>
@@ -161,7 +168,7 @@
         const propia = Calc.pais(s.value).portada;
         Calc.elegirPais(s.value);
         if (propia) { location.href = (Calc._raiz || './') + propia; return; }
-        if (Calc._paisPagina && Calc._paisPagina !== s.value) location.href = (Calc._raiz || './') + 'index.html';
+        if (Calc._paisPagina && Calc._paisPagina !== s.value) location.href = (Calc._raiz || './') + (Calc.pais(s.value).inicio || 'index.html');
         else location.reload();
       });
     },
@@ -179,7 +186,7 @@
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(lista => {
           const v = {};
-          lista.forEach(d => { const casa = d && (d.casa || d.moeda), venta = d && (d.venta || d.venda); if (casa && venta) v[casa] = { venta: +venta, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
+          lista.forEach(d => { const casa = d && (d.casa || d.moeda || d.moneda), venta = d && (d.venta || d.venda); if (casa && venta) v[casa] = { venta: +venta, compra: +d.compra || undefined, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
           guardar(Calc.claveDolar(paisId), { t: Date.now(), v });
           return v;
         })
@@ -189,6 +196,7 @@
 
     /* Portada: carga solo los archivos del país elegido (y los generales), en orden, y después la arma */
     abrirPortada(porPais, generales) {
+      if (Calc.inicio()) { location.replace('./' + Calc.inicio()); return; }
       const archivos = (porPais[Calc.paisActual()] || porPais.ar).concat(generales);
       archivos.forEach((f, i) => {
         const s = document.createElement('script');
@@ -206,7 +214,7 @@
       const def = Calc.defs[clave];
       if (!def) { body.innerHTML = `<p>${Calc.t.noEsta}</p>`; return; }
       if (def.pais !== 'general') Calc.fijarPais(def.pais);
-      const T = Calc.t, inicio = Calc.pais().portada || 'index.html';
+      const T = Calc.t, inicio = Calc.inicio() || 'index.html';
       const paisId = def.pais === 'general' ? Calc.paisActual() : def.pais;
       const pais = Calc.pais(paisId);
       const cat = CATEGORIAS[def.cat] || CATEGORIAS.utiles;
@@ -350,7 +358,7 @@
         const d = b.principal.v - a.principal.v;
         const f = a.principal.f || 'dinero';
         const pct = a.principal.v ? (d / Math.abs(a.principal.v)) * 100 : null;
-        const variacion = pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString(T.locale, { maximumFractionDigits: 1 })}${pais.idioma === 'pt' ? '' : ' '}%)` : '';
+        const variacion = pct != null && f !== 'pct' ? ` (${d > 0 ? '+' : '−'}${Math.abs(pct).toLocaleString(T.locale, { maximumFractionDigits: 1 })}${PEGADO.includes(pais.idioma) ? '' : ' '}%)` : '';
         caja.innerHTML = `<div class="diferencia">${d === 0 ? T.iguales : T.diferencia(a.principal.l.replace(/ ·.*/, ''), mostrar(Math.abs(d), f) + (a.principal.u ? ' ' + a.principal.u : ''), d > 0, variacion)}</div>`;
       }
 
@@ -485,6 +493,41 @@
       return { def: d, valores };
     },
 
+    /* ---------- Franja de noticias de la portada ----------
+       Junta el dólar del momento, los avisos del país (datos.avisos), los próximos vencimientos y las noticias y
+       artículos que el generador deja en #zocalo. Lo que tiene fecha se va solo: noticias a los 30 días, avisos al pasar. */
+    zocalo(raiz, fijas) {
+      const paisId = Calc.paisActual(), datos = Calc.paises[paisId] || {}, T = Calc.t.zocalo, caja = document.getElementById('zocalo');
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const dia = f => f.toLocaleDateString(Calc.t.locale, { day: 'numeric', month: 'long' });
+      const vencen = [...new Map(Calc.proximosVencimientos(paisId, Object.keys(datos.perfiles || {})).filter(v => v.fecha && v.fecha - hoy <= 31 * 864e5).map(v => [v.titulo, v])).values()];
+      const fechas = [...(datos.avisos ? datos.avisos(hoy) : []), ...vencen.slice(0, 4).map(v => ({ texto: `${v.titulo}: ${T.hasta(dia(v.fecha))}`, url: (Calc.inicio() ? paisId + '/' : '') + 'perfil.html' }))]
+        .map(a => `<a href="${raiz}${a.url}">${a.texto}</a>`);
+      const noticias = fijas.filter(a => !a.dataset.fecha || hoy - new Date(a.dataset.fecha + 'T00:00') <= 30 * 864e5).map(a => a.outerHTML);
+      const pintar = c => {
+        const dolar = c ? datos.dolar.tipos.filter(([k]) => c[k]).map(([k, n]) => `${n}: <strong>${Calc.fmt(c[k].venta, 'dinero', paisId)}</strong>`) : [];
+        if (c && c.blue && c.oficial && c.blue.venta > c.oficial.venta) dolar.push(T.brecha(((c.blue.venta / c.oficial.venta - 1) * 100).toLocaleString(Calc.t.locale, { maximumFractionDigits: 1 })));
+        const precios = dolar.map(t => Calc.pais().destacado ? `<a href="${raiz}${Calc.pais().destacado.url}">${t}</a>` : `<span>${t}</span>`);
+        /* Mezcla los tres grupos para que no pasen todos los precios juntos */
+        const items = [];
+        for (let i = 0; i < Math.max(precios.length, fechas.length, noticias.length); i++) items.push(...[precios[i], noticias[i], fechas[i]].filter(Boolean));
+        caja.hidden = items.length < 3;
+        if (caja.hidden) return;
+        const lista = items.map(t => `<li>${t}</li>`).join('');
+        caja.innerHTML = `<b>${T.hoy}</b><div class="zocalo-vista"><div class="zocalo-cinta"><ul>${lista}</ul></div></div><button type="button" aria-label="${caja.classList.contains('quieta') ? T.seguir : T.pausar}"></button>`;
+        const cinta = caja.querySelector('.zocalo-cinta'), boton = caja.querySelector('button');
+        /* Copias suficientes para que nunca quede un hueco, aunque haya pocas noticias o la pantalla sea ancha */
+        const ancho = cinta.firstChild.offsetWidth;
+        cinta.insertAdjacentHTML('beforeend', `<ul aria-hidden="true" inert>${lista}</ul>`.repeat(Math.ceil(Math.max(screen.width, innerWidth) / ancho)));
+        cinta.style.setProperty('--paso', -ancho + 'px');
+        /* Juan pidió que se mueva siempre. Si el sistema tiene las animaciones apagadas, va más lento, y el botón la frena */
+        cinta.style.animationDuration = Math.round(ancho / (matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 55)) + 's';
+        boton.addEventListener('click', () => boton.setAttribute('aria-label', caja.classList.toggle('quieta') ? T.seguir : T.pausar));
+      };
+      pintar(null);
+      if (datos.dolar) Calc.cargarDolar(paisId).then(c => { if (c) pintar(c); });
+    },
+
     /* ---------- Portada ---------- */
     /* Encabezado de cada desplegable: lo usan la portada y el HTML fijo del generador */
     tituloGrupo(cat, n) {
@@ -519,9 +562,10 @@
       }
 
       const accesos = [...(pais.destacado ? [{ ...pais.destacado, vivo: true }] : []), ...(pais.secciones || [])]
-        .map(s => `<a class="tarjeta" href="${raiz}${s.url}"><h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
+        .map(s => `<a class="tarjeta${s.dibujo ? ' con-dibujo' : ''}" href="${raiz}${s.url}">${s.dibujo ? `<img src="${raiz}${s.dibujo}" alt="" width="160" height="113">` : ''}<h2>${s.titulo}</h2><p${s.vivo ? ' id="destacado-vivo"' : ''}>${s.texto}</p></a>`).join('');
       const articulos = (document.getElementById('articulos') || { outerHTML: '' }).outerHTML;
 
+      const fijas = paisId === 'ar' ? [...document.querySelectorAll('#zocalo a')] : [];
       const mapa = (Calc.seccionMapa || {})[paisId], zonas = (Calc.zonas || {})[paisId];
       const ejemplos = datos.ejemplos || T.ejemplos;
       document.body.innerHTML = Calc.cabecera(raiz) + `<main>
@@ -539,6 +583,7 @@
       </div></section>
       ${tablero}
       ${accesos ? `<section class="seccion accesos"><div class="envoltura tarjetas">${accesos}</div></section>` : ''}
+      <section class="zocalo" id="zocalo" aria-label="${T.zocalo.nombre}" hidden></section>
       <section class="seccion" id="todas"><div class="envoltura">
         <div class="filtro"><label for="filtro">${T.buscar(visibles.length, provinciales ? `${provinciales} ${pais.zonas.adjetivo}` : '')}</label><input id="filtro" type="search" placeholder="${T.buscarEj}" autocomplete="off"></div>
         <p class="aviso" id="res-prov" hidden></p>
@@ -548,6 +593,7 @@
       ${mapa ? mapa.html(raiz) : ''}
       ${articulos}</main>` + Calc.pie();
       Calc.conectarPais();
+      Calc.zocalo(raiz, fijas);
       /* El listado se arma recién acá: si la dirección trae #todas o #cat-…, hay que ir a mano */
       const destino = location.hash && document.getElementById(location.hash.slice(1));
       if (destino) { if (destino.matches('details')) destino.open = true; destino.scrollIntoView(); }
@@ -573,7 +619,7 @@
         const prov = q.length > 2 && zonas ? zonas.lista.filter(p => normal(p.nombre).includes(q)) : [];
         const caja = document.getElementById('res-prov');
         caja.hidden = !prov.length;
-        caja.innerHTML = prov.map(p => `<a href="${raiz}${paisId}/${p.id}/index.html">${T.verZona(p.nombre)}</a>`).join(' · ');
+        caja.innerHTML = prov.map(p => `<a href="${raiz}${pais.zonas.enMapa ? pais.zonas.url + '#' + p.id : `${paisId}/${p.id}/index.html`}">${T.verZona(p.nombre)}</a>`).join(' · ');
         document.getElementById('sin-res').hidden = total > 0 || prov.length > 0;
       });
       document.getElementById('form-pregunta').addEventListener('submit', e => { e.preventDefault(); const v = document.getElementById('pregunta').value.trim(); if (v) responder(v); });
