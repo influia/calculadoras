@@ -202,7 +202,7 @@
     id: 'rut', prioridad: 20, titulo: 'Validador de RUT uruguayo', corto: 'Comprobá si los 12 números están bien.',
     desc: 'Verificá el RUT de una empresa uruguaya antes de emitir una factura.',
     fuentes: [{ t: 'DGI: consulta de RUT', url: 'https://www.gub.uy/direccion-general-impositiva/' }], ayuda: 'El RUT tiene 12 números y el último es un control que sale de los otros 11. Esta cuenta detecta errores al copiar. Para saber si la empresa está activa, consultá en la DGI.',
-    campos: [txt('r', 'RUT', '210000010015')],
+    campos: [txt('r', 'RUT', '210000010014')],
     calcular(v) {
       const s = sucio(v.r); if (s.length !== 12 && s.length !== 11) return error('El RUT tiene 12 números.'); const m = 11 - [...s.slice(0, 11)].reduce((a, x, i) => a + x * [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2][i], 0) % 11, d = m === 11 ? 0 : m;
       if (d === 10) return salida('RUT', 'No es válido', [], 'Ese número base no puede tener verificador.', { f: 'texto' });

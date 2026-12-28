@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Uruguay, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -84,6 +84,12 @@ En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-d
 En enero: orden de cotización 2027 (bases, MEI y tramos de empleada de hogar), leyes autonómicas de 2027 (Aragón, Castilla y León, Galicia y Navarra), interés de demora comercial del semestre y complemento de infancia del IMV. En febrero: descuento del bono social. En junio: herencias entre hermanos en la Comunidad Valenciana. Cada mes: euríbor, IPC e IRAV.
 
 `claves` con `prioridad`: en España las calculadoras generales (sueldo neto, Renta, hipoteca) llevan prioridad negativa para que gane la más específica.
+
+### Uruguay
+
+Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `uy-trabajo.js`, `uy-bps.js`, `uy-impuestos.js`, `uy-negocios.js`, `uy-finanzas.js`, `uy-casa.js` y `uy-departamentos.js`, que también tiene los datos de los 19 departamentos. Guías: `herramientas/guias-uruguay.js`; páginas: `herramientas/uruguay.js`. Portada propia (`uy/index.html`) que suma las generales, y un solo mapa sin una página por departamento. Un dato sin confirmar va en `null`.
+
+En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y literal E, topes de seguro de paro y enfermedad, pasividades, tarifas de UTE y OSE, y el coeficiente de alquileres. En julio: salario mínimo (`D.smJulio`) y servicio doméstico. Cada mes: UI, UR, combustibles, letras del BCU y coeficiente de alquileres.
 
 ### Bolivia
 
