@@ -117,7 +117,7 @@
       emprendedor: { nombre: 'Emprendedor o comerciante', calcs: ['ar/iva', 'ar/monotributo', 'ar/mercado-pago-comision', 'ar/mercado-pago-costo-mensual', 'general/precio-de-venta', 'general/margen-ganancia', 'general/punto-de-equilibrio', 'general/recargo-tarjeta', 'general/prestamo'] },
       jubilado: { nombre: 'Jubilado o pensionado', calcs: ['ar/jubilacion', 'general/plazo-fijo'] },
       futuroJubilado: { nombre: 'Me quiero jubilar pronto', calcs: ['ar/jubilacion', 'ar/sueldo-neto'] },
-      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/comparar-dolar', 'ar/conversor-dolar', 'general/libertad-financiera'] }
+      ahorrista: { nombre: 'Ahorro o invierto', calcs: ['general/plazo-fijo', 'ar/mercado-pago-rendimiento', 'general/interes-compuesto', 'general/conversor-tasas', 'general/inflacion-acumulada', 'ar/comparar-dolar', 'ar/dolar-o-plazo-fijo', 'ar/conversor-dolar', 'general/libertad-financiera'] }
     },
     vencimientos: [
       { perfiles: ['monotributista', 'emprendedor'], titulo: 'Pago mensual del monotributo', detalle: 'Vence el día 20 de cada mes (si es feriado, pasa al siguiente día hábil).', proxima: proxDia(20) },
@@ -541,7 +541,7 @@
   const cache = C.leer('dolar', null);
   const cot = cache && cache.v && (cache.v.oficial || {}).venta;
   C.registrar({
-    pais: 'ar', id: 'conversor-dolar', cat: 'finanzas', prioridad: 5,
+    pais: 'ar', id: 'conversor-dolar', cat: 'dolar', prioridad: 5,
     titulo: 'Conversor de pesos a dólares',
     corto: 'Pasá de pesos a dólares y al revés con la cotización que elijas.',
     desc: 'Convertí pesos a dólares o dólares a pesos. Podés usar la cotización oficial, blue o MEP del día, o escribir la tuya.',
@@ -552,6 +552,7 @@
       { id: 'dir', label: 'Convertir', tipo: 'opciones', valor: 'ars-usd', opciones: [['ars-usd', 'Pesos a dólares'], ['usd-ars', 'Dólares a pesos']] },
       { id: 'cot', label: 'Cotización del dólar en pesos', tipo: 'num', valor: cot || '', nota: 'Precio de venta. Arriba podés ver los montos con cada tipo de dólar.' }
     ],
+    cargar: () => C.cargarDolar('ar'),
     calcular(v) {
       if (!(v.monto > 0)) return { error: 'Ingresá un monto.' };
       if (!(v.cot > 0)) { const c = C.leer('dolar', null); v.cot = c && c.v && c.v.oficial && c.v.oficial.venta; }
@@ -566,103 +567,5 @@
     },
     claves: [/dolar|dolares|usd/],
     desdeTexto(h) { return { monto: h.montos[0], dir: /a pesos|en pesos/.test(h.texto) ? 'usd-ars' : undefined }; }
-  });
-
-  /* ---------- Comparador de dólar ----------
-     Tipos de dólar: DolarApi. Bancos y casas: CriptoYa, que a veces deja de seguir a una entidad y repite
-     un precio de hace meses: por eso se muestra solo lo que tiene menos de DIAS_VIGENTE días. */
-  const DIAS_VIGENTE = 5;
-  const TIPOS_DOLAR = [
-    ['blue', 'Dólar blue', 'Mercado informal'],
-    ['bolsa', 'Dólar MEP', 'Con bonos, desde una cuenta de inversión'],
-    ['contadoconliqui', 'Contado con liquidación', 'Con bonos, para tener los dólares afuera'],
-    ['cripto', 'Dólar cripto', 'Con criptomonedas'],
-    ['tarjeta', 'Dólar tarjeta', 'Consumos en el exterior, con la percepción incluida', 'compra'],
-    ['mayorista', 'Dólar mayorista', 'Solo bancos y empresas', 'referencia']
-  ];
-  const BANCOS = [
-    ['bna', 'Banco Nación', 'https://www.bna.com.ar/'], ['galicia', 'Banco Galicia', 'https://www.galicia.ar/'],
-    ['santander', 'Banco Santander', 'https://www.santander.com.ar/'], ['bbva', 'BBVA', 'https://www.bbva.com.ar/'],
-    ['macro', 'Banco Macro', 'https://www.macro.com.ar/'], ['bapro', 'Banco Provincia', 'https://www.bancoprovincia.com.ar/'],
-    ['ciudad', 'Banco Ciudad', 'https://www.bancociudad.com.ar/'], ['icbc', 'ICBC', 'https://www.icbc.com.ar/'],
-    ['supervielle', 'Banco Supervielle', 'https://www.supervielle.com.ar/'], ['patagonia', 'Banco Patagonia', 'https://www.bancopatagonia.com.ar/'],
-    ['credicoop', 'Banco Credicoop', 'https://www.bancocredicoop.coop/'], ['hipotecario', 'Banco Hipotecario', 'https://www.hipotecario.com.ar/'],
-    ['comafi', 'Banco Comafi', 'https://www.comafi.com.ar/'], ['columbia', 'Banco Columbia'],
-    ['piano', 'Banco Piano'], ['mariva', 'Banco Mariva'],
-    ['brubank', 'Brubank', 'https://www.brubank.com/']
-  ];
-  const CASAS = [['pluscambio', 'Plus Cambio'], ['plazacambio', 'Plaza Cambio'], ['triacambio', 'Tria Cambio'], ['prex', 'Prex']];
-  const DIARIOS = [
-    ['Infobae', 'https://www.infobae.com/economia/divisas/dolar-hoy/'], ['La Nación', 'https://www.lanacion.com.ar/dolar-hoy/'],
-    ['Clarín', 'https://www.clarin.com/economia/'], ['El Cronista', 'https://www.cronista.com/MercadosOnline/dolar.html'],
-    ['Ámbito', 'https://www.ambito.com/contenidos/dolar.html']
-  ];
-  const vivo = { tipos: null, bancos: null, listo: false };
-  const traer = (clave, url, armar) => {
-    const g = C.leer(clave, null);
-    if (g && Date.now() - g.t < 600e3) return Promise.resolve(g.v);
-    return fetch(url).then(r => r.ok ? r.json() : Promise.reject()).then(j => { const v = armar(j); C.guardar(clave, { t: Date.now(), v }); return v; }).catch(() => g && g.v);
-  };
-  const vigente = q => q && q.compra > 0 && q.venta > 0 && Date.now() - q.t < DIAS_VIGENTE * 864e5;
-  C.registrar({
-    pais: 'ar', id: 'comparar-dolar', cat: 'finanzas', prioridad: 5,
-    titulo: 'Comparador de dólar: bancos, blue y MEP',
-    corto: 'Poné un monto y mirá cuánto te dan en cada banco y con cada tipo de dólar.',
-    desc: 'Convertí pesos a dólares, o al revés, y compará lado a lado los bancos, el blue, el MEP, el cripto y el tarjeta con los últimos precios.',
-    actualizado: '2026-12-28', fuentesTitulo: 'De dónde salen los precios',
-    fuentes: [{ t: 'DolarApi (tipos de dólar)', url: 'https://dolarapi.com/' }, { t: 'CriptoYa (bancos y casas de cambio)', url: 'https://criptoya.com/' }],
-    ayuda: `Para comprar dólares usamos el precio de venta de cada lugar, y para vender, el de compra. Mostramos solo precios de los últimos ${DIAS_VIGENTE} días, cada uno con su fecha. Son orientativos: el que vale es el que te confirma el banco al momento de operar.`,
-    campos: [
-      { id: 'monto', label: 'Monto', tipo: 'num', valor: 100000, nota: 'En pesos si querés comprar dólares, o en dólares si querés venderlos.' },
-      { id: 'dir', label: 'Convertir', tipo: 'opciones', valor: 'ars-usd', opciones: [['ars-usd', 'Pesos a dólares'], ['usd-ars', 'Dólares a pesos']] },
-      { id: 'propio', label: '¿Viste otro precio? (opcional)', tipo: 'num', valor: '', ph: 'ej. 1.650', nota: 'El de un diario, tu banco o una casa de cambio. Lo sumamos a la comparación.' }
-    ],
-    cargar() {
-      return Promise.all([
-        traer('comparar:tipos', 'https://dolarapi.com/v1/dolares', l => Object.fromEntries(l.map(d => [d.casa, { compra: +d.compra, venta: +d.venta, t: Date.parse(d.fechaActualizacion) }]))),
-        traer('comparar:bancos', 'https://criptoya.com/api/bancostodos', o => Object.fromEntries(Object.entries(o).map(([k, d]) => [k, { compra: +d.totalBid, venta: +d.totalAsk, t: d.time * 1000 }])))
-      ]).then(([t, b]) => { vivo.tipos = t || null; vivo.bancos = b || null; vivo.listo = true; });
-    },
-    calcular(v) {
-      if (!(v.monto > 0)) return { error: 'Ingresá un monto.' };
-      if (!vivo.listo) return { error: 'Buscando los precios de hoy…' };
-      const compro = v.dir === 'ars-usd', f = compro ? 'usd' : 'dinero';
-      const cuenta = p => compro ? v.monto / p : v.monto * p;
-      const pesos = n => C.fmt(n, 'dinero', 'ar');
-      const fila = (l, q, nota, web) => ({ l, nota, web, p: compro ? q.venta : q.compra, t: q.t });
-      const orden = l => l.sort((a, b) => compro ? a.p - b.p : b.p - a.p);
-      const deVivo = (lista, datos) => orden(lista.filter(([k]) => vigente((datos || {})[k])).map(([k, l, x]) => fila(l, datos[k], '', x)));
-      const bancos = deVivo(BANCOS, vivo.bancos), casas = deVivo(CASAS, vivo.bancos);
-      const deTipo = TIPOS_DOLAR.filter(([k, , , uso]) => vigente((vivo.tipos || {})[k]) && (compro || uso !== 'compra'));
-      const tipos = orden(deTipo.filter(x => x[3] !== 'referencia').map(([k, l, n]) => fila(l, vivo.tipos[k], n)))
-        .concat(deTipo.filter(x => x[3] === 'referencia').map(([k, l, n]) => fila(l, vivo.tipos[k], n)));
-      const propio = v.propio > 0 ? { l: 'El precio que viste', p: v.propio } : null;
-      if (!bancos.length && !tipos.length && !propio) return { error: 'No pudimos traer los precios de hoy. Probá en un rato, o escribí un precio que hayas visto para hacer la cuenta.' };
-
-      const cuando = t => t ? new Date(t).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }) : '';
-      const tabla = (titulo, filas, aviso) => filas.length ? `<h3>${titulo}</h3><div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Dónde</th><th scope="col">${compro ? 'Te venden a' : 'Te compran a'}</th><th scope="col">${compro ? 'Te dan' : 'Recibís'}</th></tr></thead><tbody>${filas.map(x =>
-        `<tr><th scope="row">${x.web ? `<a href="${x.web}" target="_blank" rel="noopener">${x.l}</a>` : x.l}<small>${[x.nota, cuando(x.t)].filter(Boolean).join(' · ')}</small></th><td>${pesos(x.p)}</td><td><strong>${C.fmt(cuenta(x.p), f, 'ar')}</strong></td></tr>`).join('')}</tbody></table></div>${aviso ? `<p class="aviso">${aviso}</p>` : ''}` : '';
-      const enlaces = l => l.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>` : t).join(' · ');
-      const sinPrecio = BANCOS.filter(([k]) => !vigente((vivo.bancos || {})[k])).map(([, l, u]) => [l, u]);
-
-      const mejor = bancos[0] || propio || tipos[0], peor = bancos[bancos.length - 1];
-      const filas = [{ l: compro ? 'Precio de venta' : 'Precio de compra', v: mejor.p }];
-      if (bancos.length > 1) filas.push({ l: `Diferencia con el banco menos conveniente (${peor.l})`, v: Math.abs(cuenta(mejor.p) - cuenta(peor.p)), f });
-      if (propio && mejor !== propio) filas.push({ l: 'Con el precio que viste', v: cuenta(propio.p), f });
-      const blue = tipos.find(x => x.l === 'Dólar blue'), mep = tipos.find(x => x.l === 'Dólar MEP');
-      if (blue && mejor !== blue) filas.push({ l: 'Con el dólar blue', v: cuenta(blue.p), f });
-      if (mep && mejor !== mep) filas.push({ l: 'Con el dólar MEP', v: cuenta(mep.p), f });
-      const montoTxt = compro ? pesos(v.monto) : 'US$ ' + v.monto.toLocaleString('es-AR');
-      return {
-        principal: { l: `${montoTxt} ${bancos.length ? `en ${mejor.l}, el banco más conveniente entre los que tienen precio reciente` : mejor === propio ? 'con el precio que viste' : 'con ' + mejor.l.toLowerCase().replace(/mep$/, 'MEP')}`, v: cuenta(mejor.p), f },
-        filas,
-        html: `<section class="comparador">${propio ? tabla('Tu precio', [propio]) : ''}${tabla('Bancos', bancos, 'Para operar necesitás una cuenta en ese banco. Algunos no atienden al público en general.')}
-          ${sinPrecio.length ? `<p class="aviso">Sin precio reciente en nuestra fuente. Miralo en la web de cada uno y escribilo arriba: ${enlaces(sinPrecio)}.</p>` : ''}
-          ${tabla('Otros tipos de dólar', tipos)}${tabla('Casas de cambio y billeteras', casas)}
-          <h3>Lo que publican los diarios</h3><p>Abrí la cotización de cada uno: ${enlaces(DIARIOS)}. Si ves un precio distinto, escribilo arriba y lo comparamos.</p></section>`
-      };
-    },
-    claves: [/compar\w* (el )?dolar|dolar (en|por) banco|que banco/],
-    desdeTexto(h) { return { monto: h.montos[0] }; }
   });
 })();

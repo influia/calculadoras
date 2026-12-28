@@ -251,3 +251,18 @@ button.sec:hover{background:var(--sup2)}
 .cotizaciones td{text-align:right;white-space:nowrap}
 .cotizaciones th[scope=col]:not(:first-child){text-align:right}
 .cotizaciones th small{display:block;font-weight:400;color:var(--suave);font-size:13px}
+.dolar>section,.dolar .dos{margin:36px 0}.dolar section{scroll-margin-top:90px}.dolar .dos{align-items:start}
+.fichas-dolar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.ficha-dolar,.panel-dolar{background:var(--sup);border:1px solid var(--linea);border-radius:var(--radio);padding:18px}
+.ficha-dolar h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.ficha-dolar i{width:12px;height:12px;border-radius:4px}
+.ficha-dolar p{margin:2px 0 0;color:var(--suave);font-size:15px}
+.ficha-dolar .grande{font:800 34px/1.15 "Red Hat Display",sans-serif;color:var(--ink);margin:6px 0 4px}
+.panel-dolar h3{margin:0 0 8px}.panel-dolar ul{margin:0;padding-left:20px}
+.cotizaciones table{border-collapse:collapse}.cotizaciones th,.cotizaciones td{padding:9px 0 9px 10px;border-bottom:1px solid var(--linea)}.cotizaciones th:first-child{padding-left:0}
+.noticias{list-style:none;padding:0;margin:20px 0;max-width:760px}.noticias li{padding:14px 0;border-top:1px solid var(--linea)}.noticias time{color:var(--suave);font-size:14px}.noticias h3{margin:2px 0 6px;font-size:19px}.noticias p{margin:0}
+#dolar-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.lienzo{position:relative;margin-top:14px}.lienzo svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.lienzo text{fill:var(--suave);font:12px "Red Hat Text",system-ui,sans-serif}.lienzo .etq{fill:var(--ink);font-weight:700}
+.lienzo .grilla{stroke:var(--linea);stroke-width:1}.lienzo .cursor line{stroke:var(--suave)}.lienzo .cursor circle{stroke:var(--sup);stroke-width:2}
+.destacado{padding-bottom:0}.destacado .envoltura{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.destacado h2{margin:0 0 4px}.destacado p{margin:0;color:var(--suave)}.destacado strong{color:var(--ink)}
+@media(max-width:480px){.cotizaciones{font-size:14px}.nav a{padding:10px 5px;font-size:14px}}

@@ -13,8 +13,11 @@ const MAPA = ['paises/ar-mapa.js', 'mapa.js', 'provincias-ui.js'];
 const DEPARTAMENTOS = 'paises/bo-departamentos.js';
 const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
 const GENERALES = ['general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
-const ARCHIVOS = ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
-const PORTADA = { ar: ['paises/ar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
+const PORTADA = { ar: ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+/* Brasil va aparte, en portugués y con su propia portada: no se mezcla con los listados en español */
+const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
+const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
 const PRIVACIDAD = '2026-12-26'; // última vez que cambió el texto de la política
 const HOY = new Date().toISOString().slice(0, 10);
 
@@ -28,7 +31,8 @@ cargar('core.js');
 const C = ctx.Calc, original = C.registrar;
 let actual;
 C.registrar = d => { d._archivo = actual; original(d); };
-for (const f of ARCHIVOS) { actual = f; cargar(f); }
+cargar('idioma-pt.js');
+for (const f of [...ARCHIVOS, ...BRASIL]) { actual = f; cargar(f); }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sinHtml = s => String(s).replace(/<[^>]+>/g, '');
@@ -61,7 +65,7 @@ function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos 
   C._paisPagina = pais; C.elegirPais(pais);
   C._raiz = raiz; // el pie va también en el HTML fijo, para buscadores que no ejecutan JavaScript
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${pais === 'br' ? 'pt-BR' : 'es'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,7 +77,7 @@ ${extraHead}<link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:locale" content="${pais === 'bo' ? 'es_BO' : 'es_AR'}">
+<meta property="og:locale" content="${{ bo: 'es_BO', br: 'pt_BR' }[pais] || 'es_AR'}">
 <meta property="og:image" content="${BASE}${imagen}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -90,8 +94,8 @@ ${terceros()}
 ${C.cabecera(raiz)}
 ${cuerpo}
 ${C.pie(cat)}
-<noscript><p>Esta página necesita JavaScript activado.</p></noscript>
-${['core.js', ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script>`).join('\n')}
+<noscript><p>${pais === 'br' ? 'Esta página precisa do JavaScript ativado.' : 'Esta página necesita JavaScript activado.'}</p></noscript>
+${['core.js', ...(pais === 'br' ? ['idioma-pt.js'] : []), ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script>`).join('\n')}
 <script>${llamada}</script>
 </body>
 </html>
@@ -108,12 +112,12 @@ for (const [id, x] of Object.entries(AMPLIACIONES)) {
   g.extra = `<h2>${esc(x.h)}</h2>${x.p.map(t => `<p>${esc(t)}</p>`).join('')}${tablaHTML(x.t)}<h2>Errores comunes</h2><ul>${x.e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   g.faq = (g.faq || []).concat(x.f);
 }
-function guiaHTML(g) {
-  let h = '<section class="guia" id="guia"><h2>Cómo funciona</h2>' + g.intro.map(t => `<p>${esc(t)}</p>`).join('');
+function guiaHTML(g, pt) {
+  let h = `<section class="guia" id="guia"><h2>${pt ? 'Como funciona' : 'Cómo funciona'}</h2>` + g.intro.map(t => `<p>${esc(t)}</p>`).join('');
   if (g.pasos) h += '<h3>Paso a paso</h3><ol>' + g.pasos.map(t => `<li>${esc(t)}</li>`).join('') + '</ol>';
-  if (g.ejemplo) h += `<h2>Ejemplo</h2><p>${esc(g.ejemplo)}</p>`;
+  if (g.ejemplo) h += `<h2>${pt ? 'Exemplo' : 'Ejemplo'}</h2><p>${esc(g.ejemplo)}</p>`;
   h += g.extra || '';
-  if (g.faq) h += '<h2>Preguntas frecuentes</h2>' + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
+  if (g.faq) h += `<h2>${pt ? 'Perguntas frequentes' : 'Preguntas frecuentes'}</h2>` + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
   return h + '</section>';
 }
 /* Video vertical de una página: aparece solo si existen assets/videos/<ruta-con-guiones>.mp4 y .jpg */
@@ -137,7 +141,7 @@ function faqLD(g) {
   return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>\n`;
 }
 
-const defs = C.orden.map(k => C.defs[k]);
+const defs = C.orden.map(k => C.defs[k]).filter(d => d.pais !== 'br'), defsBR = C.orden.map(k => C.defs[k]).filter(d => d.pais === 'br');
 const { ARTICULOS, NOVEDADES } = require('./articulos.js')(C);
 const fechaLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 const tarjetaCalc = (d, raiz) => `<a class="tarjeta" href="${raiz}${d.clave}.html"><h3>${esc(d.titulo)}</h3><p>${d.corto}</p></a>`;
@@ -164,6 +168,16 @@ for (const d of defs) {
   escribir(ruta, pagina({ ruta, titulo, desc, raiz, cuerpo, scripts: scriptsDe(d), llamada: 'Calc.montar()', cat: d.cat, pais: d.pais === 'bo' ? 'bo' : 'ar', extraHead: migasLD(migas) + (g ? faqLD(g) : ''), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"` }));
   urls.push(BASE + ruta);
 }
+
+/* Sección del dólar */
+const DOLAR = require('./dolar.js')(C, { esc, fechaLarga, tarjetaCalc });
+escribir('ar/dolar.html', pagina({
+  ruta: 'ar/dolar.html', raiz: '../', scripts: ['paises/ar.js', 'paises/ar-dolar.js', 'dolar-ui.js'], llamada: 'Calc.paginaDolar()', cat: 'dolar',
+  titulo: 'Dólar hoy en Argentina: oficial, blue, MEP, tarjeta y bancos | Todacuenta',
+  desc: 'El precio de todos los dólares en Argentina, banco por banco, con su evolución, noticias explicadas y calculadoras para comparar y convertir.',
+  extraHead: migasLD([['Inicio', ''], ['Dólar', 'ar/dolar.html']]) + faqLD(DOLAR), cuerpo: DOLAR.html
+}));
+urls.push(BASE + 'ar/dolar.html');
 
 /* Mapa general y portada de cada provincia */
 const DE_PROV = ['paises/ar.js', ...PROVINCIAS, ...MAPA];
@@ -214,6 +228,41 @@ for (const p of C.zonas.bo.lista) {
   urls.push(BASE + ruta);
 }
 
+/* Brasil */
+{
+  const GUIA_BR = require('./guias-brasil.js')(C), ESTADOS = require('./guias-estados-br.js')(C);
+  const DE_ESTADO = ['paises/br.js', 'paises/br-impostos.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
+  const nacionales = defsBR.filter(d => !d.provincia);
+  const scriptsBR = d => d._archivo === 'paises/br.js' ? ['paises/br.js'] : d._archivo === 'paises/br-estados.js' ? ['paises/br.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'] : d._archivo === 'paises/br-financas.js' ? ['paises/br.js', 'paises/br-impostos.js', d._archivo] : ['paises/br.js', d._archivo];
+  const salir = o => { escribir(o.ruta, pagina({ pais: 'br', ...o, titulo: o.titulo + ' | Todacuenta' })); urls.push(BASE + o.ruta.replace(/(^|\/)index\.html$/, '$1')); };
+  for (const d of defsBR) {
+    const ruta = d.clave + '.html', raiz = '../'.repeat(d.clave.split('/').length - 1), p = d.provincia, g = p ? ESTADOS.calculadora(d) : GUIA_BR.guia(d), desc = sinHtml(d.desc);
+    const tema = nacionales.filter(o => o.cat === d.cat), i = tema.indexOf(d), otras = p ? [] : tema.slice(i + 1).concat(tema.slice(0, i)).slice(0, 4);
+    const rel = otras.length ? `<section class="relacionadas" id="relacionadas"><h2>Também pode ajudar</h2><div class="tarjetas">${otras.map(o => tarjetaCalc(o, raiz)).join('')}</div></section>` : '';
+    const migas = [['Início', 'br/'], ...(p ? [['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]] : []), [d.titulo, ruta]];
+    salir({ ruta, raiz, desc, titulo: d.titulo, scripts: scriptsBR(d), llamada: 'Calc.montar()', cat: d.cat, extraHead: migasLD(migas) + faqLD(g), atributos: ` data-calc="${d.clave}" data-raiz="${raiz}"`,
+      cuerpo: `<main class="envoltura"><h1>${esc(d.titulo)}</h1><p>${esc(desc)}</p>${g.html || guiaHTML(g, true)}${rel}</main>` });
+  }
+  GUIA_BR.conferir();
+  const mapaBR = [...DE_ESTADO, ...MAPA_BR];
+  salir({ ruta: 'br/estados.html', raiz: '../', scripts: mapaBR, llamada: 'Calc.paginaEstados()', cat: 'impuestos', titulo: 'Impostos por estado 2027: mapa do IPVA, herança e ICMS',
+    desc: 'Escolha seu estado no mapa do Brasil e calcule o IPVA, o imposto sobre herança e doação e o ICMS. Compare as alíquotas dos 26 estados e do Distrito Federal.',
+    extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html']]), cuerpo: `<main class="envoltura"><h1>Impostos por estado</h1>${ESTADOS.mapa()}</main>` });
+  for (const p of C.zonas.br.lista) salir({ ruta: `br/${p.id}/index.html`, raiz: '../../', scripts: mapaBR, llamada: 'Calc.paginaEstado()', atributos: ` data-estado="${p.id}"`, cat: 'impuestos', titulo: `Impostos ${p.de} 2027: IPVA, herança e ICMS`,
+    desc: `Calcule os impostos ${p.de}: IPVA 2027 de carro e moto, ${p.itcmd ? `${p.itcmd.nome} sobre herança e doação` : 'isenções'} e ICMS de ${p.icms.toLocaleString('pt-BR')}%, com exemplos e comparação com a região.`,
+    extraHead: migasLD([['Início', 'br/'], ['Estados', 'br/estados.html'], [p.nombre, `br/${p.id}/`]]), cuerpo: `<main class="envoltura"><h1>Impostos ${esc(p.de)}</h1>${ESTADOS.estado(p)}</main>` });
+  C._paisPagina = 'br';
+  const grupos = Object.keys(C.CATEGORIAS).map(c => { const ds = nacionales.filter(d => d.cat === c); return ds.length ? `<h2>${C.nombreCat(c)}</h2><ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul>` : ''; }).join('');
+  const bienvenida = C.bienvenida();
+  salir({ ruta: 'br/index.html', raiz: '../', scripts: [...BRASIL, ...MAPA_BR], llamada: "Calc.fijarPais('br'); Calc.portada()", atributos: ' data-raiz="../"', titulo: `${defsBR.length} calculadoras do Brasil: salário, impostos, INSS, MEI e financiamento`,
+    desc: `${nacionales.length} calculadoras gratuitas para o Brasil e mais ${defsBR.length - nacionales.length} por estado: salário líquido, rescisão, férias, aposentadoria, Imposto de Renda, MEI, financiamento, IPVA e herança. Valores com fonte e data.`,
+    extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta Brasil', url: BASE + 'br/', inLanguage: 'pt-BR' }),
+    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="estados.html">Impostos por estado: IPVA, herança e ICMS</a></p>${grupos}</div></section></main>` });
+  salir({ ruta: 'br/perfil.html', raiz: '../', scripts: BRASIL, llamada: "Calc.fijarPais('br'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Meu perfil', desc: 'Monte seu painel com as calculadoras que servem para você e seus próximos vencimentos.', cuerpo: '<main class="envoltura"><h1>Meu perfil</h1></main>' });
+  for (const [a, titulo, desc] of [['sobre', 'Quem somos e como calculamos', 'O que é o Todacuenta, de onde vêm os valores das calculadoras do Brasil e o que fazemos quando um dado não pode ser confirmado.'], ['contato', 'Contato', 'Como avisar de um erro, sugerir uma calculadora ou tirar uma dúvida sobre o site.'], ['privacidade', 'Política de privacidade e cookies', 'Que dados o site usa, que cookies os anúncios do Google usam e como desativá-los.']])
+    salir({ ruta: `br/${a}.html`, raiz: '../', scripts: [], llamada: "Calc.fijarPais('br'); Calc.paginaTexto('../')", titulo, desc, cuerpo: fs.readFileSync(path.join(__dirname, `br-${a}.html`), 'utf8').replace(/{{FECHA}}/g, '2026-12-28') });
+}
+
 /* Artículos */
 const EDITOR = { name: 'Todacuenta', url: BASE, logo: BASE + 'assets/img/icono-512.png' };
 for (const a of ARTICULOS) {
@@ -248,6 +297,7 @@ const TEMAS_INTRO = {
   impuestos: 'Lo que pagás al fisco nacional y a tu provincia: IVA, monotributo, Ganancias, Ingresos Brutos, sellos y patente. Cada una muestra la fuente y la fecha de los valores.',
   trabajo: 'Para entender tu recibo y saber qué te corresponde: sueldo en mano, aguinaldo, vacaciones, horas extra, renuncia y despido.',
   jubilacion: 'Estimá cuánto cobrarías y si te alcanzan los años de aportes, según las reglas de cada país.',
+  dolar: 'Convertir, comparar bancos y tipos de dólar, y saber cuánto valía en una fecha. Con precios del día.',
   finanzas: 'Préstamos, plazos fijos, ahorro, tarjetas y tasas. Sirven en cualquier país, porque la matemática es la misma.',
   negocios: 'Para ponerle precio a lo que vendés, saber cuánto te queda y cuántas ventas necesitás para cubrir los gastos.',
   mercadopago: 'Comisiones, plazos para recibir la plata, cuotas y rendimiento de Mercado Pago en Argentina.',
@@ -265,7 +315,7 @@ escribir('calculadoras.html', pagina({
   cuerpo: `<main class="envoltura"><section class="calc-cab"><div class="migas"><a href="index.html">Inicio</a> › Calculadoras por tema</div><h1>Todas las calculadoras por tema</h1><p>Elegí un tema y entrá a la calculadora que necesitás. Si no sabés cuál es, <a href="index.html">escribí tu pregunta en la portada</a>.</p></section>
 <nav class="chips" aria-label="Temas">${Object.keys(TEMAS_INTRO).filter(c => defs.some(d => d.cat === c && !d.provincia)).map(c => `<a href="#${c}">${C.CATEGORIAS[c].nombre}</a>`).join('')}<a href="#zonas">Por provincia o departamento</a></nav>
 ${Object.keys(TEMAS_INTRO).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<section class="seccion" id="${c}"><h2>${C.CATEGORIAS[c].nombre}</h2><p>${TEMAS_INTRO[c]}</p><div class="tarjetas">${ds.map(d => `<a class="tarjeta" href="${d.clave}.html"><h3>${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' (Bolivia)' : ''}</h3><p>${d.corto || esc(sinHtml(d.desc))}</p></a>`).join('')}</div></section>` : ''; }).join('')}
-<section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
+<section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a><a class="tarjeta" href="br/index.html" hreflang="pt-BR"><h3>Brasil, en portugués</h3><p>Sueldo, impuestos, jubilación y un mapa con los estados.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
 }));
 const GLOSARIO = require('./glosario.js').slice().sort((a, b) => a[0].localeCompare(b[0], 'es'));
 const nombreDe = k => { const c = PROV.comparativas.find(c => c.ruta === k + '.html'), a = ARTICULOS.find(a => 'articulos/' + a.slug === k); if (!c && !a && !C.defs[k]) throw new Error('Glosario: no existe ' + k); return c ? c.corto : a ? a.titulo : C.defs[k].titulo; };
@@ -283,7 +333,7 @@ escribir('como-calculamos.html', pagina({
 }));
 urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
-const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
+const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
 escribir('index.html', pagina({
   ruta: 'index.html', raiz: './', scripts: [], llamada: `Calc.abrirPortada(${JSON.stringify(PORTADA)}, ${JSON.stringify(GENERALES)})`,
   titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
@@ -331,4 +381,4 @@ fs.writeFileSync(path.join(RAIZ, '404.html'), `<!DOCTYPE html>
 `);
 const porCat = {};
 defs.forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + 1; });
-console.log(`Generadas ${defs.length} calculadoras`, porCat);
+console.log(`Generadas ${defs.length} calculadoras`, porCat, `y ${defsBR.length} de Brasil`);

@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina y Bolivia.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia y Brasil (en portugués).
 
 ## Cómo está armado
 
@@ -12,7 +12,11 @@ Es un sitio estático (HTML, CSS y JavaScript, sin compilación), listo para Git
 - `assets/js/core.js`: lo común a todas (formulario, resultados, escenarios "¿y si…?", ver en dólares, perfil, buscador).
 - `assets/js/paises/ar.js`: cifras oficiales de Argentina y sus calculadoras.
 - `assets/js/paises/bo.js`: cifras oficiales de Bolivia y sus calculadoras nacionales. `bo-departamentos.js`: feriados, herencias y lo propio de cada departamento.
+- `assets/js/paises/br.js`: cifras oficiales de Brasil, cuentas compartidas y calculadoras de trabajo. Siguen `br-inss.js`, `br-impostos.js`, `br-negocios.js`, `br-financas.js` y `br-casa.js`.
+- `assets/js/paises/br-estados-dados.js`: IPVA, herencias e ICMS de cada estado. `br-estados.js` arma las calculadoras, `br-estados-ui.js` las páginas del mapa.
+- `assets/js/idioma-pt.js`: textos de la interfaz en portugués. Los de español están en `core.js` (`ES`), con las mismas claves.
 - `assets/js/paises/ar-mercadopago.js`: comisiones y calculadoras de Mercado Pago. Cambian seguido: revisar las tablas del principio y sus fechas `ACT` y `ACT_REND`.
+- `assets/js/paises/ar-dolar.js`: precios, historia y calculadoras del dólar. `assets/js/dolar-ui.js` arma la página `ar/dolar.html` y `herramientas/dolar.js` tiene su texto fijo y las noticias (`NOTICIAS`, escritas por nosotros con enlace a la fuente).
 - `assets/js/general.js`, `finanzas.js`, `negocios.js`, `matematica.js`, `salud.js`, `fechas.js`, `conversiones.js`, `hogar.js`: calculadoras que sirven en cualquier país.
 - `assets/js/paises/ar-provincias-datos.js`: valores 2026 de cada provincia. `ar-provincias.js` arma con ellos las calculadoras provinciales (`ar/<provincia>/<tema>.html`).
 - `assets/js/paises/ar-mapa.js` (contornos, de Natural Earth, dominio público), `assets/js/mapa.js` (mapa interactivo) y `assets/js/provincias-ui.js` (`ar/provincias.html` y la portada de cada provincia).
@@ -49,6 +53,10 @@ Al cambiarlas, actualizar también el campo `actualizado` de la calculadora corr
 Las leyes impositivas provinciales cambian cada enero. Revisar `ar-provincias-datos.js` provincia por provincia,
 cambiar la ley citada y correr el generador. Si un valor no se puede confirmar, sacar el campo: la calculadora
 de esa provincia deja de publicarse y desaparece de las comparaciones. La fecha visible es `revisado` (o la de `registrar`).
+
+### Brasil
+
+En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-desemprego y límite del abono en `br.js`; unidades fiscales, IPVA e ITCMD en `br-estados-dados.js`. Durante el año: Selic, CDI, poupança, IPCA e IGP-M (`D`). En marzo de 2027 empieza la CBS y sale PIS/Cofins. Las guías están en `herramientas/guias-brasil.js` y `guias-estados-br.js`. Brasil tiene portada propia (`br/index.html`) y no se mezcla con las calculadoras generales ni con los listados en español.
 
 ### Bolivia
 

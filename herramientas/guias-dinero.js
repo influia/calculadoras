@@ -41,6 +41,37 @@ module.exports = {
     ]
   },
 
+  'ar/dolar-tarjeta': {
+    intro: ['Cuando pagás con tarjeta algo que está en dólares, como un pasaje, una compra afuera o una suscripción, el banco te lo cobra al dólar oficial más una percepción del 30 %.', 'Esta calculadora te muestra el total en pesos, qué parte es percepción y cuánto te costaría si pagás esos dólares con dólares tuyos.'],
+    ejemplo: 'Una compra de US$ 100 con el oficial a $ 1.500 son $ 150.000. Con la percepción del 30 % se suman $ 45.000, y pagás $ 195.000.',
+    faq: [['¿Puedo recuperar el 30 %?', 'En muchos casos sí. Es un pago a cuenta de Ganancias o Bienes Personales: si pagás esos impuestos lo descontás, y si no, podés pedirle la devolución a ARCA.'], ['¿Cómo evito la percepción?', 'Pagando los consumos en dólares del resumen con dólares de tu caja de ahorro. Avisale a tu banco o hacelo desde la app antes del vencimiento.'], ['¿Por qué mi resumen da un poco distinto?', 'Porque cada banco usa su propio dólar oficial y la fecha del cierre o del pago. Algunos servicios digitales suman además 21 % de IVA.']]
+  },
+  'ar/dolar-mep': {
+    intro: ['El dólar MEP se consigue comprando un bono en pesos y vendiéndolo en dólares. En el camino tu banco o broker cobra una comisión, así que cada dólar te sale un poco más que el precio que ves publicado.', 'Escribí cuántos pesos vas a usar y la comisión, y te mostramos cuántos dólares te quedan de verdad.'],
+    ejemplo: 'Con $ 500.000, un MEP a $ 1.500 y una comisión total de 1 %, pagás $ 5.000 de comisión y te quedan 330 dólares. Cada uno te sale $ 1.515,15.',
+    faq: [['¿Necesito una cuenta especial?', 'Sí, una cuenta de inversión (comitente) en un banco o broker, y una caja de ahorro en dólares a tu nombre para retirarlos.'], ['¿Hay que esperar entre la compra y la venta del bono?', 'Para las personas que viven en Argentina ya no hay un plazo mínimo obligatorio desde abril de 2025. Igual puede haber demoras propias de cada broker.'], ['¿Puedo comprar MEP si compré dólar oficial?', 'Tenés que esperar 90 días desde la compra del oficial. Al comprar en el banco firmás una declaración jurada que lo dice.']]
+  },
+  'ar/brecha-cambiaria': {
+    intro: ['La brecha cambiaria es cuánto más caro es un dólar que otro. La más conocida compara el blue con el oficial.', 'Si no escribís nada, la calculamos con los precios del día. También podés poner dos valores tuyos, por ejemplo para ver la brecha de otra época.'],
+    ejemplo: 'Si el oficial está a $ 1.500 y el blue a $ 1.560, la diferencia es de $ 60 y la brecha es del 4 %.',
+    faq: [['¿Para qué sirve mirar la brecha?', 'Muestra cuánta distancia hay entre el mercado oficial y los demás. Suele agrandarse cuando hay restricciones o incertidumbre.'], ['¿Puede ser negativa?', 'Sí. Pasa cuando el dólar que comparás vale menos que el de base.']]
+  },
+  'ar/dolar-o-plazo-fijo': {
+    intro: ['¿Conviene comprar dólares o dejar los pesos en un plazo fijo? Depende de cuánto suba el dólar en ese tiempo, y eso nadie lo sabe.', 'Lo que sí se puede calcular es el punto de equilibrio: hasta qué precio tiene que llegar el dólar para empatarle al plazo fijo.'],
+    ejemplo: 'Con el dólar a $ 1.500 y un plazo fijo a 30 días con una TNA de 36,5 %, ganás 3 % en pesos. El dólar tiene que pasar de $ 1.545 para que haya convenido comprarlo.',
+    faq: [['¿Qué precio uso para vender los dólares?', 'El de compra del banco, que es lo que te pagan. Es más bajo que el de venta, así que el dólar tiene que subir un poco más para empatar.'], ['¿La TNA es lo que gano en un mes?', 'No, es la tasa por un año. Para un plazo de 30 días, dividila por 365 y multiplicala por 30.'], ['¿Me están recomendando una de las dos?', 'No. Es una cuenta para que decidas vos. El plazo fijo tiene un resultado conocido en pesos, y el dólar puede subir o bajar.']]
+  },
+  'ar/dolar-historico': {
+    intro: ['Elegí un día y te decimos cuánto valía el dólar oficial, el blue o el MEP, cuánto subió hasta hoy y cuántos pesos eran tus dólares.', 'También lo comparamos con la inflación, para saber si en ese tiempo el dólar le ganó a los precios o se quedó atrás.'],
+    ejemplo: 'Si un día el dólar valía $ 1.000 y hoy vale $ 1.500, subió 50 %. Si en ese tiempo los precios subieron 60 %, el dólar quedó más barato en comparación.',
+    faq: [['¿Desde qué fecha hay datos?', 'Desde enero de 2011 para el oficial y el blue. El MEP empieza más tarde.'], ['¿Es el precio de compra o de venta?', 'El de venta, que es al que se compraban los dólares ese día.'], ['¿Sirve para un trámite o un juicio?', 'No, es una referencia. Para algo formal, usá la cotización del Banco Nación o del Banco Central.']]
+  },
+  'ar/conversor-monedas': {
+    intro: ['Pasá pesos argentinos a euros, reales, pesos chilenos o pesos uruguayos, o al revés, con la cotización oficial de referencia.', 'Si te ofrecen otro precio en una casa de cambio, escribilo y hacemos la cuenta con ese.'],
+    ejemplo: 'Con el real a $ 300, un gasto de R$ 250 equivale a $ 75.000.',
+    faq: [['¿Es el precio que voy a pagar con tarjeta?', 'No exactamente. Con tarjeta el consumo se pasa a dólares y después a pesos, y puede sumar la percepción del 30 %.'], ['¿Conviene llevar pesos argentinos a un país vecino?', 'Suele ser mejor llevar dólares o pagar con tarjeta, porque afuera el peso argentino se cambia a un precio bajo. Compará antes de viajar.']]
+  },
+
   'ar/comparar-dolar': {
     intro: [
       'Escribís un monto y ves cuántos dólares te dan en cada banco, y cuántos serían con el blue, el MEP, el cripto o el tarjeta. También funciona al revés, para saber cuántos pesos recibís si vendés.',

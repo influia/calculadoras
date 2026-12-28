@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const RAIZ = path.join(__dirname, '..'), IMG = path.join(RAIZ, 'assets/img');
 const ctx = { console, Date, Math, Intl, JSON, Object, Array, String, Number, RegExp, Promise, Set, Map, isFinite, parseFloat };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['core.js', 'paises/ar.js', 'paises/ar-mercadopago.js', 'paises/ar-provincias-datos.js', 'paises/ar-provincias.js', 'paises/bo.js', 'general.js', 'finanzas.js']) vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/js', f), 'utf8'), ctx);
+for (const f of ['core.js', 'paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', 'paises/ar-provincias-datos.js', 'paises/ar-provincias.js', 'paises/bo.js', 'general.js', 'finanzas.js']) vm.runInContext(fs.readFileSync(path.join(RAIZ, 'assets/js', f), 'utf8'), ctx);
 const { ARTICULOS } = require('./articulos.js')(ctx.Calc);
 
 const cuadros = (l, r) => `<svg viewBox="0 0 21 21" width="${l}" height="${l}"><rect width="9" height="9" rx="${r}" fill="#3b4fd8"/><rect x="12" width="9" height="9" rx="${r}" fill="#4fc1c6"/><rect y="12" width="9" height="9" rx="${r}" fill="#f7e463"/><rect x="12" y="12" width="9" height="9" rx="${r}" fill="#e8452c"/></svg>`;

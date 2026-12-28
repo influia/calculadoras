@@ -336,7 +336,8 @@ ${barras('Quinquenio con un sueldo promedio de Bs 6.000', [['A tiempo', q.princi
 
   /* Cambios del sitio, del más nuevo al más viejo */
   const NOVEDADES = [
-    ['2026-12-28', `Estrenamos el ${a('ar/comparar-dolar', 'comparador de dólar')}, con los bancos y todos los tipos de cambio.`],
+    ['2026-12-28', `Estrenamos la ${a('ar/dolar', 'sección del dólar')}, con todos los tipos de cambio, su historia y siete calculadoras nuevas.`],
+    ['2026-12-28', `Llegó Brasil, en portugués, con ${a('br/index', 'calculadoras nacionales')} y un ${a('br/estados', 'mapa de impuestos por estado')}.`],
     ['2026-12-28', `Sumamos ${a('ar/comparar-ingresos-brutos', 'comparaciones de impuestos entre provincias')}, un ${a('glosario', 'glosario')} y cinco artículos nuevos.`],
     ['2026-12-28', 'Ampliamos 56 calculadoras con tablas, errores comunes y más preguntas, y cada provincia tiene su propia explicación.'],
     ['2026-12-26', 'Estrenamos la sección de artículos y un menú más claro.'],
