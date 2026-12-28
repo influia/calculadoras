@@ -309,8 +309,6 @@ button.sec:hover{background:var(--sup2)}
 .zocalo button{flex:none;width:48px;padding:0;display:grid;place-items:center;border-radius:0;background:transparent;border-left:1px solid var(--linea)}
 .zocalo button::before{content:"";width:12px;height:14px;border:solid var(--ink);border-width:0 4px}
 .zocalo.quieta button::before{width:0;height:0;border-width:8px 0 8px 13px;border-color:transparent transparent transparent var(--ink)}
-.zocalo.quieta .zocalo-cinta,.zocalo-vista:focus-within .zocalo-cinta{animation-play-state:paused}
+.zocalo.quieta .zocalo-cinta,.zocalo-vista:has(:focus-visible) .zocalo-cinta{animation-play-state:paused}
 @media(hover:hover){.zocalo-vista:hover .zocalo-cinta{animation-play-state:paused}}
-.zocalo.quieta .zocalo-vista{overflow-x:auto;scrollbar-width:none}
 @keyframes zocalo{to{transform:translateX(var(--paso))}}
-@media(prefers-reduced-motion:reduce){.zocalo-cinta{animation:none}.zocalo-cinta ul+ul,.zocalo button{display:none}.zocalo-vista{overflow-x:auto}}

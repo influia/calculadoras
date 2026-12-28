@@ -507,16 +507,15 @@
         caja.hidden = items.length < 3;
         if (caja.hidden) return;
         const lista = items.map(t => `<li>${t}</li>`).join('');
-        caja.innerHTML = `<b>${T.hoy}</b><div class="zocalo-vista"><div class="zocalo-cinta"><ul>${lista}</ul></div></div><button type="button" aria-label="${T.pausar}"></button>`;
+        caja.innerHTML = `<b>${T.hoy}</b><div class="zocalo-vista"><div class="zocalo-cinta"><ul>${lista}</ul></div></div><button type="button" aria-label="${caja.classList.contains('quieta') ? T.seguir : T.pausar}"></button>`;
         const cinta = caja.querySelector('.zocalo-cinta'), boton = caja.querySelector('button');
         /* Copias suficientes para que nunca quede un hueco, aunque haya pocas noticias o la pantalla sea ancha */
         const ancho = cinta.firstChild.offsetWidth;
         cinta.insertAdjacentHTML('beforeend', `<ul aria-hidden="true" inert>${lista}</ul>`.repeat(Math.ceil(Math.max(screen.width, innerWidth) / ancho)));
         cinta.style.setProperty('--paso', -ancho + 'px');
-        cinta.style.animationDuration = Math.round(ancho / 55) + 's';
-        const poner = quieta => { caja.classList.toggle('quieta', quieta); boton.setAttribute('aria-label', quieta ? T.seguir : T.pausar); };
-        poner(leer('zocaloQuieto', false));
-        boton.addEventListener('click', () => { const q = !caja.classList.contains('quieta'); guardar('zocaloQuieto', q); poner(q); });
+        /* Juan pidió que se mueva siempre. Si el sistema tiene las animaciones apagadas, va más lento, y el botón la frena */
+        cinta.style.animationDuration = Math.round(ancho / (matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 55)) + 's';
+        boton.addEventListener('click', () => boton.setAttribute('aria-label', caja.classList.toggle('quieta') ? T.seguir : T.pausar));
       };
       pintar(null);
       if (datos.dolar) Calc.cargarDolar(paisId).then(c => { if (c) pintar(c); });
