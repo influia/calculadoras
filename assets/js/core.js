@@ -116,6 +116,7 @@
       if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const dec = Math.abs(n) >= 100000 || p.moneda === 'CLP' ? 0 : 2; // el peso chileno no usa centavos
+      if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
     },
 

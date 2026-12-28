@@ -78,7 +78,8 @@
   const pago = (pv, i, k) => i ? pv * i / (1 - Math.pow(1 + i, -k)) : pv / k;
   const tasaDe = (pv, pmt, k) => { let a = 0, b = 2; for (let j = 0; j < 80; j++) { const m = (a + b) / 2; if (pago(pv, m, k) > pmt) b = m; else a = m; } return a; };
   /* UF del día: del 10/12/2026 al 9/1/2027 sube con el IPC de noviembre (0,6%). Fuera de ese rango devuelve null */
-  const ufDia = d => { const k = dias(new Date(2026, 11, 9), d); return k >= 0 && k <= 31 ? 41501.95 * Math.pow(1.006, k / 31) : null; };
+  const UF_SII = { '2026-12-10': 41509.95, '2026-12-28': 41654.38, '2026-12-31': 41678.5, '2027-01-01': 41686.55, '2027-01-09': 41750.95 };
+  const ufDia = d => { const f = UF_SII[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`]; if (f) return f; const k = dias(new Date(2026, 11, 9), d); return k >= 0 && k <= 31 ? 41501.95 * Math.pow(1.006, k / 31) : null; };
   /* Domingo de Pascua (algoritmo de Butcher) */
   function pascua(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), t = h + l - 7 * m + 114; return new Date(y, Math.floor(t / 31) - 1, t % 31 + 1); }
   /* Feriados que se corren al lunes: si caen de martes a jueves van al lunes anterior, y si caen viernes, al lunes siguiente */
@@ -99,10 +100,14 @@
   /* salida(rótulo, valor, filas, explicación, { f, u, barra, ranking, html }) */
   const salida = (l, v, filas, explicacion, o = {}) => {
     const fs = (filas || []).filter(Boolean).map(f => ({ l: f[0], v: f[1], f: f[2], u: f[3] }));
-    if ([v, ...fs.map(f => f.v)].some(x => typeof x === 'number' && !isFinite(x))) return error('Revisa los datos: falta completar algún campo.');
+    if ([v, ...fs.map(f => f.v)].some(x => typeof x === 'number' && !isFinite(x)) || /NaN|∞/.test([].concat(explicacion).join())) return error('Revisa los datos: falta completar algún campo.');
     return { principal: { l, v, f: o.f, u: o.u }, filas: fs, explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })), ranking: o.ranking, html: o.html };
   };
-  const R = d => C.registrar(Object.assign({ pais: 'cl', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d));
+  const R = d => {
+    const f = d.calcular, numeros = d.campos.filter(c => /^(dinero|num|pct)$/.test(c.tipo)).map(c => c.id);
+    /* Un campo de número vacío cuenta como cero */
+    C.registrar(Object.assign({ pais: 'cl', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d, { calcular: v => { const w = Object.assign({}, v); numeros.forEach(k => { if (!isFinite(w[k])) w[k] = 0; }); return f(w); } }));
+  };
   const campo = tipo => (id, label, valor, nota) => ({ id, label, tipo, valor, nota });
   const din = campo('dinero'), pct = campo('pct'), dt = campo('fecha'), txt = campo('texto');
   const num = (id, label, valor, u, nota) => ({ id, label, tipo: 'num', valor, u, nota });

@@ -1,7 +1,7 @@
 /* Chile: trabajo y sueldo. Cifras en cl.js. */
 (function () {
   'use strict';
-  const { $f, n, D, F, unico, topeAFP, topeAFC, topeGrat, liquido, costoEmpleador, buscar, entero, pos, parse, mas, dias, fecha, error, salida, R, din, pct, dt, num, op, siNo, campoAFP, COR, m0, NOTA_IMM, NOTA_UF } = window.Calc.util.cl;
+  const { $f, n, D, F, unico, topeAFP, topeAFC, topeGrat, liquido, costoEmpleador, buscar, entero, pos, parse, mas, dias, fecha, error, salida, R, din, pct, dt, num, op, siNo, campoAFP, COR, m0, NOTA_IMM, NOTA_UF } = window.Calc.paises.cl.util;
   const T = d => R(Object.assign({ cat: 'trabajo', prioridad: 5 }, d));
   const H = 42; // jornada legal desde el 26/4/2026
   const factorHora = h => 7 / (30 * h);
@@ -40,7 +40,7 @@
     calcular(v) {
       if (!(v.base > 0)) return error('Escribe tu renta tributable.');
       const i = unico(v.base), k = D.tramos.filter(t => v.base > t[0] * D.utm).length - 1, t = D.tramos[k], s = D.tramos[k + 1];
-      return salida('Impuesto del mes', i, [['Tu tramo', t[1] / 100, 'pct'], ['Rebaja del tramo', t[2] * D.utm], ['Tasa efectiva', i / v.base, 'pct'], s && ['El tramo siguiente empieza en', s[0] * D.utm]],
+      return salida('Impuesto del mes', i, [['Tu tramo', t[1], 'pct'], ['Rebaja del tramo', t[2] * D.utm], ['Tasa efectiva', i / v.base * 100, 'pct'], s && ['El tramo siguiente empieza en', s[0] * D.utm]],
         t[1] ? `Se multiplica por ${n(t[1], 1)}% y se resta la rebaja. En la práctica pagas el <strong>${n(i / v.base * 100, 2)}%</strong> de tu renta.` : 'Estás en el tramo exento: no te descuentan impuesto.');
     }, claves: [/impuesto [uú]nico/, /segunda categor[ií]a/], desdeTexto: h => m0(h) && { base: m0(h) } });
 
@@ -58,7 +58,7 @@
     calcular(v) {
       if (!(v.jornada > 0)) return error('Escribe tus horas semanales.');
       const h = v.sueldo * factorHora(v.jornada), e = h * (1 + Math.max(50, v.recargo) / 100);
-      return salida('Te pagan por horas extra', e * pos(v.horas), [['Tu hora normal', h], ['Tu hora extra', e], ['Factor sobre el sueldo', factorHora(v.jornada) * (1 + Math.max(50, v.recargo) / 100), x => x.toLocaleString('es-CL', { maximumFractionDigits: 7 })]],
+      return salida('Te pagan por horas extra', e * pos(v.horas), [['Tu hora normal', h], ['Tu hora extra', e], ['Factor sobre el sueldo', n(factorHora(v.jornada) * (1 + Math.max(50, v.recargo) / 100), 7)]],
         `Cada hora extra vale <strong>${$f(e)}</strong>. Es imponible, así que también paga AFP, salud e impuesto.`);
     }, claves: [/horas? extra/, /sobretiempo/], desdeTexto: h => m0(h) && Object.assign({ sueldo: m0(h) }, h.horas ? { horas: h.horas } : {}) });
 
@@ -72,7 +72,7 @@
     ayuda: ['La Ley 21.561 bajó la jornada a 44 horas en abril de 2024 y a 42 el 26 de abril de 2026. Llega a 40 el 26 de abril de 2028.', 'El empleador no puede bajar el sueldo por la reducción de jornada.'],
     campos: [din('sueldo', 'Tu sueldo base', 700000), num('dias', 'Días que trabajas por semana', 5, 'días')],
     calcular(v) { const d = Math.min(6, Math.max(4, v.dias || 5)), a = v.sueldo * factorHora(42), b = v.sueldo * factorHora(40);
-      return salida('Tu hora con 40 semanales', b, [['Tu hora hoy, con 42', a], ['Aumento del valor de la hora', b / a - 1, 'pct'], ['Horas por día hoy', 42 / d, 'num', 'horas'], ['Horas por día desde abril de 2028', 40 / d, 'num', 'horas'], ['Hora extra desde 2028', b * 1.5]], `Con el mismo sueldo trabajarás unas ${n(2 * 52, 0)} horas menos al año. Tu hora extra pasará de ${$f(a * 1.5)} a <strong>${$f(b * 1.5)}</strong>.`); },
+      return salida('Tu hora con 40 semanales', b, [['Tu hora hoy, con 42', a], ['Aumento del valor de la hora', (b / a - 1) * 100, 'pct'], ['Horas por día hoy', 42 / d, 'num', 'horas'], ['Horas por día desde abril de 2028', 40 / d, 'num', 'horas'], ['Hora extra desde 2028', b * 1.5]], `Con el mismo sueldo trabajarás unas ${n(2 * 52, 0)} horas menos al año. Tu hora extra pasará de ${$f(a * 1.5)} a <strong>${$f(b * 1.5)}</strong>.`); },
     claves: [/40 horas/, /reducci[oó]n de jornada/] });
 
   /* Años que cuentan para la indemnización: completos, más uno si sobran más de 6 meses; tope 11 */
@@ -80,7 +80,7 @@
   const indemniza = (rem, anos) => Math.min(rem, D.topeAFP * D.uf) * Math.min(11, anos);
   /* Días corridos que representan los hábiles pendientes, contando desde el día siguiente al término (lunes a viernes) */
   const corridos = (desde, habiles, fest) => { let c = 0, h = habiles, d = mas(desde, 1); while (h > 0 && c < 400) { const w = d.getDay(); if (w && w < 6 && !fest.has(d.toDateString())) { if (h < 1) { c += h; break; } h--; } c++; d = mas(d, 1); } return c; };
-  const festivos = y => new Set([y, y + 1].flatMap(k => window.Calc.util.cl.feriados(k)).map(f => f[0].toDateString()));
+  const festivos = y => new Set([y, y + 1].flatMap(k => window.Calc.paises.cl.util.feriados(k)).map(f => f[0].toDateString()));
   const CAUSAL = op('causa', 'Por qué termina el contrato', 'necesidades', [['necesidades', 'Necesidades de la empresa o desahucio (art. 161)'], ['renuncia', 'Renuncia voluntaria'], ['mutuo', 'Mutuo acuerdo o fin del plazo'], ['falta', 'Falta grave (art. 160)']]);
 
   T({ id: 'finiquito', prioridad: 1, titulo: 'Finiquito', corto: 'Todo lo que te deben pagar', desc: 'Indemnización, aviso, vacaciones y días pendientes en una sola cuenta.', fuentes: [F.codigo, F.uf],
@@ -145,7 +145,7 @@
     ayuda: ['Son 6 semanas de prenatal, 12 de posnatal y 12 de posnatal parental a tiempo completo, o 18 a media jornada.', `El subsidio reemplaza tu líquido promedio, con tope sobre ${n(D.topeAFP)} UF imponibles. Desde la séptima semana la madre puede traspasar semanas del parental al padre.`],
     campos: [dt('parto', 'Fecha probable de parto', '2027-05-10'), din('neto', 'Promedio líquido mensual', 900000), op('modo', 'Posnatal parental', '12', [['12', 'Completo, 12 semanas'], ['18', 'Media jornada, 18 semanas']])],
     calcular(v) { const p = parse(v.parto); if (!p) return error('Elige la fecha de parto.'); const ini = mas(p, -42), fin = mas(p, 84), w = +v.modo, fp = mas(fin, w * 7), tope = liquido(topeAFP).neto, dia = Math.min(v.neto, tope) / 30, tot = dia * (42 + 84 + w * 7 * (w === 18 ? 0.5 : 1));
-      return salida('Vuelves al trabajo el', fecha(fp), [['Empieza el prenatal', fecha(ini)], ['Termina el posnatal', fecha(mas(fin, -1))], ['Termina el parental', fecha(mas(fp, -1))], ['Subsidio aproximado al mes', dia * 30], ['Total de todo el período', tot], ['Fuero maternal hasta', fecha(new Date(fin.getFullYear() + 1, fin.getMonth(), fin.getDate()))]], [v.neto > tope ? 'Tu líquido supera el tope del subsidio: algunos empleadores pagan la diferencia.' : 'El subsidio cubre tu líquido promedio completo.', w === 18 ? 'Mientras trabajas media jornada recibes la mitad del subsidio y la mitad de tu sueldo, por lo menos.' : '']); },
+      return salida('Vuelves al trabajo el', fecha(fp), [['Empieza el prenatal', fecha(ini)], ['Termina el posnatal', fecha(mas(fin, -1))], ['Termina el parental', fecha(mas(fp, -1))], ['Subsidio aproximado al mes', dia * 30], ['Total de todo el período', tot], ['Fuero maternal hasta', fecha(new Date(fin.getFullYear() + 1, fin.getMonth(), fin.getDate() - 1))]], [v.neto > tope ? 'Tu líquido supera el tope del subsidio: algunos empleadores pagan la diferencia.' : 'El subsidio cubre tu líquido promedio completo.', w === 18 ? 'Mientras trabajas media jornada recibes la mitad del subsidio y la mitad de tu sueldo, por lo menos.' : '']); },
     claves: [/postnatal|posnatal|prenatal/, /embaraz/, /maternidad/] });
 
   T({ id: 'seguro-cesantia', prioridad: 3, titulo: 'Seguro de cesantía', corto: 'Cuánto cobras y por cuántos meses', desc: 'Los pagos del Fondo de Cesantía Solidario, mes a mes.', fuentes: [F.prev, { t: 'Topes y mínimos del Fondo Solidario 2026', url: 'https://www.chileatiende.gob.cl/fichas/2490-seguro-de-cesantia' }],
@@ -195,7 +195,7 @@
   T({ id: 'aumento-sueldo', prioridad: 6, titulo: 'Aumento de sueldo en líquido', corto: 'Cuánto te llega de verdad', desc: 'Cuánto sube tu líquido con un aumento y si le gana a la inflación.', fuentes: [F.previred, F.ipc],
     ayuda: [`La inflación de los 12 meses hasta noviembre de 2026 fue de ${n(D.ipc12, 1)}%. Con un aumento menor pierdes poder de compra.`],
     campos: [din('sueldo', 'Total imponible actual', 1000000), pct('aum', 'Aumento', 7), pct('inf', 'Inflación del período', D.ipc12), campoAFP()],
-    calcular(v) { const a = liquido(v.sueldo, { afp: v.afp }).neto, s = v.sueldo * (1 + v.aum / 100), b = liquido(s, { afp: v.afp }).neto, real = (b / a) / (1 + v.inf / 100) - 1; return salida('Tu líquido sube', b - a, [['Líquido actual', a], ['Líquido nuevo', b], ['Imponible nuevo', s], ['Cambio en tu poder de compra', real, 'pct']], real >= 0 ? `Le ganas a la inflación por ${n(real * 100, 1)}%.` : `Aunque recibes más pesos, compras ${n(-real * 100, 1)}% menos. Para empatar necesitas un aumento cercano a ${n(v.inf, 1)}%.`); },
+    calcular(v) { const a = liquido(v.sueldo, { afp: v.afp }).neto, s = v.sueldo * (1 + v.aum / 100), b = liquido(s, { afp: v.afp }).neto, real = (b / a) / (1 + v.inf / 100) - 1; return salida('Tu líquido sube', b - a, [['Líquido actual', a], ['Líquido nuevo', b], ['Imponible nuevo', s], ['Cambio en tu poder de compra', real * 100, 'pct']], real >= 0 ? `Le ganas a la inflación por ${n(real * 100, 1)}%.` : `Aunque recibes más pesos, compras ${n(-real * 100, 1)}% menos. Para empatar necesitas un aumento cercano a ${n(v.inf, 1)}%.`); },
     claves: [/aumento/, /reajuste de sueldo/], desdeTexto: h => m0(h) && { sueldo: m0(h) } });
 
   T({ id: 'trabajadora-casa-particular', prioridad: 4, titulo: 'Trabajadora de casa particular', corto: 'Sueldo y cotizaciones', desc: 'Cuánto paga el empleador y cuánto recibe quien trabaja en tu casa.', fuentes: [F.reforma, F.imm],
@@ -217,8 +217,8 @@
     ayuda: ['En el sector privado el aguinaldo no es obligatorio, salvo que esté en el contrato, en un convenio o se haya pagado siempre. Es imponible y tributable.'],
     campos: [din('bono', 'Aguinaldo o bono bruto', 150000), din('sueldo', 'Tu imponible del mes sin el bono', 1000000), campoAFP()],
     calcular(v) { const o = { afp: v.afp }, a = liquido(v.sueldo, o), b = liquido(v.sueldo + v.bono, o), x = b.neto - a.neto; if (!(v.bono > 0)) return error('Escribe el monto del bono.'); return salida('Te quedan en mano', x, [['Más AFP, salud y cesantía', b.afp + b.salud + b.afc - a.afp - a.salud - a.afc], ['Más impuesto único', b.imp - a.imp]], `De cada $100 del bono recibes $${n(x / v.bono * 100, 0)}.`); },
-    claves: [/aguinaldo/, /bono/], desdeTexto: h => m0(h) && { bono: m0(h) } });
+    claves: [/aguinaldo/], desdeTexto: h => m0(h) && { bono: m0(h) } });
 
   /* Para que otras calculadoras usen la misma cuenta */
-  Object.assign(window.Calc.util.cl, { factorHora, contrato, campoPlan });
+  Object.assign(window.Calc.paises.cl.util, { factorHora, contrato, campoPlan });
 })();
