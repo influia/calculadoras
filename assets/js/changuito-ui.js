@@ -85,7 +85,7 @@
     if (q.length < 2) { caja.innerHTML = ''; return; }
     const pal = q.split(/\s+/), l = [];
     // Primero los que están en más supermercados y tienen lo buscado cerca del principio: «leche» antes que «dulce de leche»
-    const lejos = i => Math.max(0, buscables[i].split(' ').findIndex(w => w.startsWith(pal[0])));
+    const lejos = i => Math.max(0, buscables[i].split(' ').findIndex(w => w.startsWith(pal[0])) - 2); // 2: suele ir la marca adelante
     const da = i => zona && zona.tiendas.filter(t => t.precios[i]).length;
     for (let i = 0; i < buscables.length; i++) if (pal.every(p => (' ' + buscables[i]).includes(' ' + p))) { const n = da(i); if (n !== 0) l.push([i, (n || 0) - 2 * lejos(i)]); }
     l.sort((a, b) => b[1] - a[1]);
