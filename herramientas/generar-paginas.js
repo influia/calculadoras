@@ -32,7 +32,7 @@ const C = ctx.Calc, original = C.registrar;
 let actual;
 C.registrar = d => { d._archivo = actual; original(d); };
 cargar('idioma-pt.js');
-for (const f of [...ARCHIVOS, ...BRASIL]) { actual = f; cargar(f); }
+for (const f of [...ARCHIVOS, ...BRASIL, 'paises/ar-anses.js']) { actual = f; cargar(f); }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sinHtml = s => String(s).replace(/<[^>]+>/g, '');
@@ -179,6 +179,16 @@ escribir('ar/dolar.html', pagina({
 }));
 urls.push(BASE + 'ar/dolar.html');
 
+/* Cuándo y cuánto cobro (ANSES) */
+const ANSES = require('./anses.js')(C, { esc, fechaLarga, tarjetaCalc });
+escribir('ar/cuando-cobro.html', pagina({
+  ruta: 'ar/cuando-cobro.html', raiz: '../', scripts: ['paises/ar.js', 'paises/ar-anses.js', 'anses-ui.js'], llamada: 'Calc.paginaAnses()', cat: 'jubilacion',
+  titulo: `Cuándo cobro ANSES en ${ANSES.mesAnio}: fechas y montos por DNI | Todacuenta`,
+  desc: `Con el último número de tu DNI, mirá qué día cobrás y cuánto en ${ANSES.mesAnio}: jubilaciones, pensiones, PUAM, AUH y SUAF, y el calendario de todo el año.`,
+  extraHead: migasLD([['Inicio', ''], ['Cuándo y cuánto cobro', 'ar/cuando-cobro.html']]) + faqLD(ANSES), cuerpo: ANSES.html
+}));
+urls.push(BASE + 'ar/cuando-cobro.html');
+
 /* Mapa general y portada de cada provincia */
 const DE_PROV = ['paises/ar.js', ...PROVINCIAS, ...MAPA];
 escribir('ar/provincias.html', pagina({
@@ -314,7 +324,7 @@ escribir('calculadoras.html', pagina({
   extraHead: migasLD([['Inicio', ''], ['Calculadoras por tema', 'calculadoras.html']]),
   cuerpo: `<main class="envoltura"><section class="calc-cab"><div class="migas"><a href="index.html">Inicio</a> › Calculadoras por tema</div><h1>Todas las calculadoras por tema</h1><p>Elegí un tema y entrá a la calculadora que necesitás. Si no sabés cuál es, <a href="index.html">escribí tu pregunta en la portada</a>.</p></section>
 <nav class="chips" aria-label="Temas">${Object.keys(TEMAS_INTRO).filter(c => defs.some(d => d.cat === c && !d.provincia)).map(c => `<a href="#${c}">${C.CATEGORIAS[c].nombre}</a>`).join('')}<a href="#zonas">Por provincia o departamento</a></nav>
-${Object.keys(TEMAS_INTRO).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<section class="seccion" id="${c}"><h2>${C.CATEGORIAS[c].nombre}</h2><p>${TEMAS_INTRO[c]}</p><div class="tarjetas">${ds.map(d => `<a class="tarjeta" href="${d.clave}.html"><h3>${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' (Bolivia)' : ''}</h3><p>${d.corto || esc(sinHtml(d.desc))}</p></a>`).join('')}</div></section>` : ''; }).join('')}
+${Object.keys(TEMAS_INTRO).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<section class="seccion" id="${c}"><h2>${C.CATEGORIAS[c].nombre}</h2><p>${TEMAS_INTRO[c]}</p><div class="tarjetas">${c === 'jubilacion' ? '<a class="tarjeta" href="ar/cuando-cobro.html"><h3>Cuándo y cuánto cobro de ANSES</h3><p>Tu fecha y tu monto con el final del DNI.</p></a>' : ''}${ds.map(d => `<a class="tarjeta" href="${d.clave}.html"><h3>${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' (Bolivia)' : ''}</h3><p>${d.corto || esc(sinHtml(d.desc))}</p></a>`).join('')}</div></section>` : ''; }).join('')}
 <section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a><a class="tarjeta" href="br/index.html" hreflang="pt-BR"><h3>Brasil, en portugués</h3><p>Sueldo, impuestos, jubilación y un mapa con los estados.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
 }));
 const GLOSARIO = require('./glosario.js').slice().sort((a, b) => a[0].localeCompare(b[0], 'es'));
@@ -333,7 +343,7 @@ escribir('como-calculamos.html', pagina({
 }));
 urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
-const lista = [`<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
+const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`].concat(defs.filter(d => !d.provincia).map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`)).join('');
 escribir('index.html', pagina({
   ruta: 'index.html', raiz: './', scripts: [], llamada: `Calc.abrirPortada(${JSON.stringify(PORTADA)}, ${JSON.stringify(GENERALES)})`,
   titulo: `Todacuenta: ${defs.length} calculadoras de impuestos, sueldo, finanzas, salud y más`,
