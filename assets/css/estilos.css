@@ -291,3 +291,24 @@ button.sec:hover{background:var(--sup2)}
 .meses-cobro{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .meses-cobro li{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}.meses-cobro span,.meses-cobro small{display:block;color:var(--suave);font-size:14px}.meses-cobro span::first-letter{text-transform:uppercase}
 .meses-cobro strong{font:800 22px "Red Hat Display",sans-serif}.meses-cobro .sigue{border-color:var(--sol)}.meses-cobro .sigue strong{color:var(--sol)}.meses-cobro .paso strong{color:var(--suave)}
+
+/* Franja de noticias de la portada, como el zócalo de la TV */
+.zocalo{display:flex;align-items:stretch;height:52px;margin-top:clamp(28px,5vw,48px);background:var(--sup);border-block:1px solid var(--linea)}
+.zocalo[hidden]{display:none}
+.portada+.zocalo{margin-top:0}
+.zocalo>b{flex:none;display:flex;align-items:center;padding:0 18px;background:var(--rojo);color:#fff;font:800 18px "Red Hat Display",sans-serif}
+.zocalo-vista{flex:1;overflow:hidden}
+.zocalo-cinta{display:flex;width:max-content;height:100%;animation:zocalo 60s linear infinite}
+.zocalo ul{flex:none;display:flex;align-items:center;height:100%;margin:0;padding:0;list-style:none}
+.zocalo li{flex:none;display:flex;align-items:center;white-space:nowrap}
+.zocalo li::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--agua)}
+.zocalo li:nth-child(3n+2)::after{background:var(--sol)}.zocalo li:nth-child(3n)::after{background:var(--rojo)}
+.zocalo li>*{padding:12px 20px;color:var(--ink);text-decoration:none;font-weight:500}
+.zocalo a:hover{text-decoration:underline}.zocalo a:focus-visible{outline-offset:-4px}
+.zocalo strong{color:var(--sol)}
+.zocalo button{flex:none;width:48px;padding:0;display:grid;place-items:center;border-radius:0;background:transparent;border-left:1px solid var(--linea)}
+.zocalo button::before{content:"";width:12px;height:14px;border:solid var(--ink);border-width:0 4px}
+.zocalo.quieta button::before{width:0;height:0;border-width:8px 0 8px 13px;border-color:transparent transparent transparent var(--ink)}
+.zocalo.quieta .zocalo-cinta,.zocalo-vista:has(:focus-visible) .zocalo-cinta{animation-play-state:paused}
+@media(hover:hover){.zocalo-vista:hover .zocalo-cinta{animation-play-state:paused}}
+@keyframes zocalo{to{transform:translateX(var(--paso))}}

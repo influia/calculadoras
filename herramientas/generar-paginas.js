@@ -14,7 +14,7 @@ const DEPARTAMENTOS = 'paises/bo-departamentos.js';
 const MAPA_BO = ['paises/bo-mapa.js', 'mapa.js', 'paises/bo-departamentos-ui.js'];
 const GENERALES = ['general.js', 'finanzas.js', 'negocios.js', 'matematica.js', 'salud.js', 'fechas.js', 'conversiones.js', 'hogar.js'];
 const ARCHIVOS = ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, 'paises/bo.js', DEPARTAMENTOS, ...GENERALES];
-const PORTADA = { ar: ['paises/ar.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
+const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js', 'paises/ar-mercadopago.js', ...PROVINCIAS, ...MAPA], bo: ['paises/bo.js', DEPARTAMENTOS, ...MAPA_BO] };
 /* Brasil va aparte, en portugués y con su propia portada: no se mezcla con los listados en español */
 const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
 const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
@@ -351,6 +351,7 @@ escribir('index.html', pagina({
   desc: `${defs.length} calculadoras gratuitas en español para Argentina y Bolivia: IVA, monotributo, Ganancias, sueldo neto, indemnización, jubilación, préstamos, IMC, conversores y más. Con cifras oficiales actualizadas y el resultado explicado.`,
   extraHead: ld({ '@type': 'WebSite', name: 'Todacuenta', url: BASE, inLanguage: 'es' }) + ld({ '@type': 'Organization', ...EDITOR, email: 'contacto@todacuenta.com' }) + `<meta name="claude:search" content="Sitio de calculadoras financieras, impositivas, de salud, matemática y conversores en español, con fondo azul marino y acentos de colores. Se elige el país y se calcula IVA, monotributo, Ganancias, sueldo neto, jubilación, préstamos, IMC y mucho más, con resultados explicados y escenarios comparables.">\n`,
   cuerpo: `<main><section class="portada"><div class="envoltura"><div>${C.BIENVENIDA}</div></div></section>
+<section class="zocalo quieta" id="zocalo" aria-label="Noticias"><b>Hoy</b><div class="zocalo-vista"><ul>${DOLAR.NOTICIAS.slice(0, 4).map(([f, t]) => `<li><a href="./ar/dolar.html#noticias" data-fecha="${f}">${esc(t)}</a></li>`).join('')}${ARTICULOS.slice(0, 3).map(a => `<li><a href="./articulos/${a.slug}.html">${esc(a.titulo)}</a></li>`).join('')}</ul></div></section>
 <section class="seccion"><div class="envoltura"><h2>Todas las calculadoras</h2><ul>${lista}</ul><div class="grupos">${gruposES}</div></div></section>
 <section class="seccion" id="articulos"><div class="envoltura"><h2>Artículos y novedades</h2><div class="tarjetas con-foto">${ARTICULOS.slice(0, 3).map(a => tarjetaArticulo(a, './')).join('')}</div><p style="margin-top:20px"><a href="articulos/index.html">Ver todos los artículos y novedades</a></p></div></section></main>`
 }));
