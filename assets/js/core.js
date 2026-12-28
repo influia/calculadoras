@@ -5,14 +5,14 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [{ url: 'ar/cuando-cobro.html', titulo: 'Cuándo y cuánto cobro', texto: 'Jubilados, pensionados y AUH: el día y el monto de tu cobro de ANSES, con el final de tu DNI.' }, { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
     /* Comparte las calculadoras generales, pero tiene página de inicio y textos propios (mx.js) */
     { id: 'mx', nombre: 'México', moneda: 'MXN', locale: 'es-MX', activo: true, idioma: 'mx', inicio: 'mx/index.html', zonas: { url: 'mx/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true } },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
-    { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: false },
+    { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true } },
     { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: false },
     { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: false },
@@ -117,6 +117,7 @@
       if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const dec = Math.abs(n) >= 100000 ? 0 : 2;
+      if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
     },
 

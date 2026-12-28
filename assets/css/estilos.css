@@ -185,6 +185,8 @@ button.sec:hover{background:var(--sup2)}
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-uy .rot{font-size:calc(16px*var(--esc,1))}
 .mapa-mx:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
+.mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}
 .mapa .rot.sube{translate:0 -6px}
 .mapa .mar{font:500 calc(11.5px*var(--esc,1)) "Red Hat Text",system-ui,sans-serif;fill:var(--suave);text-anchor:middle;pointer-events:none}
