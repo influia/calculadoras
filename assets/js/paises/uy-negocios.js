@@ -60,7 +60,7 @@
       const L = [['Monotributo', m], ['Literal E', e], ['Régimen general', g]].filter(x => x[1] != null).sort((p, q) => p[1] - q[1]);
       return salida('Pagás menos en', L[0][0], [['Monotributo', m == null ? 'Pasás el tope' : $f(m), 'texto'], ['Literal E', e == null ? 'Pasás el tope' : $f(e), 'texto'], ['Régimen general', $f(g), 'texto']], [`Con estas ventas, <strong>${L[0][0]}</strong> es lo más barato: ${$f(L[0][1])} por mes.`, 'El monotributo aporta a la jubilación por un sueldo más bajo. Mirá también si tus clientes necesitan descontar IVA.'], { f: 'texto' });
     },
-    claves: [/(que|cual).*(regimen|conviene).*|monotributo.* o /], desdeTexto: h => ({ v: primero(h) })
+    claves: [/(que|cual).*regimen|monotributo.* o /], desdeTexto: h => ({ v: primero(h) })
   });
 
   /* IRAE ficto: % de las ventas que se toma como renta, por tramos de UI; sobre eso, 25 % */
