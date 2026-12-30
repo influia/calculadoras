@@ -255,6 +255,24 @@ for (const p of C.zonas.bo.lista) {
   urls.push(BASE + ruta);
 }
 
+/* Bolivia: secciones especiales */
+{
+  const tarjetas = l => l.map(x => tarjetaCalc(C.defs[x], '../')).join('');
+  const DOLAR_BO = require('./dolar-bo-pagina.js')({ esc, tarjetas: tarjetas(['bo/conversor-dolar', 'bo/sueldo-liquido', 'bo/aguinaldo', 'bo/finiquito']) });
+  escribir('bo/dolar.html', pagina({
+    ruta: 'bo/dolar.html', raiz: '../', scripts: ['paises/bo.js', 'dolar-pais-ui.js'], llamada: "Calc.paginaDolarPais('bo')", cat: 'dolar', pais: 'bo', titulo: 'Dólar hoy en Bolivia: oficial, paralelo e historia | Todacuenta',
+    desc: 'A cuánto están el dólar oficial y el paralelo en Bolivia, cuál conviene para comprar o vender, un conversor y cuánto valía en cualquier fecha.',
+    extraHead: migasLD([['Inicio', ''], ['Dólar', 'bo/dolar.html']]) + faqLD(DOLAR_BO), cuerpo: DOLAR_BO.html
+  }));
+  const TANQUE_BO = require('./combustibles-pagina.js')('bo', { esc, tarjetas: tarjetas(['bo/impuesto-vehiculo', 'bo/transferencia-vehiculo', 'bo/conversor-dolar', 'bo/sueldo-liquido']) });
+  escribir('bo/combustibles.html', pagina({
+    ruta: 'bo/combustibles.html', raiz: '../', scripts: ['paises/bo.js', 'tanque-ui.js'], llamada: "Calc.paginaTanque('bo')", cat: 'hogar', pais: 'bo', titulo: 'Precio de la gasolina y el diésel en Bolivia hoy | Todacuenta',
+    desc: 'Precios de la gasolina, el diésel, el GNV y la garrafa en Bolivia, cuánto cuesta llenar tu tanque, tu gasto por mes y cada cambio del diésel.',
+    extraHead: migasLD([['Inicio', ''], ['Combustibles', 'bo/combustibles.html']]) + faqLD(TANQUE_BO), cuerpo: TANQUE_BO.html
+  }));
+  urls.push(BASE + 'bo/dolar.html', BASE + 'bo/combustibles.html');
+}
+
 /* Brasil */
 {
   const GUIA_BR = require('./guias-brasil.js')(C), ESTADOS = require('./guias-estados-br.js')(C);
@@ -429,7 +447,7 @@ escribir('como-calculamos.html', pagina({
 }));
 urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
-const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="mx/index.html" hreflang="es-MX">Calculadoras de México</a></li>`, `<li><a href="cl/index.html" hreflang="es-CL">Calculadoras de Chile</a></li>`, `<li><a href="co/index.html" hreflang="es-CO">Calculadoras de Colombia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`, `<li><a href="es/index.html" hreflang="es-ES">Calculadoras de España</a></li>`, `<li><a href="uy/index.html" hreflang="es-UY">Calculadoras de Uruguay</a></li>`, `<li><a href="py/index.html" hreflang="es-PY">Calculadoras de Paraguay</a></li>`, `<li><a href="pe/index.html" hreflang="es-PE">Calculadoras de Perú</a></li>`, `<li><a href="ec/index.html" hreflang="es-EC">Calculadoras de Ecuador</a></li>`, `<li><a href="do/index.html" hreflang="es-DO">Calculadoras de República Dominicana</a></li>`, `<li><a href="gt/index.html" hreflang="es-GT">Calculadoras de Guatemala</a></li>`, `<li><a href="cr/index.html" hreflang="es-CR">Calculadoras de Costa Rica</a></li>`].join('');
+const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/dolar.html">Dólar hoy en Bolivia</a></li>`, `<li><a href="bo/combustibles.html">Gasolina y diésel en Bolivia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="mx/index.html" hreflang="es-MX">Calculadoras de México</a></li>`, `<li><a href="cl/index.html" hreflang="es-CL">Calculadoras de Chile</a></li>`, `<li><a href="co/index.html" hreflang="es-CO">Calculadoras de Colombia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`, `<li><a href="es/index.html" hreflang="es-ES">Calculadoras de España</a></li>`, `<li><a href="uy/index.html" hreflang="es-UY">Calculadoras de Uruguay</a></li>`, `<li><a href="py/index.html" hreflang="es-PY">Calculadoras de Paraguay</a></li>`, `<li><a href="pe/index.html" hreflang="es-PE">Calculadoras de Perú</a></li>`, `<li><a href="ec/index.html" hreflang="es-EC">Calculadoras de Ecuador</a></li>`, `<li><a href="do/index.html" hreflang="es-DO">Calculadoras de República Dominicana</a></li>`, `<li><a href="gt/index.html" hreflang="es-GT">Calculadoras de Guatemala</a></li>`, `<li><a href="cr/index.html" hreflang="es-CR">Calculadoras de Costa Rica</a></li>`].join('');
 const gruposES = Object.keys(C.CATEGORIAS).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`).join('')}</ul></details>` : ''; }).join('');
 escribir('index.html', pagina({
   ruta: 'index.html', raiz: './', scripts: [], llamada: `Calc.abrirPortada(${JSON.stringify(PORTADA)}, ${JSON.stringify(GENERALES)})`,

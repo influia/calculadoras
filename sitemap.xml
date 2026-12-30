@@ -338,6 +338,8 @@
   <url><loc>https://todacuenta.com/bo/santa-cruz/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/bo/beni/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/bo/pando/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/bo/dolar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/bo/combustibles.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/br/salario-liquido.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/br/salario-bruto.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/br/desconto-inss.html</loc><lastmod>2026-12-30</lastmod></url>
@@ -1018,6 +1020,119 @@
   <url><loc>https://todacuenta.com/do/colmado-o-super.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/do/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/do/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/salario-neto.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/salario-bruto.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/salario-minimo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/historia-salario-minimo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/valor-hora.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/horas-extra.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/asueto-trabajado.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/septimo-dia.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/jornada-nocturna.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/aguinaldo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/bono-14.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/proximas-prestaciones.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/vacaciones.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/salario-anual.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/dias-trabajados.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/despido.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/renuncia.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/indemnizacion.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/preaviso.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/plazo-para-reclamar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/licencia-maternidad.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/hora-de-lactancia.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/embargo-de-salario.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pension-alimenticia.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/medio-tiempo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/aumento-de-salario.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/planilla-o-factura.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/comparar-ofertas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/trabajo-domestico.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/costo-empleado.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pension-igss.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/cuando-me-jubilo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/cuotas-que-faltan.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/seguir-trabajando.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pension-sobrevivencia.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pension-invalidez.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/suspension-igss.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/cuota-igss.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/igss-voluntario.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/ayudas-sociales.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/ahorro-retiro.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/iva.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/iva-del-mes.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/isr-empleado.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/planilla-iva.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pequeno-contribuyente.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/que-regimen-conviene.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/isr-simplificado.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/isr-utilidades.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/factura-profesional.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/impuesto-alquiler.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/isr-ganancias-de-capital.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/iusi.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/calcomania.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/traspaso-de-vehiculo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/boleto-de-ornato.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/multa-sat.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/fechas-de-la-sat.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/precio-de-venta.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/comision-tarjetas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/tarifa-por-hora.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/punto-de-equilibrio.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/ganancia-por-manejar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/comision-delivery.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/tienda-de-barrio.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/prestamo-personal.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/prestamo-de-carro.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/tasa-escondida.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/tarjeta-de-credito.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/retiro-con-tarjeta.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/contado-o-cuotas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/consolidar-deudas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/abonar-a-capital.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/mi-primera-casa.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/interes-preferencial.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/hipoteca.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/cuanto-me-prestan.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/gastos-de-compra.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/plazo-fijo.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/fopa.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/cuchubal.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/inflacion.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/presupuesto-del-mes.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/dolares-a-quetzales.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/remesa.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/comparar-remesadoras.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/impuesto-remesas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/ahorrar-remesa.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/salario-en-dolares.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/entrar-a-alquilar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/alquilar-o-comprar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/factura-de-luz.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/gasto-de-un-aparato.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/tambo-de-gas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/canasta-basica.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/subida-de-alquiler.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/gasto-gasolina.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/costo-viaje.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/carro-o-transmetro.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/costo-de-tener-carro.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/multas-de-transito.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/licencia-de-conducir.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/dpi-y-certificaciones.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/pasaporte.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/asuetos.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/dias-habiles.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/manzanas-y-cuerdas.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/quintales-y-libras.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/departamentos.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/gasolina.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/mercado.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/gt/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/sueldo-liquido.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/sueldo-bruto.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/salario-basico.html</loc><lastmod>2026-12-30</lastmod></url>
@@ -1124,6 +1239,8 @@
   <url><loc>https://todacuenta.com/ec/decimo-cuarto-por-provincia.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/canasta-basica.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/provincias.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/ec/combustibles.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/ec/donde-rinde-mas.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/ec/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/py/sueldo-liquido.html</loc><lastmod>2026-12-30</lastmod></url>
@@ -1230,6 +1347,8 @@
   <url><loc>https://todacuenta.com/py/linea-de-pobreza.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/py/sueldo-por-departamento.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/py/departamentos.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/py/dolar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/py/combustibles.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/py/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/py/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/pe/sueldo-neto.html</loc><lastmod>2026-12-30</lastmod></url>
@@ -1348,6 +1467,8 @@
   <url><loc>https://todacuenta.com/pe/ingreso-por-departamento.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/pe/igv-amazonia.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/pe/departamentos.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/pe/dolar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/pe/inflacion.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/pe/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/pe/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/co/sueldo-neto.html</loc><lastmod>2026-12-30</lastmod></url>
@@ -1653,6 +1774,8 @@
   <url><loc>https://todacuenta.com/uy/viaje-desde-montevideo.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/uy/alquiler-por-departamento.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/uy/departamentos.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/uy/dolar.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://todacuenta.com/uy/alquileres.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/uy/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/uy/perfil.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://todacuenta.com/articulos/comprar-auto-usado-gastos-transferencia.html</loc><lastmod>2026-12-30</lastmod></url>
