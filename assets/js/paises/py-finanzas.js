@@ -67,7 +67,7 @@
     id: 'contado-o-cuotas', prioridad: 10, titulo: 'Contado o cuotas de una casa de electrodomésticos', tituloCorto: 'Contado o cuotas', corto: 'La tasa que esconde la cuota.',
     desc: 'Compará el precio al contado con el de las cuotas de una tienda y mirá cuánto interés pagás de verdad.',
     fuentes: [F.usura], ayuda: 'Muchas tiendas publican solo la cuota. Con el precio al contado y la cantidad de cuotas se puede sacar la tasa por año. La comparación incluye el IVA de los intereses.',
-    campos: [din('p', 'Precio al contado', 2500000), din('e', 'Entrega inicial', 0), din('c', 'Cuota', 230000), num('k', 'Cuotas', 18, 'cuotas')],
+    campos: [din('p', 'Precio al contado', 2500000), din('e', 'Entrega inicial', 0), din('c', 'Cuota', 180000), num('k', 'Cuotas', 18, 'cuotas')],
     calcular(v) {
       const k = entero(v.k), m = v.p - pos(v.e); if (!(v.p > 0 && v.c > 0 && k && m > 0)) return error('Completá los datos.'); const t = v.c * k + pos(v.e), a = v.c * k > m ? alAnio(tasaDe(m, v.c, k)) : 0;
       return salida('Pagás de más', t - v.p, [['Total en cuotas', t], ['Interés por año, con IVA', a, 'pct'], ['Veces el precio', t / v.p, 'num'], ['Guardando la cuota lo comprás en', Math.ceil(v.p / v.c), 'num', 'meses']], t > v.p ? `En cuotas pagás <strong>${$f(t - v.p)}</strong> más, un ${n((t / v.p - 1) * 100, 0)} % sobre el contado.` : 'Las cuotas no tienen recargo: si podés pagarlas, convienen.');

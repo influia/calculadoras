@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Calc, U = C.paises.py.util;
-  const { $f, n, D, F, entero, pos, irp, parse, dias, fecha, pago, venceRuc, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero } = U;
+  const { $f, n, D, F, entero, pos, irp, parse, dias, fecha, pago, patente, venceRuc, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero } = U;
   const T = d => R(Object.assign({ cat: 'impuestos' }, d)), us = x => C.fmt(x, 'usd', 'py');
   const conM = h => ({ m: primero(h) });
   const F_COMPRA = { t: 'LockerHaus: impuestos por compras del exterior', url: 'https://www.lockerhaus.com/blog/impuestos-compras-por-internet-latinoamerica' };
@@ -145,7 +145,6 @@
     claves: [/inmobiliario|impuesto.*(casa|terreno|municipal)/], desdeTexto: conM
   });
 
-  const patente = (valor, anio, hoy) => { const a = Math.min(10, pos(hoy - anio)), k = 1 - 0.05 * a; return { a, k, x: Math.min(D.sm, Math.max(D.jornal * 0.4, valor * 0.003 * k)) }; };
   T({
     id: 'patente-rodados', prioridad: 12, titulo: 'Calculadora de patente de rodados', tituloCorto: 'Patente del auto', corto: 'Igual en todos los municipios desde 2026.',
     desc: 'Calculá la patente de tu auto o moto con la regla nacional: 0,3 % del valor, menos un descuento por cada año de uso.',
@@ -154,7 +153,6 @@
     calcular(v) { if (!(v.m > 0 && v.a > 1900 && v.h > 1900)) return error('Completá el valor y el año.'); const r = patente(v.m, v.a, v.h), x = r.x * (1 - pos(v.d) / 100); return salida('Patente del año', x, [['0,3 % del valor', v.m * 0.003], ['Años de antigüedad que cuentan', r.a, 'num'], ['Reducción', (1 - r.k) * 100, 'pct']], [`Pagás <strong>${$f(x)}</strong>.`, r.x === D.sm ? 'Llegaste al máximo, que es un salario mínimo.' : r.x === D.jornal * 0.4 ? 'Es el monto mínimo.' : '']); },
     claves: [/patente|habilitacion.*(auto|vehic)/], desdeTexto: conM
   });
-  U.patente = patente;
 
   T({
     id: 'compras-del-exterior', prioridad: 18, titulo: 'Impuestos por compras en Amazon, Shein o Temu', tituloCorto: 'Compras del exterior', corto: 'Precio final con flete e impuestos.',

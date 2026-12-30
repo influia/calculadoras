@@ -39,7 +39,7 @@
     fuentes: [F.usura, F.promedios], ayuda: `Las loteadoras suelen vender a muchos años con una cuota baja. Esta cuenta saca el interés que pagás. El promedio de los créditos de vivienda era de ${n(D.promedio.vivienda)} % en noviembre de 2026. Si tu contrato sube la cuota cada año, poné ese aumento.`,
     campos: [din('p', 'Precio al contado', 60000000), din('e', 'Entrega inicial', 1000000), din('c', 'Cuota de hoy', 900000), num('k', 'Cantidad de cuotas', 130, 'cuotas'), pct('s', 'Aumento de la cuota por año', 0)],
     calcular(v) {
-      const k = entero(v.k), m = v.p - pos(v.e); if (!(v.p > 0 && v.c > 0 && k && m > 0)) return error('Completá los datos.');
+      const k = Math.min(600, entero(v.k)), m = v.p - pos(v.e); if (!(v.p > 0 && v.c > 0 && k && m > 0)) return error('Completá los datos.');
       const L = Array.from({ length: k }, (_, j) => v.c * Math.pow(1 + pos(v.s) / 100, Math.floor(j / 12))), t = L.reduce((a, b) => a + b, 0) + pos(v.e); let a = 0, b = 1; for (let q = 0; q < 60; q++) { const i = (a + b) / 2; if (L.reduce((s, x, j) => s + x / Math.pow(1 + i, j + 1), 0) > m) a = i; else b = i; }
       return salida('Pagás de más', t - v.p, [['Total en cuotas', t], ['Interés por año', t > v.p ? alAnio(a) : 0, 'pct'], ['Años', k / 12, 'num'], pos(v.s) && ['Última cuota', L[k - 1]], ['Cuota con un crédito al promedio', pago(m, mensual(D.promedio.vivienda), k)]], [`En cuotas el terreno sale <strong>${$f(t)}</strong>, ${n(t / v.p, 1)} veces el contado.`, 'Antes de firmar pedí el título, y fijate qué pasa con lo pagado si te atrasás.']);
     },

@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -99,6 +99,12 @@ En enero: ingreso mínimo (decreto, a más tardar el 15), asignación familiar y
 Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `uy-trabajo.js`, `uy-bps.js`, `uy-impuestos.js`, `uy-negocios.js`, `uy-finanzas.js`, `uy-casa.js` y `uy-departamentos.js`, que también tiene los datos de los 19 departamentos. Guías: `herramientas/guias-uruguay.js`; páginas: `herramientas/uruguay.js`. Portada propia (`uy/index.html`) que suma las generales, y un solo mapa sin una página por departamento. Un dato sin confirmar va en `null`.
 
 En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y literal E, topes de seguro de paro y enfermedad, pasividades, tarifas de UTE y OSE, y el coeficiente de alquileres. En julio: salario mínimo (`D.smJulio`) y servicio doméstico. Cada mes: UI, UR, combustibles, letras del BCU y coeficiente de alquileres.
+
+### Paraguay
+
+Datos y cuentas compartidas en `assets/js/paises/py.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `py-trabajo.js`, `py-ips.js`, `py-impuestos.js`, `py-negocios.js`, `py-finanzas.js`, `py-casa.js` y `py-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-paraguay.js`; páginas: `herramientas/paraguay.js`. Mismo modelo que Uruguay: portada propia (`py/index.html`) y un solo mapa. El dólar se escribe a mano: no hay una cotización abierta confirmada.
+
+En enero: decreto de feriados movibles, patente e inmobiliario, y pensión de adultos mayores. En julio: salario mínimo y jornal (`D.sm`, `D.jornal`, `D.parcial`), que mueven multas, bonificación familiar, topes del IPS y garantía de depósitos. Cada mes: tope de usura, tasas de CDA, combustibles e inflación.
 
 ### Bolivia
 

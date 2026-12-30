@@ -73,6 +73,8 @@
   const aniosIndem = a => Math.floor(a) + (a % 1 > 0.5 ? 1 : 0);
   /* Honorarios de escribanía, Ley 1307/87, sin IVA */
   const arancel = m => m > 200e6 ? 0.75 : m > 150e6 ? 1 : m > 100e6 ? 1.25 : m > 75e6 ? 1.5 : m > 50e6 ? 1.75 : 2;
+  /* Patente de rodados, Ley 7459/2025: 0,3 % del valor, 5 % menos por año hasta 10, con mínimo y máximo */
+  const patente = (valor, anio, hoy) => { const a = Math.min(10, pos(hoy - anio)), k = 1 - 0.05 * a; return { a, k, x: Math.min(D.sm, Math.max(D.jornal * 0.4, valor * 0.003 * k)) }; };
   const andePrecio = k => D.ande.find(([h]) => k <= h)[1];
   const andeFactura = k => Math.max(15, k) * andePrecio(Math.max(15, k)) * 1.1;
 
@@ -136,9 +138,9 @@
     /* Franja de la portada: novedades con fecha de salida, para que no queden viejas */
     avisos: hoy => [
       ['2027-06-30', `Salario mínimo: ${$f(D.sm)} por mes`, 'py/salario-minimo.html'],
-      ['2027-01-15', 'El aguinaldo vencía el 31 de diciembre: mirá si te pagaron bien', 'py/aguinaldo.html'],
-      ['2027-03-31', 'El IRP del año pasado se declara en marzo', 'py/irp-servicios.html'],
-      ['2027-02-28', 'Declaración anual del RESIMPLE: en febrero', 'py/resimple.html'],
+      ['2027-01-15', 'El aguinaldo se paga hasta el 31 de diciembre: mirá si te pagaron bien', 'py/aguinaldo.html'],
+      ['2027-03-31', 'El IRP de 2026 se declara en marzo de 2027', 'py/irp-servicios.html'],
+      ['2027-02-28', 'Declaración anual del RESIMPLE: febrero de 2027', 'py/resimple.html'],
       ['2027-12-31', 'Feriados de 2027: fechas y fines de semana largos', 'py/feriados.html']
     ].filter(a => hoy <= parse(a[0])).map(([, texto, url]) => ({ texto, url })),
     vencimientos: [
@@ -147,7 +149,7 @@
       { perfiles: ['empleado', 'independiente'], titulo: 'Declaración del IRP', detalle: 'En marzo, según el último número de tu RUC.', proxima: proxDia(7, [3]) },
       { perfiles: ['negocio'], titulo: 'Cuota del RESIMPLE', detalle: 'Se paga en marzo, junio, setiembre y diciembre.', proxima: proxDia(7, [3, 6, 9, 12]) }
     ],
-    util: { $f, n, D, F, REVISADO, entero, pos, irp, irpAnual, diasVacaciones, diasPreaviso, aniosIndem, arancel, andePrecio, andeFactura, parse, mas, dias, fecha, pago, mensual, tasaDe, alAnio, feriados, habil, venceRuc, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero }
+    util: { $f, n, D, F, REVISADO, entero, pos, irp, irpAnual, diasVacaciones, diasPreaviso, aniosIndem, arancel, andePrecio, andeFactura, patente, parse, mas, dias, fecha, pago, mensual, tasaDe, alAnio, feriados, habil, venceRuc, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero }
   });
 
   /* ---------- Textos de la interfaz ---------- */

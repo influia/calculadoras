@@ -204,11 +204,11 @@
   T({
     id: 'trabajo-nocturno', prioridad: 23, titulo: 'Sueldo por trabajo nocturno', corto: '30 % más entre las 20 y las 6.',
     desc: 'Calculá cuánto suma tu sueldo por las horas que trabajás entre las 20 y las 6 de la mañana.',
-    fuentes: [F.codigo, F.sm], ayuda: 'La hora nocturna se paga con 30 % más que la de día. La jornada de noche es de 7 horas, y la mixta, de 7 horas y media.',
+    fuentes: [F.codigo, F.sm], ayuda: 'El trabajo de noche se paga con 30 % más. La jornada nocturna es de 7 horas y la mixta, de 7 horas y media. Un mes completo de noche son 26 turnos de 7 horas: si hacés menos, el recargo es proporcional.',
     campos: [sal(), num('h', 'Horas de noche por turno', 7, 'horas'), num('d', 'Turnos de noche por mes', 26, 'turnos')],
     calcular(v) {
-      if (falta(v)) return falta(v); const h = v.sal / 30 / 8, k = Math.min(10, pos(v.h)) * pos(v.d), x = h * 0.3 * k;
-      return salida('Recargo del mes', x, [['Valor de tu hora de día', h], ['Horas de noche', k, 'num'], ['Sueldo con el recargo', v.sal + x], ['Mínimo para turno de noche completo', D.sm * 1.3]], `Te corresponden <strong>${$f(x)}</strong> más por mes, antes del IPS.`);
+      if (falta(v)) return falta(v); const h = v.sal * 1.3 / 210, k = Math.min(10, pos(v.h)) * pos(v.d), x = v.sal * 0.3 * Math.min(1, k / 182);
+      return salida('Recargo del mes', x, [['Valor de tu hora de noche', h], ['Horas de noche', k, 'num'], ['Sueldo con el recargo', v.sal + x], ['Mínimo para turno de noche completo', D.sm * 1.3]], `Te corresponden <strong>${$f(x)}</strong> más por mes, antes del IPS.`);
     },
     claves: [/nocturn|turno noche|de noche/], desdeTexto: conSal
   });
@@ -295,7 +295,7 @@
     campos: [dt('p', 'Fecha probable de parto', '2027-05-20'), sal(), num('s', 'Semanas que tomás antes del parto', 2, 'semanas'), op('c', 'Caso', '18', [['18', 'Embarazo común'], ['24', 'Prematuro o con cuidados especiales']]), num('b', 'Cantidad de bebés', 1, 'bebés')],
     calcular(v) {
       if (falta(v)) return falta(v); const p = parse(v.p); if (!p) return error('Elegí la fecha probable de parto.');
-      const i = mas(p, -7 * Math.min(2, pos(v.s))), d = +v.c * 7 + 30 * pos(entero(v.b) - 1), f = mas(i, d - 1);
+      const i = mas(p, -7 * Math.min(2, pos(v.s))), d = +v.c * 7 + 30 * pos(Math.min(6, entero(v.b)) - 1), f = mas(i, d - 1);
       return salida('Subsidio del IPS', v.sal / 30 * d, [['Empieza', fecha(i), 'texto'], ['Termina', fecha(f), 'texto'], ['Días de licencia', d, 'num'], ['Por mes', v.sal]], [`Vas a cobrar cerca de <strong>${$f(v.sal / 30 * d)}</strong> en toda la licencia, que termina el ${fecha(f)}.`, 'Desde que avisás el embarazo hasta que el bebé cumple un año no te pueden despedir.']);
     },
     claves: [/matern|embaraz/], desdeTexto: conSal
