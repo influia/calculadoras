@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués), España y Portugal (en portugués).
 
 ## Cómo está armado
 
@@ -79,6 +79,12 @@ En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el e
 ### Brasil
 
 En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-desemprego y límite del abono en `br.js`; unidades fiscales, IPVA e ITCMD en `br-estados-dados.js`. Durante el año: Selic, CDI, poupança, IPCA e IGP-M (`D`). En marzo de 2027 empieza la CBS y sale PIS/Cofins. Las guías están en `herramientas/guias-brasil.js` y `guias-estados-br.js`. Brasil tiene portada propia (`br/index.html`) y no se mezcla con las calculadoras generales ni con los listados en español.
+
+### Portugal
+
+Páginas en portugués de Portugal, con portada propia (`pt/index.html`) y sin código de anuncios hasta activar el consentimiento de la UE. `assets/js/paises/pt.js` tiene las cifras (`D`), las fuentes (`F`) y las cuentas compartidas; siguen `pt-apoios.js`, `pt-impostos.js`, `pt-negocios.js`, `pt-financas.js` y `pt-casa.js` (usa el IMT de `pt-impostos.js`). Por distrito: `pt-distritos.js` (alquiler, IMI e IRS devuelto) y el mapa en `pt/distritos.html`. Textos en `idioma-pt-pt.js`, guías en `herramientas/guias-portugal.js` y páginas en `herramientas/portugal.js`.
+
+Secciones especiales: `pt/luz-hora-a-hora.html` (OMIE, columna de Portugal, pasada a hora de Lisboa) y `pt/combustivel-mais-barato.html` (DGEG). Los datos los arma `herramientas/pt-precos.py` con la tarea "Precios de Portugal" y quedan en la rama `datos-pt`. Cada enero hay que sumar el acceso a las redes del año en `ACESSO` (`pt-luz-ui.js`).
 
 ### España
 

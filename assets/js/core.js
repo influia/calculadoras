@@ -18,6 +18,9 @@
       { url: 'mx/gasolina.html', titulo: 'Gasolina más barata cerca de ti', texto: 'Qué gasolineras de tu zona cobran menos la Magna, la Premium y el diésel, con precios de cada día.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'mx/super.html', titulo: '¿Qué súper es más barato?', texto: 'Arma tu lista y compara el total en los supermercados de tu ciudad, con precios de Profeco.', boton: 'Súper', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
+    { id: 'pt', nombre: 'Portugal', moneda: 'EUR', locale: 'pt-PT', activo: true, idioma: 'pt-PT', portada: 'pt/index.html', zonas: { url: 'pt/distritos.html', nombre: 'Distritos', adjetivo: 'por distrito' }, secciones: [
+      { url: 'pt/luz-hora-a-hora.html', titulo: 'A luz, hora a hora', texto: 'As horas mais baratas de hoje e de amanhã, e quando ligar a máquina ou carregar o carro.', boton: 'Luz hoje', color: 'violeta', dibujo: 'assets/img/es-luz.webp', icono: 'assets/img/es-luz-boton.webp', alt: 'Uma calculadora com uma lâmpada acesa junto a um relógio' },
+      { url: 'pt/combustivel-mais-barato.html', titulo: 'O combustível mais barato', texto: 'Os preços oficiais dos postos da sua zona, e se compensa a viagem.', boton: 'Combustível', color: 'verde', dibujo: 'assets/img/es-gasolina.webp', icono: 'assets/img/es-gasolina-boton.webp', alt: 'Uma calculadora enche o depósito de um carro numa bomba' }] },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: true, idioma: 'co', inicio: 'co/index.html', zonas: { url: 'co/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true } },
     { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: true, idioma: 'pe', inicio: 'pe/index.html', zonas: { url: 'pe/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
@@ -45,7 +48,7 @@
     utiles: { nombre: 'Útiles', color: '#c9d1f5' }
   };
 
-  /* Textos de la interfaz. Los de otros idiomas se cargan aparte (idioma-pt.js, idioma-es-es.js) */
+  /* Textos de la interfaz. Los de otros idiomas se cargan aparte (idioma-pt.js, idioma-pt-pt.js, idioma-es-es.js) */
   const ES = {
     locale: 'es-AR', inicio: 'Inicio', pais: 'País', prontito: 'muy pronto', principal: 'Principal',
     menu: z => [['calculadoras.html', 'Calculadoras'], ...(z ? [[z.url, z.nombre]] : []), ['articulos/index.html', 'Artículos'], ['perfil.html', 'Mi perfil']],
