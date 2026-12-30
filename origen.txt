@@ -1,0 +1,13 @@
+c-Bocas https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Bocas_16Oct2026.pdf
+c-Chiriqui https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Chiriqui_16Oct2026.pdf
+c-Cocle https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Cocle_02Oct2026.pdf
+c-Colon https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Colon_16Oct2026.pdf
+c-Herrera https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Herrera_16Oct2026.pdf
+c-LSantos https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_LSantos_16Oct2026.pdf
+c-PEste https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_PEste_16Oct2026.pdf
+c-POeste https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_POeste_02Oct2026.pdf
+c-Panama https://www.acodeco.gob.pa/wp-content/uploads/2026/12/Combustible_Panama_15Dic2026.pdf
+c-Veraguas https://www.acodeco.gob.pa/wp-content/uploads/2026/10/PrecioCombustible_Veraguas_02Oct2026.pdf
+historia https://www.acodeco.gob.pa/wp-content/uploads/2026/12/Historico_Combustible_2026.pdf
+super https://www.acodeco.gob.pa/wp-content/uploads/2026/12/CBA_PreciosSupermercadosXRutas_2daNov2026.pdf
+a3cabd26a1c45fbd4173761a9531ca9b27125451  -
