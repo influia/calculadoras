@@ -404,7 +404,7 @@ html:has(.botones){scroll-padding-top:96px}
 .lz-leyenda span::before,.gs-leyenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:var(--c)}
 .gs-leyenda .g{--c:var(--sol)}.gs-leyenda .d{--c:var(--agua)}
 .lz-chip{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--c);color:#0b1433;font-weight:700;margin-right:8px}
-.lz-datos{margin:0 0 32px}.lz-datos dd small{display:block;font-weight:500;color:var(--suave)}
+#lz-painel>.campo,#lz-painel>.ch-panel{margin-bottom:28px}.lz-datos{margin:0 0 32px}.lz-datos dd small{display:block;font-weight:500;color:var(--suave)}
 .lz-todas summary{cursor:pointer;padding:12px 0;font-weight:700}
 .gs-lista{list-style:none;margin:18px 0 0;padding:0}.gs-lista li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--linea)}
 .gs-lista small{display:block;color:var(--suave);font-size:13px;overflow-wrap:anywhere}.gs-lista .si{color:#7fd48a}.gs-lista .no{color:#ff9a86}
@@ -415,7 +415,7 @@ html:has(.botones){scroll-padding-top:96px}
 .lz-fechas{justify-content:space-between}.especial #lz-panel>.ch-panel{margin-bottom:28px}.lz-datos dd small{font-size:16px}#gs-otra{margin-top:31px}
 @media(max-width:480px){#gs-otra{margin-top:0}}
 
-/* Gasolina (México) */
+/* Gasolina (México) y bencina (Chile) */
 .gasolina .principal small{font-size:.45em;color:var(--suave)}
 .ga-op.ga-op{grid-template-columns:minmax(0,1fr) auto}
 .ga-lista{list-style:none;margin:16px 0;padding:0}
@@ -423,3 +423,19 @@ html:has(.botones){scroll-padding-top:96px}
 .ga-n{font-weight:600;overflow-wrap:anywhere}.ga-lista .primero strong{color:var(--sol)}
 .ga-lista small{color:var(--suave);font-size:13px}.ga-lista a{text-align:right;font-size:14px;padding:4px 0}
 #ga-aviso:empty{display:none}#ga-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
+/* Feria o súper (Chile) */
+.fe-titular{font-size:19px;line-height:1.5;margin:4px 0 20px;max-width:62ch}
+#fe-grupos [aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
+.fe-lista li{align-items:center}.fe-lista small{display:inline;font-weight:400}
+.fe-precios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--suave)}.fe-precios b{font-weight:600}
+.fe-precios .gana{color:var(--ink)}.fe-precios .gana b{color:var(--sol);font-weight:800}
+.fe-lugar{margin:18px 0}.fe-lugar h3{display:flex;justify-content:space-between;gap:12px;font-size:17px;margin:0 0 4px}
+.fe-lugar ul,.fe-cambios ul{list-style:none;margin:0;padding:0}
+.fe-lugar li,.fe-cambios li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)}
+.fe-lugar small,.fe-cambios small{color:var(--suave)}.fe-lugar li>:last-child{white-space:nowrap}.fe-cambios li>:last-child{text-align:right}
+.guia .fe-cambios ul{padding:0}.guia .fe-cambios li{margin:0}#fe-atajo{margin-bottom:14px}
+.fe-cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 40px}
+/* Dónde rinde más (Colombia) y dólar por país */
+.ri-lista .ch-b{margin:4px 0}.ri-lista .tuyo{background:var(--sup2);margin:0 -10px;padding:12px 10px;border-radius:8px}
+#dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.dolar .ch-cab img{margin-bottom:0}

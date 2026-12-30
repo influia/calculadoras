@@ -61,7 +61,7 @@ ${perguntas(LUZ, esc)}</section>
 </div>
 <section id="gs-evolucao" hidden><h2>Como vai o preço</h2><div class="grafico" id="gs-evolucao-caixa"></div></section>
 <section id="gs-mapa" hidden><h2>Do distrito mais barato ao mais caro</h2><div id="gs-distritos"></div></section>
-<section class="guia"><h2>Quando compensa o desvio</h2><p>Com 40 litros, cada 5 cêntimos de diferença são 2 €. Um carro que gasta 6,5 litros aos 100 km consome cerca de 12 cêntimos por quilómetro com a gasolina a 1,84 €. Um desvio de 8 km para ir e 8 para voltar já come esses 2 €.</p>
+<section class="guia"><h2>Quando compensa o desvio</h2><p>Com 40 litros, cada 5 cêntimos de diferença são 2 €. Um carro que gasta 6,5 litros aos 100 km consome cerca de 12 cêntimos por quilómetro com a gasolina a 1,90 €. Um desvio de 8 km para ir e 8 para voltar já come esses 2 €.</p>
 <h2>Como gastar menos</h2><ul><li>Evite abastecer na autoestrada: costuma ser mais caro.</li><li>Compare o preço final, com o seu cartão ou talão de desconto.</li><li>Leve os pneus com a pressão certa e tire as barras do tejadilho se não as usa.</li></ul>
 <p>Também lhe pode servir: <a href="custo-viagem.html">quanto custa uma viagem</a>, <a href="custo-carro.html">quanto custa ter carro</a> e <a href="carro-eletrico.html">carro elétrico ou a gasolina</a>.</p>
 ${perguntas(GAS, esc)}</section>

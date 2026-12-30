@@ -86,16 +86,17 @@
   });
 
   /* ==================== ENERGIA ==================== */
-  const POT = { '3.45': [0.1917, 0.1618], '4.6': [0.2499, 0.2157], '5.75': [0.3079, 0.2697], '6.9': [0.3659, 0.3236], '10.35': [0.5397, 0.4854], '13.8': [0.7136, 0.6472] };
+  /* Diretiva ERSE 7/2026, preços de 2027 sem IVA: potência por dia (regulada, acesso às redes, desconto da tarifa social) */
+  const POT = { '3.45': [0.1981, 0.1618, 0.1100], '4.6': [0.2583, 0.2157, 0.1467], '5.75': [0.3138, 0.2697, 0.1834], '6.9': [0.3720, 0.3236, 0.2201], '10.35': [0.5468, 0.4854, 0], '13.8': [0.7216, 0.6472, 0] }, SOCIAL_KWH = 0.0499;
   H({
     id: 'fatura-luz', prioridad: 1, titulo: 'Fatura da luz: calcular e comparar', corto: 'Energia, potência, taxas e IVA, linha a linha.',
     desc: 'Calcule a sua fatura de eletricidade com o preço do kWh, a potência contratada, a contribuição audiovisual e as duas taxas de IVA.',
-    fuentes: [F2.erse], ayuda: 'Os preços iniciais são os da tarifa regulada de 2026 (0,1711 € por kWh). Em 2027 sobe 1,9 % em média; os preços por unidade ainda não os confirmámos. IVA: 6 % nos primeiros 200 kWh de cada 30 dias até 6,9 kVA e 23 % no resto. Nas ilhas muda o IVA.',
-    campos: [num('k', 'Consumo', 220, 'kWh'), num('d', 'Dias da fatura', 30, 'dias'), op('p', 'Potência contratada', '4.6', [['3.45', '3,45 kVA'], ['4.6', '4,6 kVA'], ['5.75', '5,75 kVA'], ['6.9', '6,9 kVA'], ['10.35', '10,35 kVA'], ['13.8', '13,8 kVA']]), num('pk', 'Preço do kWh, sem IVA', 0.1711, '€'), num('pp', 'Preço da potência por dia, sem IVA', '', '€', 'Em branco usa o da tarifa regulada de 2026.'), simNao('soc', 'Tem tarifa social?')],
+    fuentes: [F2.erse], ayuda: 'Os preços iniciais são os da tarifa regulada de 2027 (0,1740 € por kWh), que se aplica desde 1 de janeiro. IVA: 6 % nos primeiros 200 kWh de cada 30 dias até 6,9 kVA e 23 % no resto. Nas ilhas muda o IVA.',
+    campos: [num('k', 'Consumo', 220, 'kWh'), num('d', 'Dias da fatura', 30, 'dias'), op('p', 'Potência contratada', '4.6', [['3.45', '3,45 kVA'], ['4.6', '4,6 kVA'], ['5.75', '5,75 kVA'], ['6.9', '6,9 kVA'], ['10.35', '10,35 kVA'], ['13.8', '13,8 kVA']]), num('pk', 'Preço do kWh, sem IVA', 0.174, '€'), num('pp', 'Preço da potência por dia, sem IVA', '', '€', 'Em branco usa o da tarifa regulada de 2027.'), simNao('soc', 'Tem tarifa social?')],
     calcular(v) {
-      if (!(v.k >= 0 && v.d > 0 && v.pk > 0)) return erro('Indique o consumo, os dias e o preço.'); const P = POT[v.p], pot = (v.pp > 0 ? v.pp : P[0]) * v.d, en = v.k * v.pk, desc = v.soc === 'sim' ? 0.338 * (pot + en) : 0, red = +v.p <= 6.9 ? Math.min(v.k, 200 * v.d / 30) : 0, enR = red * v.pk, s = 1 - (v.soc === 'sim' ? 0.338 : 0), tarR = +v.p <= 3.45 ? P[1] * v.d : 0;
-      const iec = v.k * 0.001, dgeg = 0.07 * v.d / 30, cav = 2.85 * v.d / 30 * (v.soc === 'sim' ? 0.351 : 1), b6 = enR * s + Math.min(tarR, pot) * s + cav, b23 = (en - enR) * s + (pot - Math.min(tarR, pot)) * s + iec + dgeg, iva = b6 * 0.06 + b23 * 0.23, t = b6 + b23 + iva;
-      return saida('Total da fatura', t, [['Energia', en], ['Potência', pot], desc > 0 && ['Desconto da tarifa social', -desc], ['Contribuição audiovisual', cav], ['Imposto especial e taxa DGEG', iec + dgeg], ['IVA', iva], v.k > 0 && ['Custo por kWh, com tudo', `${n(t / v.k, 3)} €`, 'texto'], ['Por ano, com este consumo', t / v.d * 365]], [red < v.k && +v.p <= 6.9 && `Passa os 200 kWh por mês: ${n(v.k - red)} kWh pagam IVA de 23 %.`, 'Compare com outra oferta mudando o preço do kWh e o da potência. O simulador da ERSE mostra todas.'], { barra: [['Energia', en * s, COR.a], ['Potência', pot * s, COR.d], ['Impostos e taxas', iva + iec + dgeg + cav, COR.b]] });
+      if (!(v.k >= 0 && v.d > 0 && v.pk > 0)) return erro('Indique o consumo, os dias e o preço.'); const P = POT[v.p], pot = (v.pp > 0 ? v.pp : P[0]) * v.d, en = v.k * v.pk, soc = v.soc === 'sim' && +v.p <= 6.9, dk = soc ? Math.min(SOCIAL_KWH, v.pk) : 0, dp = soc ? Math.min(P[2] * v.d, pot) : 0, desc = dk * v.k + dp, red = +v.p <= 6.9 ? Math.min(v.k, 200 * v.d / 30) : 0, enR = red * (v.pk - dk), enL = v.k * (v.pk - dk), potL = pot - dp, tarR = +v.p <= 3.45 ? Math.min(Math.max(0, P[1] * v.d - dp), potL) : 0;
+      const iec = v.k * 0.001, dgeg = 0.07 * v.d / 30, cav = 2.85 * v.d / 30 * (soc ? 0.351 : 1), b6 = enR + tarR + cav, b23 = enL - enR + potL - tarR + iec + dgeg, iva = b6 * 0.06 + b23 * 0.23, t = b6 + b23 + iva;
+      return saida('Total da fatura', t, [['Energia', en], ['Potência', pot], desc > 0 && ['Desconto da tarifa social', -desc], ['Contribuição audiovisual', cav], ['Imposto especial e taxa DGEG', iec + dgeg], ['IVA', iva], v.k > 0 && ['Custo por kWh, com tudo', `${n(t / v.k, 3)} €`, 'texto'], ['Por ano, com este consumo', t / v.d * 365]], [v.soc === 'sim' && !soc && 'A tarifa social só existe até 6,9 kVA: não descontámos nada.', red < v.k && +v.p <= 6.9 && `Passa os 200 kWh por mês: ${n(v.k - red)} kWh pagam IVA de 23 %.`, 'Compare com outra oferta mudando o preço do kWh e o da potência. O simulador da ERSE mostra todas.'], { barra: [['Energia', enL, COR.a], ['Potência', potL, COR.d], ['Impostos e taxas', iva + iec + dgeg + cav, COR.b]] });
     },
     claves: [/fatura.*(luz|eletricidade)|\bluz\b|eletricidade|\bkwh\b/], desdeTexto: () => ({})
   });
@@ -104,7 +105,7 @@
   H({
     id: 'consumo-eletrodomesticos', prioridad: 4, titulo: 'Quanto gasta cada eletrodoméstico', corto: 'O custo por dia, por mês e por ano.',
     desc: 'Calcule quanto gastam na fatura da luz o aquecedor, o ar condicionado, o forno e outros aparelhos, por hora e por mês.',
-    fuentes: [F2.erse], ayuda: 'Consumo = potência × horas. Escreva a potência da etiqueta para maior precisão. O preço inclui IVA de 23 %, com o kWh regulado de 2026.',
+    fuentes: [F2.erse], ayuda: 'Consumo = potência × horas. Escreva a potência da etiqueta para maior precisão. O preço inclui IVA de 23 %, com o kWh regulado de 2027.',
     campos: [op('a', 'Aparelho', 'aquecedor', [...Object.entries(APAR).map(([k, x]) => [k, x[0]]), ['outro', 'Outro']]), num('w', 'Potência', '', 'W', 'Em branco usa um valor típico.'), num('h', 'Horas por dia', '', 'h', 'Em branco usa um valor típico.'), num('p', 'Preço do kWh, com IVA', 0.21, '€')],
     calcular(v) { const x = APAR[v.a] || ['Aparelho', 0, 0], w = v.w > 0 ? v.w : x[1], h = v.h > 0 ? v.h : x[2]; if (!(w && h && v.p > 0)) return erro('Indique a potência, as horas e o preço.'); const d = w * h / 1000 * v.p; return saida('Custo por mês', d * 30, [['Por hora', w / 1000 * v.p], ['Por dia', d], ['Por ano, se o usar todos os dias', d * 365], ['Consumo por mês', w * h / 1000 * 30, 'num', 'kWh']], `Contas com ${n(w)} W durante ${n(h)} horas por dia.`, { ranking: { titulo: 'Custo por mês com o uso típico', filas: Object.entries(APAR).map(([k, y]) => ({ id: k, l: y[0], v: y[1] * y[2] / 1000 * v.p * 30 })), actual: v.a } }); },
     claves: [/eletrodomestico|aquecedor|ar condicionado|forno|frigorifico/], desdeTexto: () => ({})
@@ -113,8 +114,8 @@
   H({
     id: 'bi-horario', prioridad: 5, titulo: 'Tarifa simples ou bi-horária', corto: 'A parte do consumo de noite que faz compensar.',
     desc: 'Compare a tarifa simples com a bi-horária e descubra que parte do consumo tem de passar para as horas de vazio para poupar na luz.',
-    fuentes: [F2.erse], ayuda: 'Preços sem IVA da tarifa regulada de 2026: simples 0,1711 €, fora de vazio 0,2045 € e vazio 0,1143 €. No ciclo diário o vazio vai das 22h às 8h.',
-    campos: [num('k', 'Consumo por mês', 220, 'kWh'), pct('v', 'Consumo em horas de vazio', 45), num('s', 'Preço simples', 0.1711, '€'), num('f', 'Preço fora de vazio', 0.2045, '€'), num('z', 'Preço no vazio', 0.1143, '€')],
+    fuentes: [F2.erse], ayuda: 'Preços sem IVA da tarifa regulada de 2027: simples 0,1740 €, fora de vazio 0,2064 € e vazio 0,1181 €. No ciclo diário o vazio vai das 22h às 8h.',
+    campos: [num('k', 'Consumo por mês', 220, 'kWh'), pct('v', 'Consumo em horas de vazio', 45), num('s', 'Preço simples', 0.174, '€'), num('f', 'Preço fora de vazio', 0.2064, '€'), num('z', 'Preço no vazio', 0.1181, '€')],
     calcular(v) { if (!(v.k > 0 && v.f > v.z)) return erro('Confira o consumo e os preços.'); const a = v.k * v.s, b = v.k * (v.v / 100 * v.z + (1 - v.v / 100) * v.f), m = (v.f - v.s) / (v.f - v.z) * 100; return saida(b <= a ? 'A bi-horária poupa por mês' : 'A simples poupa por mês', Math.abs(a - b), [['Energia com a simples', a], ['Energia com a bi-horária', b], ['Vazio a partir do qual compensa', m, 'pct'], ['Diferença por ano', Math.abs(a - b) * 12]], ['Máquinas de lavar, termoacumulador e carregar o carro à noite são o que mais ajuda.', 'Valores sem IVA. A potência custa o mesmo nas duas.']); },
     claves: [/bi.?horari|vazio/], desdeTexto: () => ({})
   });
