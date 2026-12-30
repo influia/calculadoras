@@ -7,7 +7,7 @@
   const C = window.Calc;
   const $f = (x, f) => C.fmt(x, f || 'dinero', 'co');
   const n = (x, d = 2) => x.toLocaleString('es-CO', { maximumFractionDigits: d });
-  const REVISADO = '2026-12-28';
+  const REVISADO = '2026-12-30';
 
   /* ---------- Cifras vigentes ---------- */
   const D = {
@@ -66,6 +66,8 @@
     const ex = Math.min(Math.max(0, a - ded) * 0.25, 630 / 12 * u), lim = Math.min(a * 0.4, 1180 / 12 * u), resta = Math.min(ded + ex, lim), base = a - resta, r = tarifa(base / u, D.ret383);
     return { a, ded, ex, resta, base, uvt: base / u, tasa: r.tasa, imp: r.imp * u };
   }
+  /* Aportes de un independiente: 40% del ingreso */
+  function seguridad(h, riesgo = 1) { const ibc = Math.max(D.sm, Math.min(h * 0.4, 25 * D.sm)), r = { ibc, salud: ibc * saludInd(ibc) / 100, pension: ibc * 0.16, fsp: ibc * fsp(ibc) / 100, arl: ibc * D.arl[riesgo] / 100 }; r.total = r.salud + r.pension + r.fsp + r.arl; return r; }
   const conAux = sal => sal <= 2 * D.sm;
   function neto(sal, o = {}) {
     const ap = aportes(sal, o.abril), aux = o.sinAux || !conAux(sal) ? 0 : D.aux, rt = retencion(sal, ap.total, o);
@@ -112,7 +114,7 @@
   const op = (id, label, valor, opciones, nota) => ({ id, label, tipo: 'opciones', valor, opciones, nota });
   const siNo = (id, label, valor, nota) => op(id, label, valor || 'no', [['no', 'No'], ['si', 'Sí']], nota);
   const COR = { a: '#4fc1c6', b: '#e8452c', c: '#f7e463', d: '#8c9bff', e: '#ff9f6b' };
-  const notaUVT = `Usa la UVT de ${$f(D.uvt)} que propuso la DIAN para 2027. El 28 de diciembre de 2026 todavía no encontramos la resolución definitiva.`;
+  const notaUVT = `Usa la UVT de ${$f(D.uvt)} que propuso la DIAN para 2027. El 30 de diciembre de 2026 todavía no encontramos la resolución definitiva.`;
   const notaLey = 'Aplica la Ley 2646 de 2026, publicada el 24 de diciembre. La DIAN y los ministerios aún pueden reglamentar detalles.';
 
   const proxDia = (dia, mes) => hoy => { for (let k = 0; k < 24; k++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + k, dia); if (mes != null && d.getMonth() !== mes) continue; if (d >= hoy) return d; } return null; };
@@ -159,7 +161,7 @@
       { perfiles: ['empleado', 'contratista', 'pensionado'], titulo: 'Empieza la declaración de renta', detalle: 'Los plazos van del 10 de agosto al 26 de octubre de 2027, según tu cédula.', proxima: proxDia(10, 7) },
       { perfiles: ['negocio'], titulo: 'Renovación de la matrícula mercantil', detalle: 'Se renueva cada año hasta el 31 de marzo en tu cámara de comercio.', proxima: proxDia(31, 2) }
     ],
-    util: { $f, n, D, F, tarifa, saludTrab, saludInd, fsp, baseIBC, aportes, retencion, conAux, neto, renta, entero, pos, parse, mas, dias, dias360, fecha, pago, tasaDe, aMes, alAnio, festivos, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, notaUVT, notaLey, REVISADO }
+    util: { $f, n, D, F, tarifa, saludTrab, saludInd, fsp, baseIBC, aportes, seguridad, retencion, conAux, neto, renta, entero, pos, parse, mas, dias, dias360, fecha, pago, tasaDe, aMes, alAnio, festivos, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, notaUVT, notaLey, REVISADO }
   });
 
   /* ---------- Textos de la interfaz ---------- */

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Calc, U = C.paises.co.util;
-  const { $f, n, D, F, saludTrab, aportes, retencion, conAux, neto, entero, pos, parse, mas, dias, dias360, fecha, festivos, error, salida, R, din, pct, dt, num, op, siNo, COR, notaUVT, notaLey } = U;
+  const { $f, n, D, F, saludTrab, aportes, retencion, conAux, neto, entero, pos, parse, mas, dias, dias360, fecha, festivos, error, salida, R, din, pct, dt, num, op, siNo, COR, notaUVT, notaLey, seguridad } = U;
   const T = d => R(Object.assign({ cat: 'trabajo' }, d));
   const primero = h => h.montos[0], sal = (v = 2500000, nota = 'Antes de descuentos y sin auxilio de transporte.') => din('sal', 'Sueldo mensual', v, nota);
   const mes = op('abr', 'Mes del pago', 'no', [['no', 'Enero a marzo de 2027'], ['si', 'Desde abril de 2027']], 'Solo cambia para quien gana cuatro salarios mínimos o más.');
@@ -333,8 +333,6 @@
     claves: [/prestacion de servicios.*(contrato|sueldo)|contrato.*prestacion|contratista o emplead/], desdeTexto: h => ({ s: h.montos[0], h: h.montos[1] })
   });
   /* Seguridad social de un contratista: 40 % del ingreso, mínimo un salario */
-  function seguridad(h, riesgo = 1) { const ibc = Math.max(D.sm, Math.min(h * 0.4, 25 * D.sm)), r = { ibc, salud: ibc * U.saludInd(ibc) / 100, pension: ibc * 0.16, fsp: ibc * U.fsp(ibc) / 100, arl: ibc * D.arl[riesgo] / 100 }; r.total = r.salud + r.pension + r.fsp + r.arl; return r; }
-  U.seguridad = seguridad;
 
   T({
     id: 'embargo-de-sueldo', prioridad: 10, titulo: 'Cuánto te pueden embargar del sueldo', corto: 'La parte protegida según el tipo de deuda.',
