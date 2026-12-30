@@ -26,7 +26,7 @@
   const por = Object.fromEntries(lista.map(p => [p.id, p]));
   C.zonas = C.zonas || {};
   C.zonas.pe = { REGIONES, lista, por, PAIS };
-  const F_INEI = { t: 'INEI: pobreza e ingresos 2025, por departamento', url: 'https://conectacomunidad.org/observatorio/peru/' }, F_AMZ = { t: 'Ley 27037: promoción de la inversión en la Amazonía', url: 'https://infomercado.pe/' };
+  const F_INEI = { t: 'INEI: pobreza e ingresos 2025, por departamento', url: 'https://conectacomunidad.org/observatorio/peru/' }, F_AMZ = { t: 'Ley 27037: promoción de la inversión en la Amazonía', url: 'https://proamazonia.org.pe/wp-content/uploads/2025/09/LEY-N%C2%B027037-Ley-de-Promocion-de-la-Inversion-en-la-Amazonia.pdf' };
   const s = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const buscar = (h, L) => { const p = L.slice().sort((a, b) => b.nombre.length - a.nombre.length).find(q => h.texto.includes(s(q.nombre)) || h.texto.includes(s(q.capital))); return p && p.id; };
   const orden = lista.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

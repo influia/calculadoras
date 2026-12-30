@@ -5,7 +5,7 @@
   const { $f, n, D, F, entero, pos, error, salida, R, din, pct, num, op, siNo, COR, primero, notaUIT } = U;
   const N = d => R(Object.assign({ cat: 'negocios' }, d));
   const UIT = D.uit;
-  const F_POS = { t: 'Comisiones de POS y billeteras en Perú', url: 'https://calculaperu.com/' }, F_ML = { t: 'Comisiones de Mercado Libre Perú', url: 'https://www.mercadolibre.com.pe/ayuda' }, F_DET = { t: 'Detracciones: tasas por servicio', url: 'https://www.estudiobonilla.com/' };
+  const F_POS = { t: 'Comisiones de POS y billeteras en Perú', url: 'https://calculaperu.com/' }, F_ML = { t: 'Comisiones de Mercado Libre Perú', url: 'https://www.mercadolibre.com.pe/l/como-publicar-tus-productos' }, F_DET = { t: 'Detracciones: tasas por servicio', url: 'https://peruigvcalculadoras.com/tabla-de-detracciones/' };
   const REFORMA = 'El Gobierno anunció cambios al Nuevo RUS y al Régimen Especial, pero al 29 de diciembre de 2026 no estaban aprobados.';
 
   /* Costo de cada régimen por mes. ventas y compras sin IGV; gastos sin IGV que no dan crédito (sueldos, alquiler a persona) */
@@ -63,7 +63,7 @@
     fuentes: [F.regimenes], ayuda: 'La empresa paga 29.5% de su utilidad después de los ajustes tributarios. Cada mes adelanta 1.5% de los ingresos o el coeficiente del año anterior, el que sea mayor. Suma a la utilidad los gastos que SUNAT no acepta. No descuenta la participación de trabajadores: réstala en gastos.',
     campos: [din('v', 'Ingresos del año, sin IGV', 1200000), din('g', 'Costos y gastos', 1000000), din('a', 'Gastos que SUNAT no acepta', 15000), din('p', 'Pérdida de años anteriores', 0)],
     calcular(v) { if (!(v.v > 0)) return error('Escribe tus ingresos.'); const u = Math.max(0, v.v - pos(v.g) + pos(v.a) - pos(v.p)), x = u * 0.295, pc = v.v * 0.015; return salida('Impuesto del año', x, [['Utilidad tributaria', u], ['Pagos a cuenta (1.5%)', pc], [x >= pc ? 'Falta pagar en la anual' : 'Saldo a favor', Math.abs(x - pc)]], `La empresa paga <strong>${$f(x)}</strong>.`); },
-    claves: [/regimen general|29\.?5|tercera categoria/], desdeTexto: h => ({ v: primero(h), g: h.montos[1] })
+    claves: [/regimen general|\b29\.?5\b|tercera categoria/], desdeTexto: h => ({ v: primero(h), g: h.montos[1] })
   });
 
   N({
@@ -78,8 +78,8 @@
   N({
     id: 'detracciones', prioridad: 9, titulo: 'Calculadora de detracciones', corto: 'Cuánto te depositan en el Banco de la Nación.',
     desc: 'Calcula la detracción de una factura según el tipo de servicio y cuánto recibes en tu cuenta.',
-    fuentes: [F_DET], ayuda: 'Es un porcentaje del total de la factura, con IGV, que tu cliente deposita en tu cuenta del Banco de la Nación para que pagues impuestos. Se aplica a facturas de más de S/ 700 (S/ 400 en transporte de carga). El depósito se redondea a soles enteros. Si tienes saldo acumulado, puedes pedir que se libere.',
-    campos: [din('m', 'Total de la factura, con IGV', 5900), op('t', 'Servicio', '12', [['12', 'Empresarial, consultoría, tercerización, mantenimiento: 12%'], ['10', 'Alquiler, comisión, fabricación por encargo, transporte de personas y otros gravados: 10%'], ['4', 'Construcción: 4%'], ['4t', 'Transporte de carga: 4%']])],
+    fuentes: [F_DET], ayuda: 'Es un porcentaje del total de la factura, con IGV, que tu cliente deposita en tu cuenta del Banco de la Nación para que pagues impuestos. Se aplica a facturas de más de S/ 700 (S/ 400 en transporte de carga). El depósito se redondea a soles enteros. Si tienes saldo acumulado, puedes pedir que se libere. SUNAT anunció en setiembre de 2026 que actualizará las tasas, pero no encontramos norma nueva.',
+    campos: [din('m', 'Total de la factura, con IGV', 5900), op('t', 'Servicio', '12', [['12', 'Empresarial, consultoría, tercerización, mantenimiento y demás servicios: 12%'], ['10', 'Alquiler, comisión, fabricación por encargo, transporte de personas: 10%'], ['4', 'Construcción: 4%'], ['4t', 'Transporte de carga: 4%']])],
     calcular(v) { if (!(v.m > 0)) return error('Escribe el total.'); const lim = v.t === '4t' ? 400 : 700, p = parseInt(v.t), x = v.m > lim ? Math.round(v.m * p / 100) : 0; return salida('Detracción', x, [['Recibes en tu cuenta', v.m - x], ['IGV de la factura', v.m / 1.18 * 0.18]], x ? `Tu cliente deposita <strong>${$f(x)}</strong> en el Banco de la Nación y te paga ${$f(v.m - x)}.` : `La factura no pasa de ${$f(lim)}: no hay detracción.`); },
     claves: [/detraccion/], desdeTexto: h => ({ m: primero(h) })
   });

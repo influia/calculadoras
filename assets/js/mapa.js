@@ -18,6 +18,7 @@
     cl: { mapa: () => window.MapaCL, titulo: 'Mapa de Chile en tres tramos, de norte a sur. Elige una región.', rotulo: p => p.ab },
     uy: { mapa: () => window.MapaUY, titulo: 'Mapa de la República Oriental del Uruguay. Elegí un departamento.', ajuste: {} },
     py: { mapa: () => window.MapaPY, titulo: 'Mapa de la República del Paraguay. Elegí un departamento.', rotulo: p => ({ 'presidente-hayes': 'Pdte. Hayes', asuncion: 'Asunción' })[p.id] || p.nombre, chicos: ['asuncion', 'central', 'cordillera', 'guaira', 'paraguari'], ajuste: { concepcion: [-10, 2], amambay: [2, -14], neembucu: [-4, -10], misiones: [6, 12], 'alto-parana': [-6, 14], caaguazu: [0, -6] } },
+    pe: { mapa: () => window.MapaPE, titulo: 'Mapa del Perú. Elige un departamento.', rotulo: p => ({ 'lima-provincias': 'Lima prov.', lima: 'Lima' })[p.id] || p.nombre, chicos: ['callao', 'lima', 'tumbes', 'lambayeque', 'huancavelica', 'apurimac', 'moquegua', 'tacna', 'pasco'], ajuste: { lima: [-6, 0], 'lima-provincias': [4, -22], callao: [-14, -10], tacna: [-4, 4] } },
     br: { mapa: () => window.MapaBR, titulo: 'Mapa do Brasil. Escolha um estado.', rotulo: p => p.uf, ajuste: { acre: [6, 4], amapa: [0, 4], 'espirito-santo': [16, 4], 'rio-de-janeiro': [14, 12], alagoas: [18, 4], sergipe: [18, 10], pernambuco: [30, 4], paraiba: [24, 4], 'rio-grande-do-norte': [14, 0], goias: [-4, 14], 'distrito-federal': [0, 0], 'santa-catarina': [8, 4], maranhao: [0, 0] } }
   };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };

@@ -6,8 +6,8 @@
   const I = d => R(Object.assign({ cat: 'impuestos' }, d));
   const DOM = d => { while (!habil(d)) d = mas(d, 1); return d; };
   const UIT = D.uit;
-  const F_CUARTA = { t: 'Suspensión de cuarta categoría 2026', url: 'https://www.emqconsultores.com/' };
-  const F_DED = { t: 'Infobae: gastos deducibles de 3 UIT', url: 'https://www.infobae.com/peru/2026/01/30/' };
+  const F_CUARTA = { t: 'SUNAT: R.S. 000390-2025, suspensión de cuarta categoría', url: 'https://www.sunat.gob.pe/legislacion/superin/2025/000390-2025.pdf' };
+  const F_DED = { t: 'SUNAT: gastos deducibles para 2026', url: 'https://personas.sunat.gob.pe/devoluciones/gastos-deducibles-para-ano-2026' };
   const F_MULTA = { t: 'Multas tributarias y su gradualidad', url: 'https://www.cierrecont.pe/' };
   const F_TIM = { t: 'Intereses moratorios de SUNAT', url: 'https://tramitesperu.com/calculadoras/intereses-sunat/' };
 
@@ -39,7 +39,7 @@
   });
 
   I({
-    id: 'suspension-cuarta-categoria', prioridad: 9, titulo: 'Suspensión de retenciones de cuarta', corto: '¿Puedes pedirla? Revisa el tope.',
+    id: 'suspension-cuarta-categoria', prioridad: 10, titulo: 'Suspensión de retenciones de cuarta', corto: '¿Puedes pedirla? Revisa el tope.',
     desc: 'Revisa si puedes pedir la suspensión de retenciones de cuarta categoría y si debes hacer pagos a cuenta cada mes.',
     fuentes: [F_CUARTA], ayuda: `Con los montos de 2026 puedes pedirla si esperas ganar hasta ${$f(D.cuarta.anio)} en el año (${$f(D.cuarta.dirAnio)} si eres director de empresa o similar). No declaras cada mes si no pasas de ${$f(D.cuarta.mes)} (${$f(D.cuarta.dirMes)} directores). SUNAT publica montos nuevos cuando cambia la UIT, y hay que pedir la suspensión otra vez cada año. Se tramita gratis en SUNAT Operaciones en Línea con el formulario 1609.`,
     campos: [din('m', 'Honorarios promedio al mes', 3500), num('k', 'Meses con ingresos', 12, 'meses'), din('q', 'Ingresos en planilla en el año', 0), siNo('d', '¿Eres director, regidor o similar?')],
@@ -97,7 +97,7 @@
     desc: 'Calcula el impuesto de alcabala que paga el comprador de una casa, departamento o terreno en Perú.',
     fuentes: [F.inmueble, F.uit], ayuda: `El comprador paga 3% del precio o del autoavalúo ajustado, el que sea mayor. Las primeras 10 UIT (${$f(10 * UIT)}) no pagan. En la primera venta de una constructora solo se paga por el valor del terreno. Vence el último día hábil del mes siguiente a la compra. ${notaUIT}`,
     campos: [din('p', 'Precio de compra', 350000), din('a', 'Autoavalúo ajustado', 200000), siNo('c', '¿Se la compras a la constructora?'), din('t', 'Valor del terreno', 90000, 'Solo si compras a la constructora.')],
-    calcular(v) { if (!(v.p > 0)) return error('Escribe el precio.'); const b = v.c === 'si' ? pos(v.t) : Math.max(v.p, pos(v.a)), x = Math.max(0, b - 10 * UIT) * 0.03; return salida('Alcabala', x, [['Valor que se toma', b], ['Parte libre (10 UIT)', Math.min(b, 10 * UIT)], ['Parte que paga', Math.max(0, b - 10 * UIT)]], x ? `Pagas <strong>${$f(x)}</strong> a la municipalidad del distrito, o al SAT en Lima.` : 'El valor no pasa de 10 UIT: no pagas alcabala.'); },
+    calcular(v) { if (!(v.p > 0)) return error('Escribe el precio.'); const b = v.c === 'si' ? pos(v.t) : Math.max(v.p, pos(v.a)), x = Math.max(0, b - 10 * UIT) * 0.03; return salida('Alcabala', x, [['Valor que se toma', b], ['Parte libre (10 UIT)', Math.min(b, 10 * UIT)], ['Parte que paga', Math.max(0, b - 10 * UIT)]], x ? `Pagas <strong>${$f(x)}</strong> a la municipalidad, o al SAT en Lima.` : 'El valor no pasa de 10 UIT: no pagas alcabala.'); },
     claves: [/alcabala/], desdeTexto: h => ({ p: primero(h) })
   });
 
@@ -176,7 +176,7 @@
   I({
     id: 'multas-de-transito', cat: 'utiles', prioridad: 9, titulo: 'Multas de tránsito', corto: 'El monto y el descuento por pronto pago.',
     desc: 'Calcula cuánto cuesta una papeleta de tránsito en Perú y cuánto pagas con el descuento de los primeros días.',
-    fuentes: [{ t: 'Infobae: papeletas y descuentos', url: 'https://www.infobae.com/peru/2026/08/25/' }, F.uit], ayuda: `Las leves valen 4% de la UIT, las graves 8% y las muy graves de 12% a 100%. Si pagas en los primeros cinco días hábiles, la rebaja es de 83%; después, y hasta antes de la resolución de sanción, de 67%. Las más peligrosas, como manejar ebrio, no tienen descuento. Algunas municipalidades hacen campañas propias. ${notaUIT}`,
+    fuentes: [{ t: 'SUTRAN: descuentos por pronto pago', url: 'https://www.gob.pe/institucion/sutran/noticias/822074-sutran-conoce-los-descuentos-por-el-pronto-pago-de-multas-de-transito' }, F.uit], ayuda: `Las leves valen 4% de la UIT, las graves 8% y las muy graves de 12% a 100%. Si pagas en los primeros cinco días hábiles, la rebaja es de 83%; después, y hasta antes de la resolución de sanción, de 67%. Las más peligrosas, como manejar ebrio, no tienen descuento. Algunas municipalidades hacen campañas propias. ${notaUIT}`,
     campos: [op('t', 'Falta', 'g', [['l', 'Leve (L)'], ['g', 'Grave (G)'], ['m12', 'Muy grave de 12%'], ['m50', 'Muy grave de 50% (M02, M03, M05)'], ['m100', 'Muy grave de 100% (M01, M04)']]), op('c', 'Cuándo pagas', '83', [['83', 'Primeros 5 días hábiles'], ['67', 'Después, antes de la resolución'], ['0', 'Con la resolución ya emitida']])],
     calcular(v) { const [p, d] = { l: [4, 1], g: [8, 1], m12: [12, 1], m50: [50, 0], m100: [100, 0] }[v.t], m = UIT * p / 100, x = m * (1 - (d ? v.c : 0) / 100); return salida('Pagas', x, [['Multa completa', m], ['Rebaja', d ? +v.c : 0, 'pct'], ['Ahorras', m - x]], d ? `Pagas <strong>${$f(x)}</strong> en lugar de ${$f(m)}.` : `Esta falta no tiene descuento: son <strong>${$f(m)}</strong>. También puedes perder la licencia.`); },
     claves: [/papeleta|multa.*transito|me pusieron una multa|luz roja/], desdeTexto: () => ({})
@@ -185,7 +185,7 @@
   I({
     id: 'multa-electoral', cat: 'utiles', prioridad: 10, titulo: 'Multa por no votar', corto: 'Según la pobreza de tu distrito.',
     desc: 'Calcula la multa electoral por no votar o por no ser miembro de mesa en Perú.',
-    fuentes: [{ t: 'Infobae: multas electorales 2026', url: 'https://www.infobae.com/peru/2026/10/05/' }, F.uit], ayuda: `Por no votar se paga 2% de la UIT en un distrito no pobre, 1% en uno pobre y 0.5% en uno de pobreza extrema. No cumplir como miembro de mesa cuesta 5% de la UIT, sin importar el distrito. Con multas sin pagar no puedes hacer algunos trámites. Puedes pedir dispensa o justificación. ${notaUIT}`,
+    fuentes: [{ t: 'JNE: multas por no votar 2026', url: 'https://www.gob.pe/institucion/jne/noticias/1379005-jne-recuerda-multas-por-no-votar-en-elecciones-generales-2026' }, F.uit], ayuda: `Por no votar se paga 2% de la UIT en un distrito no pobre, 1% en uno pobre y 0.5% en uno de pobreza extrema. No cumplir como miembro de mesa cuesta 5% de la UIT, sin importar el distrito. Con multas sin pagar no puedes hacer algunos trámites. Puedes pedir dispensa o justificación. ${notaUIT}`,
     campos: [op('d', 'Tu distrito', '2', [['2', 'No pobre'], ['1', 'Pobre'], ['0.5', 'Pobre extremo']]), num('k', 'Elecciones en las que no votaste', 1), num('m', 'Veces que faltaste como miembro de mesa', 0)],
     calcular(v) { const a = UIT * v.d / 100 * entero(v.k), b = UIT * 0.05 * entero(v.m); return salida('Multa', a + b, [['Por no votar', a], ['Por miembro de mesa', b]], `Debes <strong>${$f(a + b)}</strong>. Cada elección usa la UIT de su año, así que una deuda vieja puede ser menor.`); },
     claves: [/no (vote|votar|fui a votar)|multa electoral|miembro de mesa/], desdeTexto: () => ({})

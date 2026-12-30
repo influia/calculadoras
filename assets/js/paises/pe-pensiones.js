@@ -5,8 +5,8 @@
   const { $f, n, D, F, pension, entero, pos, parse, mensual, error, salida, R, din, pct, dt, num, op, siNo, sis, COR, primero } = U;
   const J = d => R(Object.assign({ cat: 'jubilacion' }, d));
   const AFPS = D.afp.lista;
-  const F_PMIN = { t: 'Infobae: pensión mínima en las AFP', url: 'https://www.infobae.com/peru/2026/09/30/' };
-  const F_JAO = { t: 'Jubilación anticipada en la AFP: requisitos', url: 'https://perugestiona.pe/derechos-laborales/' };
+  const F_PMIN = { t: 'El Peruano: pensión mínima para afiliados de las AFP', url: 'https://elperuano.pe/noticia/304627-afiliados-de-las-afp-ya-podran-solicitar-la-pension-minima-de-s-600' };
+  const F_JAO = { t: 'Jubilación anticipada en la AFP: requisitos', url: 'https://tramitesperu.com/afp-onp/jubilacion-anticipada-afp/' };
   /* Valor futuro de un aporte mensual */
   const vf = (saldo, aporte, i, k) => saldo * Math.pow(1 + i, k) + (i ? aporte * (Math.pow(1 + i, k) - 1) / i : aporte * k);
   const sal = (v = 3000) => din('sal', 'Sueldo mensual bruto', v);
@@ -71,7 +71,7 @@
   J({
     id: 'pension-minima-afp', prioridad: 9, titulo: 'Pensión mínima en la AFP', corto: 'S/ 300, S/ 400 o S/ 600 según tus aportes.',
     desc: 'Revisa si llegas a la pensión mínima de las AFP y cuántas unidades de aporte te faltan.',
-    fuentes: [F_PMIN, F.reforma], ayuda: 'La reforma garantiza una pensión mínima a los 65 años: S/ 600 con 240 unidades de aporte, S/ 400 con 180 a 239 y S/ 300 con 120 a 179. Una unidad equivale a un mes con el aporte completo sobre la remuneración mínima. Quien retiró dinero de su AFP después de que se publicó la Ley 32123 pierde esta garantía. El trámite todavía depende de la SBS: la prensa lo espera desde febrero de 2027.',
+    fuentes: [F_PMIN, F.reforma], ayuda: 'La reforma garantiza una pensión mínima a los 65 años: S/ 600 con 240 unidades de aporte, S/ 400 con 180 a 239 y S/ 300 con 120 a 179. Una unidad equivale a un mes con el aporte completo sobre la remuneración mínima. Quien retiró dinero de su AFP después de que se publicó la Ley 32123 pierde esta garantía. Las normas del trámite salieron el 13 de setiembre de 2026 y dieron 100 días hábiles a las AFP y la ONP para prepararse: pregunta en tu AFP desde cuándo recibe solicitudes.',
     campos: [num('u', 'Meses con aporte completo', 200, 'meses'), num('e', 'Tu edad', 55, 'años'), num('c', 'Meses al año que aportas', 12, 'meses'), siNo('r', '¿Retiraste de tu AFP después de setiembre de 2024?')],
     calcular(v) {
       const u = entero(v.u), f = u + Math.max(0, 65 - entero(v.e)) * Math.min(12, pos(v.c)), m = x => x >= 240 ? 600 : x >= 180 ? 400 : x >= 120 ? 300 : 0, falta = Math.max(0, 240 - u);
@@ -131,7 +131,7 @@
   J({
     id: 'pension-65', prioridad: 9, titulo: 'Pensión 65', corto: `${$f(D.pension65)} cada dos meses en 2027.`,
     desc: 'Revisa si cumples los requisitos de Pensión 65 y cuánto recibirías en 2027.',
-    fuentes: [{ t: 'Pensión 65 sube a S/ 700 en 2027', url: 'https://www.despezzas.pe/' }], ayuda: `En 2027 el programa paga ${$f(D.pension65)} cada dos meses. Los requisitos son tener 65 años o más, DNI vigente, estar clasificado como pobre extremo en el padrón de hogares (SISFOH) y no recibir otra pensión pública o privada, ni de EsSalud. La inscripción es gratis en tu municipalidad.`,
+    fuentes: [{ t: 'El Peruano: Pensión 65 en la Ley de Presupuesto 2027', url: 'https://elperuano.pe/noticia/310202-pension-65-ley-de-presupuesto-autoriza-el-pago-permanente-de-s700-bimestrales-durante-el-2027' }], ayuda: `En 2027 el programa paga ${$f(D.pension65)} cada dos meses. Los requisitos son tener 65 años o más, DNI vigente, estar clasificado como pobre extremo en el padrón de hogares (SISFOH) y no recibir otra pensión pública o privada, ni de EsSalud. La inscripción es gratis en tu municipalidad.`,
     campos: [num('e', 'Edad', 67, 'años'), siNo('x', '¿SISFOH en pobreza extrema?', 'si'), siNo('p', '¿Recibes otra pensión?'), num('h', 'Personas del hogar que cumplen', 1)],
     calcular(v) {
       const ok = v.e >= 65 && v.x === 'si' && v.p === 'no', h = Math.max(1, entero(v.h)); return salida('Cada dos meses', ok ? D.pension65 * h : 0, [['Equivale por mes', ok ? D.pension65 * h / 2 : 0], ['En el año', ok ? D.pension65 * h * 6 : 0]], ok ? `Cumples los requisitos: serían <strong>${$f(D.pension65 * h)}</strong> cada dos meses.` : [v.e < 65 ? 'El programa pide 65 años cumplidos.' : '', v.x !== 'si' ? 'Hace falta la clasificación de pobreza extrema: puedes pedir que la actualicen en tu municipalidad.' : '', v.p === 'si' ? 'No se puede recibir junto con otra pensión.' : '']);

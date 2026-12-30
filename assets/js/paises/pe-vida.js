@@ -4,7 +4,7 @@
   const C = window.Calc, U = C.paises.pe.util;
   const { $f, n, D, F, entero, pos, parse, mas, dias, fecha, habil, feriados, pago, mensual, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero, notaUIT, notaRMV } = U;
   const H = d => R(Object.assign({ cat: 'hogar' }, d)), T = d => R(Object.assign({ cat: 'utiles' }, d));
-  const F_LUZ = { t: 'Pliego tarifario BT5B de Lima', url: 'https://tramitesperu.com/calculadoras/recibo-luz/' }, F_FER = { t: 'Feriados nacionales de 2027', url: 'https://www.peru-retail.com/' }, F_SOAT = { t: 'SOAT: precios y coberturas', url: 'https://perugestiona.pe/' }, F_INEI = { t: 'INEI: pobreza y canasta 2025', url: 'https://conectacomunidad.org/observatorio/peru/' }, F_ALIM = { t: 'Pensión de alimentos: criterios y límites', url: 'https://lpderecho.pe/' };
+  const F_LUZ = { t: 'Pliego tarifario BT5B de Lima', url: 'https://tramitesperu.com/calculadoras/recibo-luz/' }, F_FER = { t: 'Feriados nacionales de 2027', url: 'https://www.peru-retail.com/' }, F_SOAT = { t: 'SOAT: precios y coberturas', url: 'https://perugestiona.pe/transporte/soat-peru/' }, F_INEI = { t: 'INEI: pobreza y canasta 2025', url: 'https://conectacomunidad.org/observatorio/peru/' }, F_ALIM = { t: 'Pensión de alimentos: criterios y límites', url: 'https://lpderecho.pe/' };
 
   /* Energía de un recibo BT5B. Hasta 140 kWh los primeros 30 van a la tarifa baja; más de 140, todo a la alta */
   const energia = (k, e) => { const [, , a, b, c] = D.luz[e]; return k <= 30 ? k * a : k <= 140 ? 30 * a + (k - 30) * b : k * c; };

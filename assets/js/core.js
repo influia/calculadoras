@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -18,7 +18,7 @@
     { id: 'es', nombre: 'España', moneda: 'EUR', locale: 'es-ES', activo: true, idioma: 'es-ES', portada: 'es/index.html', zonas: { url: 'es/comunidades.html', nombre: 'Comunidades', adjetivo: 'autonómicas' } },
     { id: 'co', nombre: 'Colombia', moneda: 'COP', locale: 'es-CO', activo: false },
     { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true } },
-    { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: false },
+    { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: true, idioma: 'pe', inicio: 'pe/index.html', zonas: { url: 'pe/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: true, idioma: 'py', inicio: 'py/index.html', zonas: { url: 'py/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: false },
@@ -126,12 +126,12 @@
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México y Perú es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|Bs\.?|Gs?\.?(?=\d)|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
       if (!s) return NaN;
-      if (Calc.paisActual() === 'mx') return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
       else if ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
       return parseFloat(s);

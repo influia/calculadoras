@@ -145,7 +145,7 @@
   const semestre = (fin, meses) => { const y = fin.getFullYear(), m = fin.getMonth(); for (const [mi, d] of meses) if (m >= mi) return new Date(y, mi, d); return new Date(y - 1, meses[0][0], 1); };
   const mayor = (a, b) => a > b ? a : b;
   T({
-    id: 'liquidacion', prioridad: 9, titulo: 'Liquidación de beneficios sociales', corto: 'CTS, gratificación y vacaciones truncas al salir.',
+    id: 'liquidacion', prioridad: 10, titulo: 'Liquidación de beneficios sociales', corto: 'CTS, gratificación y vacaciones truncas al salir.',
     desc: 'Calcula tu liquidación al renunciar o terminar tu contrato: CTS trunca, gratificación trunca, vacaciones truncas y pendientes.',
     fuentes: [F.cts, F.mype], ayuda: 'CTS: desde el último 1 de mayo o 1 de noviembre hasta tu cese. Gratificación trunca: un sexto por cada mes completo del semestre, más la bonificación de 9% o 6.75%. Vacaciones truncas: desde tu último aniversario. Supone que los depósitos y pagos anteriores se hicieron. La empresa paga dentro de las 48 horas del cese. Los montos son antes de descuentos.',
     campos: [sal(), af(), dt('ini', 'Fecha de ingreso', '2023-03-01'), dt('fin', 'Último día de trabajo', '2027-01-15'), num('p', 'Días de vacaciones pendientes de años anteriores', 0, 'días'), num('ds', 'Días trabajados sin pagar', 15, 'días'), seguro(), reg()],
@@ -275,7 +275,7 @@
   T({
     id: 'licencia-paternidad', prioridad: 11, titulo: 'Licencia por paternidad', corto: '10, 20 o 30 días según el caso.',
     desc: 'Mira cuántos días de licencia por paternidad te tocan, qué día vuelves al trabajo y cuánto vale ese descanso pagado.',
-    fuentes: [{ t: 'Ley 30807: licencia por paternidad', url: 'https://www.gob.pe/mtpe' }], ayuda: 'Son 10 días calendario seguidos. Suben a 20 si el parto fue prematuro o múltiple, y a 30 si el bebé nació con una enfermedad terminal o discapacidad severa, o si hay complicaciones graves en la salud de la madre. La paga tu empleador.',
+    fuentes: [{ t: 'SUNAFIL: licencia por paternidad', url: 'https://www.gob.pe/institucion/sunafil/noticias/1407863-atencion-padre-trabajador-conoce-en-que-casos-se-amplia-la-licencia-por-paternidad' }], ayuda: 'Son 10 días calendario seguidos. Suben a 20 si el parto fue prematuro o múltiple, y a 30 si el bebé nació con una enfermedad terminal o discapacidad severa, o si hay complicaciones graves en la salud de la madre. La paga tu empleador.',
     campos: [sal(), dt('i', 'Primer día de licencia', '2027-02-01'), op('c', 'Caso', '10', [['10', 'Parto normal o cesárea'], ['20', 'Prematuro o múltiple'], ['30', 'Enfermedad grave del bebé o la madre']])],
     calcular(v) { const i = parse(v.i); if (!(v.sal > 0) || !i) return error('Completa sueldo y fecha.'); return salida('Días de licencia', +v.c, [['Último día', fecha(mas(i, +v.c - 1)), 'texto'], ['Vuelves el', fecha(mas(i, +v.c)), 'texto'], ['Valor de esos días', v.sal / 30 * v.c]], `Te tocan <strong>${v.c} días</strong> pagados. Avisa a tu empleador con al menos 15 días de anticipación a la fecha probable de parto.`, { f: 'entero', u: 'días' }); },
     claves: [/paternidad|voy a ser papa/], desdeTexto: h => ({ sal: primero(h) })
@@ -339,9 +339,9 @@
   T({
     id: 'gratificacion-cas', prioridad: 10, titulo: 'Gratificación y CTS para CAS', corto: 'El porcentaje que toca cada año hasta 2030.',
     desc: 'Calcula la gratificación y la CTS de los trabajadores CAS, que suben por etapas desde 2026 hasta llegar al sueldo completo en 2030.',
-    fuentes: [{ t: 'CTS y gratificación CAS: porcentajes 2026-2030', url: 'https://blog.krowdy.com/blog/cts-y-gratificacion-trabajadores-cas/' }], ayuda: 'La Ley 32563 y el D.S. 142-2026-EF dan a los CAS dos gratificaciones al año y CTS al terminar el vínculo. El porcentaje del sueldo es de 10% en 2026, 20% en 2027, 30% en 2028, 50% en 2029 y 100% desde 2030. Reemplaza al aguinaldo. La prensa habla de un piso de S/ 300 por gratificación, pero no pudimos confirmarlo en el decreto.',
+    fuentes: [{ t: 'El Peruano: gratificaciones y CTS del personal CAS', url: 'https://elperuano.pe/noticia/300844-presidente-balcazar-establece-marco-legal-para-el-pago-de-gratificaciones-y-cts-al-personal-cas' }], ayuda: 'La Ley 32563 y el D.S. 142-2026-EF dan a los CAS dos gratificaciones al año y CTS al terminar el vínculo. El porcentaje del sueldo es de 10% en 2026, 20% en 2027, 30% en 2028, 50% en 2029 y 100% desde 2030. Reemplaza al aguinaldo. En 2026 cada gratificación completa no baja de S/ 300; ese piso solo figura para ese año.',
     campos: [din('sal', 'Remuneración mensual CAS', 3000), op('y', 'Año', '2027', Object.keys(D.cas).map(y => [y, y])), num('m', 'Meses trabajados en el semestre', 6, 'meses'), num('a', 'Años de servicio que cuentan para la CTS', 1, 'años')],
-    calcular(v) { if (!(v.sal > 0)) return error('Escribe tu remuneración.'); const p = D.cas[v.y], g = v.sal * p / 100 * Math.min(6, entero(v.m)) / 6; return salida('Cada gratificación', g, [['Porcentaje del año', p, 'pct'], ['Las dos del año', v.sal * p / 50], ['CTS si terminas ese año', v.sal * p / 100 * entero(v.a)]], `En ${v.y} te corresponden <strong>${$f(g)}</strong> por gratificación.`); },
+    calcular(v) { if (!(v.sal > 0)) return error('Escribe tu remuneración.'); const p = D.cas[v.y], g = Math.max(v.sal * p / 100, v.y === '2026' ? 300 : 0) * Math.min(6, entero(v.m)) / 6; return salida('Cada gratificación', g, [['Porcentaje del año', p, 'pct'], ['Las dos, con el semestre completo', Math.max(v.sal * p / 50, v.y === '2026' ? 600 : 0)], ['CTS si terminas ese año', v.sal * p / 100 * entero(v.a)]], `En ${v.y} te corresponden <strong>${$f(g)}</strong> por gratificación.`); },
     claves: [/\bcas\b/], desdeTexto: h => ({ sal: primero(h) })
   });
 

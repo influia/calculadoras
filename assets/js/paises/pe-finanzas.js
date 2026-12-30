@@ -5,7 +5,7 @@
   const { $f, n, D, F, neto, entero, pos, pago, mensual, tasaDe, alAnio, error, salida, R, din, pct, num, op, siNo, sis, COR, primero } = U;
   const G = d => R(Object.assign({ cat: 'finanzas' }, d));
   const usd = x => $f(x, 'usd');
-  const F_TASA = { t: 'Infobae: tasas máximas del BCRP', url: 'https://www.infobae.com/peru/2026/10/14/' }, F_TARJ = { t: 'Tasas de tarjetas de crédito en Perú', url: 'https://www.rankia.pe/' }, F_HIP = { t: 'Tasas de crédito hipotecario', url: 'https://eximiahaus.pe/' }, F_BBP = { t: 'Infobae: Bono del Buen Pagador 2026', url: 'https://www.infobae.com/peru/2026/06/20/' }, F_TP = { t: 'Techo Propio: bonos y requisitos', url: 'https://perugestiona.pe/' }, F_PF = { t: 'Tasas de depósitos a plazo fijo', url: 'https://comparabancaperu.com/' }, F_DOL = { t: 'Tipo de cambio en Perú', url: 'https://tucambista.pe/' };
+  const F_TASA = { t: 'Infobae: tasas máximas del BCRP', url: 'https://www.infobae.com/peru/2026/10/14/creditos-en-dolares-podran-costar-mas-del-doble-desde-noviembre/' }, F_TARJ = { t: 'Tasas de tarjetas de crédito en Perú', url: 'https://www.rankia.pe/' }, F_HIP = { t: 'Tasas de crédito hipotecario', url: 'https://eximiahaus.pe/' }, F_BBP = { t: 'El Peruano: Bono del Buen Pagador', url: 'https://elperuano.pe/noticia/298471-compra-tu-vivienda-con-apoyo-del-estado-revisa-los-nuevos-montos-del-bono-del-buen-pagador' }, F_TP = { t: 'Techo Propio: bonos y requisitos', url: 'https://perugestiona.pe/bonos-del-estado/bono-techo-propio/' }, F_PF = { t: 'Tasas de depósitos a plazo fijo', url: 'https://comparabancaperu.com/' }, F_DOL = { t: 'Tipo de cambio en Perú', url: 'https://tucambista.pe/' };
   const tea = (v, nota) => pct('t', 'TEA', v, nota || 'Tasa efectiva anual de tu contrato.');
 
   G({
