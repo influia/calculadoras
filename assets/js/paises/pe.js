@@ -16,7 +16,7 @@
     escala: [[5, 8], [20, 14], [35, 17], [45, 20], [Infinity, 30]], // rentas del trabajo: [hasta cuántas UIT, %]
     afp: { aporte: 10, prima: 1.37, tope: 12732.70, // prima y tope: SBS, octubre a diciembre de 2026
       lista: [['habitat', 'Habitat', 1.47, 1.25], ['integra', 'Integra', 1.55, 0.78], ['prima', 'Prima', 1.60, 1.25], ['profuturo', 'Profuturo', 1.69, 0.68]] }, // [id, nombre, comisión por flujo %, comisión anual sobre saldo %]
-    onp: 13, onpMin: 600, onpMax: 1000,
+    onp: 13, onpMin: 600, onpMax: 1000, pensionSalud: 4,
     essalud: 9, eps: 6.75, lactancia: 820,
     igv: 18, igvResto: 15, ipm: 3, // 2027. Restaurantes y hoteles mype: 12 % + 3 % (Ley 32219 y Ley 32387)
     tim: 0.9, vehicular: 1, alcabala: 3,
