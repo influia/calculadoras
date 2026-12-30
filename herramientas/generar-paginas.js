@@ -307,7 +307,7 @@ for (const p of C.zonas.bo.lista) {
     extraHead: migasLD([['Inicio', 'mx/'], ['Estados', 'mx/estados.html']]), cuerpo: `<main class="envoltura"><h1>Impuestos por estado</h1>${GUIA_MX.mapa().html}</main>` });
   /* Secciones especiales con datos que se actualizan solos (rama datos-mx) */
   const GASOLINA = require('./gasolina-pagina.js')({ esc, tarjetas: ['mx/costo-auto', 'mx/ieps-gasolina', 'mx/credito-auto', 'mx/ganancia-uber'].map(k => tarjetaCalc(C.defs[k], '../')).join('') });
-  salir({ ruta: 'mx/gasolina.html', raiz: '../', scripts: ['paises/mx.js', 'gasolina-ui.js'], llamada: 'Calc.paginaGasolina()', cat: 'hogar', titulo: 'Precio de la gasolina hoy en México: la más barata cerca de ti',
+  salir({ ruta: 'mx/gasolina.html', raiz: '../', scripts: ['paises/mx.js', 'gasolina-ui.js'], llamada: "Calc.paginaGasolina('mx')", cat: 'hogar', titulo: 'Precio de la gasolina hoy en México: la más barata cerca de ti',
     desc: 'Mira qué gasolineras de tu ciudad venden más barata la Magna, la Premium y el diésel, y el promedio de cada estado. Precios de la CNE, actualizados cada día.',
     extraHead: migasLD([['Inicio', 'mx/'], ['Gasolina', 'mx/gasolina.html']]) + faqLD(GASOLINA), cuerpo: GASOLINA.html });
   const SUPER = require('./super-mx-pagina.js')({ esc });
