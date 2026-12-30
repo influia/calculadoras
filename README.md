@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Ecuador, Colombia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -111,6 +111,13 @@ En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y l
 Datos y cuentas compartidas en `assets/js/paises/py.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `py-trabajo.js`, `py-ips.js`, `py-impuestos.js`, `py-negocios.js`, `py-finanzas.js`, `py-casa.js` y `py-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-paraguay.js`; páginas: `herramientas/paraguay.js`. Mismo modelo que Uruguay: portada propia (`py/index.html`) y un solo mapa. El dólar se escribe a mano: no hay una cotización abierta confirmada.
 
 En enero: decreto de feriados movibles, patente e inmobiliario, y pensión de adultos mayores. En julio: salario mínimo y jornal (`D.sm`, `D.jornal`, `D.parcial`), que mueven multas, bonificación familiar, topes del IPS y garantía de depósitos. Cada mes: tope de usura, tasas de CDA, combustibles e inflación.
+
+### Perú
+
+Datos y cuentas compartidas en `assets/js/paises/pe.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pe-trabajo.js`, `pe-pensiones.js`, `pe-impuestos.js`, `pe-negocios.js`, `pe-finanzas.js`, `pe-vida.js` y `pe-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-peru.js`; páginas: `herramientas/peru.js`. Mismo modelo que Uruguay: portada propia (`pe/index.html`) y un solo mapa, con Lima Metropolitana y Lima provincias por separado. Los textos van de "tú" y los números con coma de miles. El dólar se escribe a mano.
+
+En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cuarta, prima y tope de las AFP. Cuando salga el decreto: sueldo mínimo de S/ 1,300 (`D.rmv`). En mayo y noviembre: tasas máximas del BCRP. En junio: jornales de construcción civil. Cada mes: luz, combustibles, inflación y tasas promedio.
+
 
 ### Ecuador
 
