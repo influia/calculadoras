@@ -393,3 +393,11 @@ html:has(.botones){scroll-padding-top:96px}
 @media(max-width:340px){.botones a{font-size:10px}}
 .sueldo-lineas{margin-top:16px}.leyenda+.lienzo{margin-top:8px}
 @media(min-width:821px) and (max-width:1180px){.cabecera:has(.botones) .envoltura{gap:8px 10px}.cabecera:has(.botones) .pais-btn .aviso{display:none}.cabecera:has(.botones) .pais-btn select{width:130px!important}.cabecera:has(.botones) .nav a{padding:10px 8px;font-size:15px}}
+/* Gasolina (México) */
+.gasolina .principal small{font-size:.45em;color:var(--suave)}
+.ga-op.ga-op{grid-template-columns:minmax(0,1fr) auto}
+.ga-lista{list-style:none;margin:16px 0;padding:0}
+.ga-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--linea)}
+.ga-n{font-weight:600;overflow-wrap:anywhere}.ga-lista .primero strong{color:var(--sol)}
+.ga-lista small{color:var(--suave);font-size:13px}.ga-lista a{text-align:right;font-size:14px;padding:4px 0}
+#ga-aviso:empty{display:none}#ga-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
