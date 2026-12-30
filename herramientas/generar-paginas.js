@@ -305,13 +305,22 @@ for (const p of C.zonas.bo.lista) {
   salir({ ruta: 'mx/estados.html', raiz: '../', scripts: [...MEXICO, ...MAPA_MX], llamada: 'Calc.paginaEstadosMx()', cat: 'impuestos', titulo: 'Impuestos por estado en México: mapa de nómina y hospedaje',
     desc: 'Toca tu estado en el mapa de México y mira el impuesto sobre nómina, el de hospedaje y el salario mínimo de la frontera. Compara los 32 estados.',
     extraHead: migasLD([['Inicio', 'mx/'], ['Estados', 'mx/estados.html']]), cuerpo: `<main class="envoltura"><h1>Impuestos por estado</h1>${GUIA_MX.mapa().html}</main>` });
+  /* Secciones especiales con datos que se actualizan solos (rama datos-mx) */
+  const GASOLINA = require('./gasolina-pagina.js')({ esc, tarjetas: ['mx/costo-auto', 'mx/ieps-gasolina', 'mx/credito-auto', 'mx/ganancia-uber'].map(k => tarjetaCalc(C.defs[k], '../')).join('') });
+  salir({ ruta: 'mx/gasolina.html', raiz: '../', scripts: ['paises/mx.js', 'gasolina-ui.js'], llamada: 'Calc.paginaGasolina()', cat: 'hogar', titulo: 'Precio de la gasolina hoy en México: la más barata cerca de ti',
+    desc: 'Mira qué gasolineras de tu ciudad venden más barata la Magna, la Premium y el diésel, y el promedio de cada estado. Precios de la CNE, actualizados cada día.',
+    extraHead: migasLD([['Inicio', 'mx/'], ['Gasolina', 'mx/gasolina.html']]) + faqLD(GASOLINA), cuerpo: GASOLINA.html });
+  const SUPER = require('./super-mx-pagina.js')({ esc });
+  salir({ ruta: 'mx/super.html', raiz: '../', scripts: ['paises/mx.js', 'changuito-ui.js'], llamada: "Calc.paginaChanguito('mx')", cat: 'hogar', titulo: 'Comparador de súper en México: dónde cuesta menos tu lista',
+    desc: 'Arma tu lista y compara el total en Walmart, Soriana, Chedraui, Bodega Aurrera, La Comer, H-E-B y más, en 32 ciudades y zonas. Con precios de Profeco.',
+    extraHead: migasLD([['Inicio', 'mx/'], ['Comparador de súper', 'mx/super.html']]) + faqLD(SUPER), cuerpo: SUPER.html });
   C._paisPagina = 'mx';
   const grupos = Object.keys(C.CATEGORIAS).map(c => { const ds = defsMX.filter(d => d.cat === c); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');
   const bienvenida = C.bienvenida();
   salir({ ruta: 'mx/index.html', raiz: '../', scripts: [...MEXICO, ...MAPA_MX, ...GENERALES], llamada: "Calc.fijarPais('mx'); Calc.portada()", atributos: ' data-raiz="../"', titulo: `${defsMX.length} calculadoras de México: sueldo, ISR, IMSS, pensión y crédito`,
     desc: `${defsMX.length} calculadoras gratis para México: sueldo neto, aguinaldo, finiquito, ISR, RESICO, IVA, IMSS, Modalidad 40, Afore, Cetes, Infonavit, RFC y CURP. Con cifras de 2027 y su fuente.`,
     extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta México', url: BASE + 'mx/', inLanguage: 'es-MX' }),
-    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="estados.html">Impuestos por estado: nómina, hospedaje y salario mínimo de la frontera</a></p><div class="grupos">${grupos}</div></div></section></main>` });
+    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="gasolina.html">Gasolina más barata cerca de ti</a></p><p><a href="super.html">Comparador de supermercados</a></p><p><a href="estados.html">Impuestos por estado: nómina, hospedaje y salario mínimo de la frontera</a></p><div class="grupos">${grupos}</div></div></section></main>` });
   salir({ ruta: 'mx/perfil.html', raiz: '../', scripts: [...MEXICO, ...GENERALES], llamada: "Calc.fijarPais('mx'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Mi perfil', desc: 'Arma tu tablero con las calculadoras que te sirven en México y tus próximos vencimientos.', cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>' });
 }
 

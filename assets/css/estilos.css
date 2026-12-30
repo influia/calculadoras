@@ -415,3 +415,12 @@ html:has(.botones){scroll-padding-top:96px}
 #gs-panel{scroll-margin-top:110px}
 .lz-fechas{justify-content:space-between}.especial #lz-panel>.ch-panel{margin-bottom:28px}.lz-datos dd small{font-size:16px}#gs-otra{margin-top:31px}
 @media(max-width:480px){#gs-otra{margin-top:0}}
+
+/* Gasolina (México) */
+.gasolina .principal small{font-size:.45em;color:var(--suave)}
+.ga-op.ga-op{grid-template-columns:minmax(0,1fr) auto}
+.ga-lista{list-style:none;margin:16px 0;padding:0}
+.ga-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--linea)}
+.ga-n{font-weight:600;overflow-wrap:anywhere}.ga-lista .primero strong{color:var(--sol)}
+.ga-lista small{color:var(--suave);font-size:13px}.ga-lista a{text-align:right;font-size:14px;padding:4px 0}
+#ga-aviso:empty{display:none}#ga-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
