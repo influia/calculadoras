@@ -1,0 +1,41 @@
+# Resume los precios de DACO para pr/gasolina.html.
+# El resultado va a la rama "datos-pr", con un solo commit que se pisa: main no se toca.
+name: Precios de Puerto Rico
+on:
+  schedule:
+    - cron: '41 12,16,22 * * *'  # 8:41 a. m., 12:41 y 6:41 p. m. en Puerto Rico
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/gasolina-pr.py, .github/workflows/puertorico.yml]
+permissions:
+  contents: write
+concurrency: puertorico
+jobs:
+  gasolina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-pr; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Si algo falla, no se publica nada y quedan los precios anteriores
+      - name: Gasolina
+        run: |
+          bajar() { curl -fsSL --compressed --retry 4 --retry-all-errors --retry-delay 15 --max-time 120 -A 'Mozilla/5.0 (compatible; todacuenta)' -o "/tmp/bajado/$1" "$2"; }
+          bajar recursos.html https://www.daco.pr.gov/recursos
+          bajar mensual.xlsx 'https://docs.pr.gov/files/DACO/Gasolina/Precios%20Promedio%20Mensual%20al%20Consumidor/Precios-Promedios-de-Gasolina-y-Diesell.xlsx'
+          python3 herramientas/gasolina-pr.py /tmp/bajado/recursos.html /tmp/bajado/mensual.xlsx /tmp/datos /tmp/antes
+      - name: Publicar en la rama datos-pr
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          echo 'Resumen para https://todacuenta.com/pr/gasolina.html. Fuente: Departamento de Asuntos del Consumidor (DACO) de Puerto Rico, https://www.daco.pr.gov/recursos. Lo genera .github/workflows/puertorico.yml en main.' > LEEME.md
+          git init -q -b datos-pr
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Puerto Rico, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-pr
+        env:
+          TOKEN: ${{ github.token }}

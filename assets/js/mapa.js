@@ -30,6 +30,7 @@
     hn: { mapa: () => window.MapaHN, titulo: 'Mapa de la República de Honduras. Elegí un departamento.', rotulo: p => ({ 'francisco-morazan': 'Fco. Morazán', 'islas-de-la-bahia': 'Islas de la Bahía', 'santa-barbara': 'Sta. Bárbara' })[p.id] || p.nombre, chicos: ['ocotepeque', 'intibuca', 'cortes', 'valle', 'la-paz'], ajuste: { lempira: [0, 0], 'santa-barbara': [0, 0], atlantida: [0, 2] } },
     ec: { mapa: () => window.MapaEC, titulo: 'Mapa de la República del Ecuador, con Galápagos en un recuadro. Elige una provincia.', rotulo: p => ({ 'santo-domingo': 'Sto. Domingo', 'morona-santiago': 'Morona S.', 'zamora-chinchipe': 'Zamora Ch.' })[p.id] || p.nombre, chicos: ['bolivar', 'tungurahua', 'canar', 'santa-elena', 'santo-domingo', 'los-rios', 'imbabura', 'carchi', 'cotopaxi', 'chimborazo', 'el-oro', 'napo'], ajuste: {} },
     pa: { mapa: () => window.MapaPA, titulo: 'Mapa de Panamá. Elige una provincia o comarca.', chicos: ['herrera', 'embera'], ajuste: {} },
+    pr: { mapa: () => window.MapaPR, titulo: 'Mapa de los 78 municipios de Puerto Rico. Elige uno.', cerca: 130, chicos: ['santa-isabel', 'catano', 'morovis', 'florida', 'jayuya', 'aibonito', 'san-lorenzo', 'vega-alta', 'maricao', 'rincon', 'guaynabo', 'canovanas', 'corozal', 'arroyo', 'barranquitas', 'juncos', 'sabana-grande', 'comerio', 'maunabo', 'juana-diaz', 'loiza', 'naranjito', 'hormigueros', 'vega-baja', 'villalba', 'toa-baja', 'san-german', 'rio-grande', 'lajas', 'san-sebastian', 'aguada', 'adjuntas', 'aguas-buenas', 'ceiba', 'ciales', 'guanica', 'naguabo', 'guayanilla', 'anasco', 'trujillo-alto', 'isabela', 'las-marias', 'quebradillas', 'lares', 'luquillo', 'penuelas', 'las-piedras', 'patillas', 'barceloneta', 'gurabo', 'carolina', 'hatillo', 'yabucoa', 'cidra', 'moca', 'toa-alta', 'camuy', 'dorado', 'salinas'], ajuste: { bayamon: [-2, 12], 'san-juan': [2, -8] } },
     br: { mapa: () => window.MapaBR, titulo: 'Mapa do Brasil. Escolha um estado.', rotulo: p => p.uf, ajuste: { acre: [6, 4], amapa: [0, 4], 'espirito-santo': [16, 4], 'rio-de-janeiro': [14, 12], alagoas: [18, 4], sergipe: [18, 10], pernambuco: [30, 4], paraiba: [24, 4], 'rio-grande-do-norte': [14, 0], goias: [-4, 14], 'distrito-federal': [0, 0], 'santa-catarina': [8, 4], maranhao: [0, 0] } }
   };
   const CORTO = { 'buenos-aires': 'Buenos Aires', 'santiago-del-estero': 'Sgo. del Estero', 'tierra-del-fuego': 'T. del Fuego' };
@@ -134,7 +135,7 @@
     }
     function encuadre(id) {
       const b = M.p[id].b, prop = TODO[2] / TODO[3];
-      let alto = Math.max(b[3] * 1.5, b[2] * 1.4 / prop, 250);
+      let alto = Math.max(b[3] * 1.5, b[2] * 1.4 / prop, PAISES[pais].cerca || 250);
       alto = Math.min(alto, TODO[3]);
       const ancho = alto * prop, cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
       const lim = (v, min, max) => Math.max(min, Math.min(max, v));

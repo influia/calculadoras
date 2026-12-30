@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 'hn', 'sv', 'cu', 've', 'ni']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 'hn', 'sv', 'cu', 've', 'ni', 'pr']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -49,6 +49,9 @@
     { id: 'sv', nombre: 'El Salvador', moneda: 'USD', locale: 'es-SV', activo: true, idioma: 'sv', inicio: 'sv/index.html', zonas: { url: 'sv/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
       { url: 'sv/donde-rinde-mas.html', titulo: 'Qué banco paga más por tu dinero', texto: 'Depósitos a plazo y cuentas de ahorro: cuánto ganas en cada banco con tu monto.', boton: 'Tu dinero', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' },
       { url: 'sv/que-banco-cobra-menos.html', titulo: 'Qué banco cobra menos', texto: 'Préstamos y tarjetas: hasta cuánto te puede cobrar cada banco, con las tasas de cada mes.', boton: 'Préstamos', color: 'azul', dibujo: 'assets/img/br-juros.webp', icono: 'assets/img/br-juros-boton.webp' }] },
+    { id: 'pr', nombre: 'Puerto Rico', moneda: 'USD', locale: 'es-PR', activo: true, idioma: 'pr', inicio: 'pr/index.html', zonas: { url: 'pr/municipios.html', nombre: 'Municipios', adjetivo: 'municipales', enMapa: true }, secciones: [
+      { url: 'pr/gasolina.html', titulo: 'La gasolina, marca por marca', texto: 'Cuánto cobra hoy cada marca y cuánto te ahorras por tanque y por año.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/pr-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'pr/luz.html', titulo: 'Tu factura de la luz', texto: 'Qué pagas por cada kilovatio y si te convienen las placas solares.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/pr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
     { id: 'cu', nombre: 'Cuba', moneda: 'CUP', locale: 'es-CU', activo: true, idioma: 'cu', inicio: 'cu/index.html', zonas: { url: 'cu/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'cu/dolar.html', titulo: 'Dólar en Cuba: calle, CADECA y bancos', texto: 'Cada precio del dólar y del euro, dónde te conviene cambiar y cómo viene la tasa oficial.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/cu-dolar.webp', icono: 'assets/img/cu-dolar-boton.webp' },
       { url: 'cu/aduana.html', titulo: '¿Cuánto pago en la Aduana?', texto: 'Arma la lista de tu maleta o tu paquete y mira cuánto se paga, en pesos y en dólares reales.', boton: 'Aduana', color: 'azul', dibujo: 'assets/img/cu-aduana.webp', icono: 'assets/img/cu-aduana-boton.webp' }] },
@@ -184,7 +187,7 @@
       if (typeof s === 'number') return s;
       s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|C(?=\d)|Bs\.?|B\/\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d)|Q\.?(?=\d)|L\.?(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe', 'pa', 'do', 'gt', 'hn', 'sv', 'cu', 'ni'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'pa', 'do', 'gt', 'hn', 'sv', 'cu', 'ni', 'pr'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
