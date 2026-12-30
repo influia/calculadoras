@@ -10,7 +10,7 @@ const faq = [
   ['¿Cobran por aparecer en la lista?', 'No. Ninguna entidad nos paga por aparecer ni por estar más arriba. El orden sale de la cuenta.']
 ];
 module.exports = ({ esc, tarjetas }) => ({ faq, html: `<main class="envoltura changuito rinde">
-<section class="calc-cab ch-cab"><img src="../assets/img/rinde.webp" alt="Una calculadora riega una planta que da monedas de oro" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Dónde rinde más</div><h1>Dónde rinde más tu plata</h1><p>Escribe cuánto tienes y por cuánto tiempo, y mira qué banco paga más en CDT y en cuentas de ahorros.</p><p class="sello" id="ri-fecha" role="status">Buscando las tasas…</p></section>
+<section class="calc-cab ch-cab"><img src="../assets/img/rinde.webp" alt="Una calculadora riega una planta que da monedas de oro" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Dónde rinde más</div><h1>Dónde rinde más tu plata</h1><p>Escribe cuánto tienes y por cuánto tiempo, y mira qué banco paga más en CDT y en cuentas de ahorros.</p><p class="sello" id="ri-fecha" role="status">Buscando las tasas… puede tardar unos segundos</p></section>
 <div class="ch-panel" id="ri-panel" hidden>
 <section class="escenario" aria-label="Tu dinero">
 <div class="campo"><label for="ri-monto">Cuánto dinero tienes</label><input id="ri-monto" type="text" inputmode="numeric" autocomplete="off"></div>
