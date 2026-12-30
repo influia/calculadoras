@@ -1,0 +1,51 @@
+# Resume los precios de la Secretaría de Energía para hn/combustibles.html (cada semana) y los del OBSAN-UNAH para hn/feria-o-super.html (cuando publica).
+# El resultado va a la rama "datos-hn", con un solo commit que se pisa: main no se toca.
+name: Precios de Honduras
+on:
+  schedule:
+    - cron: '17 3,15,21 * * *'  # 21:17, 9:17 y 15:17 de Honduras. Los precios de los combustibles cambian el lunes
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/combustibles-hn.py, herramientas/canasta-hn.py, .github/workflows/honduras.yml]
+permissions:
+  contents: write
+concurrency: honduras
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-hn; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          sudo apt-get update -q && sudo apt-get install -yq poppler-utils tesseract-ocr python3-pil
+      # Cada sección sale por su lado: si una fuente falla, quedan sus precios anteriores y la otra se actualiza igual
+      - name: Combustibles
+        run: |
+          if /usr/bin/python3 -I herramientas/combustibles-hn.py /tmp/bajado/sen /tmp/datos/combustibles.json /tmp/antes/combustibles.json; then exit 0; fi
+          echo '::warning::Los combustibles no se pudieron actualizar'
+          echo combustibles >> /tmp/fallas
+          if [ -f /tmp/antes/combustibles.json ] && [ ! -s /tmp/datos/combustibles.json ]; then cp /tmp/antes/combustibles.json /tmp/datos/; fi
+      - name: Feria, mercado y supermercado
+        run: |
+          if /usr/bin/python3 -I herramientas/canasta-hn.py /tmp/bajado/obsan /tmp/datos/canasta.json /tmp/antes/canasta.json; then exit 0; fi
+          echo '::warning::Los precios de feria, mercado y súper no se pudieron actualizar'
+          echo canasta >> /tmp/fallas
+          if [ -f /tmp/antes/canasta.json ]; then cp /tmp/antes/canasta.json /tmp/datos/; fi
+      - name: Publicar en la rama datos-hn
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          [ -n "$(ls)" ]
+          echo 'Resumen para https://todacuenta.com/hn/combustibles.html y https://todacuenta.com/hn/feria-o-super.html. Fuentes: Secretaría de Energía de Honduras (combustibles) y OBSAN-UNAH, con valores de la Secretaría de Desarrollo Económico (alimentos). Lo genera .github/workflows/honduras.yml en main.' > LEEME.md
+          git init -q -b datos-hn
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Honduras, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-hn
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi

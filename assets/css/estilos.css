@@ -184,13 +184,14 @@ button.sec:hover{background:var(--sup2)}
 /* México es más ancho: letra mayor, y los estados chicos muestran su nombre solo al acercarse */
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-co .rot{font-size:calc(16px*var(--esc,1))}.mapa-co .rot.chico{font-size:calc(11px*var(--esc,1))}
-.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-pa .rot,.mapa-do .rot,.mapa-gt .rot,.mapa-sv .rot{font-size:calc(16px*var(--esc,1))}
+.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-pa .rot,.mapa-do .rot,.mapa-gt .rot,.mapa-sv .rot,.mapa-cu .rot{font-size:calc(16px*var(--esc,1))}
 .mapa-pr .rot{font-size:calc(12px*var(--esc,1))}
 @media(max-width:700px){.mapa-pr .rot{font-size:calc(20px*var(--esc,1))}}
 /* Puerto Rico es muy ancho: el mapa va arriba, a todo lo que da la página */
-.dos.mapa-ancho{grid-template-columns:minmax(0,1fr)}.mapa-ancho .mapa-caja{position:relative;top:0}
+.dos.mapa-ancho{grid-template-columns:minmax(0,1fr)}.mapa-ancho button.volver{background:var(--bg)}.mapa-ancho .mapa-caja{position:relative;top:0}
 #pl-aparatos li{grid-template-columns:minmax(0,300px) minmax(0,1fr) auto}@media(max-width:560px){#pl-aparatos li{grid-template-columns:minmax(0,190px) minmax(0,1fr) auto}}
-.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-pa:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-gt:not(.cerca) .rot.chico:not(.sube),.mapa-sv:not(.cerca) .rot.chico:not(.sube),.mapa-pr:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-pr:not(.cerca) .rot.chico:not(.sube),.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-pa:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-gt:not(.cerca) .rot.chico:not(.sube),.mapa-hn:not(.cerca) .rot.chico:not(.sube),.mapa-sv:not(.cerca) .rot.chico:not(.sube),.mapa-cu:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-hn .rot{font-size:calc(20px*var(--esc,1))}
 .mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
 .mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}
@@ -408,7 +409,7 @@ html:has(.botones){scroll-padding-top:96px}
 #ga-aviso:empty{display:none}#ga-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
 /* Feria o súper (Chile) */
 .fe-titular{font-size:19px;line-height:1.5;margin:4px 0 20px;max-width:62ch}
-#fe-grupos [aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
+#fe-grupos [aria-pressed=true],#ca-grupos [aria-pressed=true],#ca-grafico .chips button[aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
 .fe-lista li{align-items:center}.fe-lista small{display:inline;font-weight:400}
 .fe-precios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--suave)}.fe-precios b{font-weight:600}
 .fe-precios .gana{color:var(--ink)}.fe-precios .gana b{color:var(--sol);font-weight:800}
@@ -417,6 +418,7 @@ html:has(.botones){scroll-padding-top:96px}
 .fe-lugar li,.fe-cambios li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)}
 .fe-lugar small,.fe-cambios small{color:var(--suave)}.fe-lugar li>:last-child{white-space:nowrap}.fe-cambios li>:last-child{text-align:right}
 .guia .fe-cambios ul{padding:0}.guia .fe-cambios li{margin:0}#fe-atajo{margin-bottom:14px}
+.hn-leyenda{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 10px}.hn-leyenda span{display:flex;align-items:center;gap:8px}.hn-leyenda i{width:14px;height:4px;border-radius:2px}
 .fe-cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 40px}
 /* Dónde rinde más (Colombia) y dólar por país */
 .ri-lista .ch-b{margin:4px 0}.ri-lista .tuyo{background:var(--sup2);margin:0 -10px;padding:12px 10px;border-radius:8px}

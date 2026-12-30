@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Puerto Rico, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Honduras, Venezuela, Costa Rica, El Salvador, Puerto Rico, Nicaragua, Cuba, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -164,6 +164,22 @@ En enero: salario mínimo (`D.minimo`, mueve la deducción del ISR y el tope de 
 
 `gt/gasolina.html` y `gt/mercado.html` usan precios que `.github/workflows/guatemala.yml` resume de lunes a sábado en la rama `datos-gt` con `herramientas/precios-gt.py`, que lee los PDF del Ministerio de Energía y Minas (lunes) y del MAGA (cada mes) con `pdftotext`. Algunas semanas el PDF de referencia por municipio es una imagen: queda el anterior. En pantalla: `gt-gasolina-ui.js` y `gt-mercado-ui.js`; textos fijos en `herramientas/gasolina-gt-pagina.js` y `mercado-gt-pagina.js`.
 
+### Honduras
+
+Datos y cuentas compartidas en `assets/js/paises/hn.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `hn-trabajo.js`, `hn-ihss.js`, `hn-impuestos.js`, `hn-negocios.js`, `hn-finanzas.js` y `hn-vida.js`; los datos de los departamentos, en `hn-departamentos.js`. Guías: `herramientas/guias-honduras.js`; páginas: `herramientas/honduras.js`. Portada propia (`hn/index.html`) y un solo mapa. Los textos van de "vos" y los montos como `L 1,234.50`. El dólar se escribe a mano.
+
+En enero: tabla del ISR (`D.isr`), techo del IHSS y piso del RAP (`D.techo`), Fosede, salarios mínimos (podían ajustarse por la inflación de diciembre). Cada trimestre: luz (`D.luz`; faltaba aprobar la tarifa de 2027, `D.luzNueva`). Cada semana: combustibles de las calculadoras (`D.galon`). Cada mes: tasas, inflación, dólar y canasta. En mayo: bono educativo. En julio: matrícula.
+
+`hn/combustibles.html` y `hn/feria-o-super.html` usan precios que `.github/workflows/honduras.yml` resume tres veces por día en la rama `datos-hn`. `herramientas/combustibles-hn.py` lee los PDF por municipio de la Secretaría de Energía, que salen con atraso, y la imagen semanal con Tegucigalpa y San Pedro Sula (con `tesseract`): cada precio leído se comprueba con el de la semana anterior más el cambio que trae la misma imagen, y si no cierra se descarta. Si la Secretaría cambia el diseño de la imagen, hay que ajustar las posiciones en `leer_imagen`. Mientras no sale el PDF de la semana, la página estima el precio de cada municipio y lo dice. `herramientas/canasta-hn.py` lee los monitoreos del OBSAN-UNAH. En pantalla: `hn-combustibles-ui.js` y `hn-feria-ui.js`; textos fijos en `herramientas/combustibles-hn-pagina.js` y `feria-hn-pagina.js`.
+
+### Venezuela
+
+Datos y cuentas compartidas en `assets/js/paises/ve.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ve-trabajo.js`, `ve-ivss.js`, `ve-impuestos.js`, `ve-negocios.js`, `ve-finanzas.js`, `ve-vida.js` y `ve-estados.js`, que también tiene los datos de los estados. Guías: `herramientas/guias-venezuela.js`; páginas: `herramientas/venezuela.js`. Portada propia (`ve/index.html`) y un solo mapa. Los textos van de "tú" y los montos como `Bs. 1.234,56`. Los campos con `vivo: 'oficial'` o `'paralelo'` arrancan con el dólar del día (ve.dolarapi.com).
+
+Secciones: `ve/dolar.html` (`dolar-pais-ui.js`; textos en `herramientas/dolar-ve-pagina.js`) consulta DolarApi desde el navegador, que pide citar la fuente y no consultar más de una vez cada tres horas: por eso guarda una copia. `ve/inflacion.html` (`ve-inflacion-ui.js`, `herramientas/inflacion-ve-pagina.js`) usa datos cargados a mano.
+
+Cada mes: índice de precios (`D.inpc`), dólar al cierre (`D.cierre`), tasas del BCV, canasta, bonos y pasaje. En enero: feriados bancarios. En marzo: unidad tributaria e ISLR.
+
 ### Costa Rica
 
 Datos y cuentas compartidas en `assets/js/paises/cr.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cr-trabajo.js`, `cr-caja.js`, `cr-impuestos.js`, `cr-negocios.js`, `cr-finanzas.js`, `cr-vida.js` y `cr-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-costarica.js`; páginas: `herramientas/costarica.js`. Portada propia (`cr/index.html`) y un solo mapa. Los textos van de "vos". El país usa el formato `es-CO` a propósito: `es-CR` separa los miles con espacio, y la prensa y los bancos usan punto. El dólar se escribe a mano.
@@ -187,6 +203,26 @@ Datos y cuentas compartidas en `assets/js/paises/pr.js` (`D` y `F`, con sus fuen
 Secciones especiales: `pr/gasolina.html` (`pr-gasolina-ui.js`) y `pr/luz.html` (`pr-luz-ui.js`, con las tarifas de `D.luz`), con texto fijo en `herramientas/puertorico-paginas.js`. Los precios de la gasolina son de DACO: los baja `.github/workflows/puertorico.yml` tres veces por día, los resume `herramientas/gasolina-pr.py` y quedan en la rama `datos-pr`. Si esa rama no responde, la página usa `D.gasolina`, que también usan las calculadoras y se cambia a mano.
 
 Cada enero: tope y aumento del Seguro Social, Medicare (`D.parteB`), peajes, tasas del crédito por trabajo (boletín de Hacienda, sale en febrero), feriados. Cada tres meses (1 de enero, abril, julio y octubre): factores de la luz (`D.luz.factores` y `D.luz.historia`). En julio: tarifa base de la luz, agua y tasas del CRIM. Cada mes: inflación y tasas de interés. Fuera por no poder confirmarse: costo de la licencia de conducir, PAN, pensión alimentaria y tasas de depósitos por banco.
+
+### Nicaragua
+
+Datos y cuentas compartidas en `assets/js/paises/ni.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ni-trabajo.js`, `ni-inss.js`, `ni-impuestos.js`, `ni-negocios.js`, `ni-finanzas.js`, `ni-vida.js` y `ni-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-nicaragua.js`; páginas: `herramientas/nicaragua.js`. Portada propia (`ni/index.html`) y un solo mapa. Los textos van de "vos" y los montos, `C$1,234.50`.
+
+Sección `ni/canasta.html`: programa en `ni-canasta-ui.js`, textos en `herramientas/canasta-ni-pagina.js`. Las planillas del INIDE las lee `herramientas/canasta-ni.py` dos veces por semana (`.github/workflows/nicaragua.yml`) y el resultado queda en la rama `datos-ni`.
+
+Sección `ni/luz.html`: programa en `ni-luz-ui.js`, textos en `luz-ni-pagina.js`. La tarifa se carga a mano en `D.luz`, con los pliegos que el INE publica cada mes (en 2026 no cambió). Control: 100 kWh en Managua tienen que dar lo mismo que la fila de luz de la canasta del INIDE por 100.
+
+En enero: tarifa de luz, timbres, zona franca y sticker de rodamiento. En marzo: salarios mínimos. Cada mes: inflación, canasta (`D.canasta`), combustibles, gas y tasas.
+
+### Cuba
+
+Datos y cuentas compartidas en `assets/js/paises/cu.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cu-trabajo.js`, `cu-pension.js`, `cu-impuestos.js`, `cu-negocios.js`, `cu-dinero.js`, `cu-vida.js` y `cu-provincias.js`, que también tiene los datos de las 15 provincias y la Isla de la Juventud. Guías: `herramientas/guias-cuba.js`; páginas: `herramientas/cuba.js`. Portada propia (`cu/index.html`) y un solo mapa. Los textos van de "tú". Los montos se escriben "1,234.50 CUP", sin signo, porque en Cuba "$" también se usa para el dólar.
+
+Secciones especiales: `cu/dolar.html` (`cu-dolar-ui.js`) y `cu/aduana.html` (`cu-aduana-ui.js`, con las reglas y los valores en `cu-aduana.js`). El texto fijo de las dos está en `herramientas/secciones-cu-paginas.js`.
+
+Los sitios oficiales cubanos (.gob.cu) no se pudieron consultar, así que casi todo sale de prensa y guías que citan la norma. Los precios del dólar se cargan a mano en `D.cambio` y `D.cambioDia`, y la historia de la tasa oficial en `SERIE` (`cu-dolar-ui.js`). La tasa de elTOQUE se cita con su fecha: sus condiciones no permiten copiar la serie ni tomarla en forma automática. La página avisa sola cuando los precios tienen más de diez días.
+
+Cada semana, si se puede: dólar y euro. Cada mes: inflación y el último valor de la tasa oficial. En enero de 2027, cuando la Gaceta publique la ley: tramos del impuesto sobre salarios (`D.renta[2027]`), cuotas del régimen simplificado e IVA. Fuera por no poder confirmarse: recargo de horas extra, pensión mínima, tarifas de ómnibus, escala anual de 2026 y montos de multas.
 
 ### Bolivia
 
