@@ -184,8 +184,8 @@ button.sec:hover{background:var(--sup2)}
 /* México es más ancho: letra mayor, y los estados chicos muestran su nombre solo al acercarse */
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-co .rot{font-size:calc(16px*var(--esc,1))}.mapa-co .rot.chico{font-size:calc(11px*var(--esc,1))}
-.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-do .rot{font-size:calc(16px*var(--esc,1))}
-.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-pa .rot,.mapa-do .rot,.mapa-gt .rot,.mapa-sv .rot{font-size:calc(16px*var(--esc,1))}
+.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-pa:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-gt:not(.cerca) .rot.chico:not(.sube),.mapa-sv:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
 .mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
 .mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}
@@ -418,3 +418,4 @@ html:has(.botones){scroll-padding-top:96px}
 #dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .dolar .ch-cab img{margin-bottom:0}
 .co-flex h2{margin:0 0 6px;font-size:20px}.co-flex p{margin:0}
+.al-claves{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px}.al-claves i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}

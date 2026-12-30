@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'do', 'cr', 'ni']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 'sv', 'ni']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -24,19 +24,38 @@
     { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true }, secciones: [
       { url: 'cl/bencina.html', titulo: 'Bencina más barata cerca de ti', texto: 'Qué estaciones de tu comuna cobran menos la 93, la 95, la 97, el diésel y la parafina.', boton: 'Bencina', color: 'verde', dibujo: 'assets/img/cl-bencina.webp', icono: 'assets/img/cl-bencina-boton.webp' },
       { url: 'cl/feria-o-super.html', titulo: '¿Feria o supermercado?', texto: 'Compara tu compra en la feria, el súper, la carnicería y la panadería de tu región, con precios de cada semana.', boton: 'Feria', color: 'sol', dibujo: 'assets/img/feria.webp', icono: 'assets/img/feria-boton.webp' }] },
-    { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: true, idioma: 'pe', inicio: 'pe/index.html', zonas: { url: 'pe/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
-    { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
-    { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: true, idioma: 'py', inicio: 'py/index.html', zonas: { url: 'py/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
-    { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: true, idioma: 'ec', inicio: 'ec/index.html', zonas: { url: 'ec/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true } },
+    { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: true, idioma: 'pe', inicio: 'pe/index.html', zonas: { url: 'pe/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'pe/dolar.html', titulo: 'Dólar hoy en Perú', texto: 'El precio del Banco Central, si te dan un buen cambio y cuánto valía cualquier día.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/pe-dolar.webp', icono: 'assets/img/pe-dolar-boton.webp' },
+      { url: 'pe/inflacion.html', titulo: '¿Tu sueldo le gana a la inflación?', texto: 'Cuánto tendrías que ganar hoy para comprar lo mismo que antes, y la inflación mes a mes.', boton: 'Tu sueldo', color: 'sol', dibujo: 'assets/img/sueldo.webp', icono: 'assets/img/sueldo-boton.webp' }] },
+    { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'uy/dolar.html', titulo: 'Dólar hoy en Uruguay', texto: 'A cuánto compra y vende el BROU, cómo viene, el peso argentino y cuánto valía cualquier día.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/uy-dolar.webp', icono: 'assets/img/uy-dolar-boton.webp' },
+      { url: 'uy/alquileres.html', titulo: 'Alquileres e inflación', texto: 'Cuánto sube tu alquiler según el contrato y cuánto vale hoy la plata de antes.', boton: 'Alquileres', color: 'agua', dibujo: 'assets/img/alquileres.webp', icono: 'assets/img/alquileres-boton.webp' }] },
+    { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: true, idioma: 'py', inicio: 'py/index.html', zonas: { url: 'py/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'py/dolar.html', titulo: 'Qué casa de cambio conviene', texto: 'Dólares, reales, pesos y euros: quién cobra menos y quién paga más ahora.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/py-dolar.webp', icono: 'assets/img/py-dolar-boton.webp' },
+      { url: 'py/combustibles.html', titulo: 'Nafta: qué marca cobra menos', texto: 'El precio de cada emblema, cuánto sale llenar tu tanque y cuánto gastás por mes.', boton: 'Nafta', color: 'azul', dibujo: 'assets/img/py-nafta.webp', icono: 'assets/img/py-nafta-boton.webp' }] },
+    { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: true, idioma: 'ec', inicio: 'ec/index.html', zonas: { url: 'ec/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
+      { url: 'ec/combustibles.html', titulo: 'Cuánto cuesta llenar el tanque', texto: 'Extra, Ecopaís, Súper y diésel: los precios de este mes y cómo cambiaron en el año.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/ec-gasolina.webp', icono: 'assets/img/ec-gasolina-boton.webp' },
+      { url: 'ec/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o cooperativa paga más por una póliza, para tu monto y tu plazo.', boton: 'Tu plata', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' }] },
+    { id: 'pa', nombre: 'Panamá', moneda: 'PAB', locale: 'es-PA', activo: true, idioma: 'pa', inicio: 'pa/index.html', zonas: { url: 'pa/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
+      { url: 'pa/gasolina.html', titulo: 'Precio de la gasolina hoy', texto: 'El máximo de tu zona y qué estaciones suelen cobrar menos la de 91, la de 95 y el diésel.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'pa/super.html', titulo: '¿Qué súper es más barato?', texto: 'Arma tu lista y compara el Rey, Super 99, Xtra y otros, con precios de Acodeco.', boton: 'Súper', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
     { id: 'ni', nombre: 'Nicaragua', moneda: 'NIO', locale: 'en-US', activo: true, idioma: 'ni', inicio: 'ni/index.html', zonas: { url: 'ni/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [] },
     /* locale es-CO: con es-CR los miles salen con espacio, y en Costa Rica los diarios y los bancos usan punto */
     { id: 'cr', nombre: 'Costa Rica', moneda: 'CRC', locale: 'es-CO', activo: true, idioma: 'cr', inicio: 'cr/index.html', zonas: { url: 'cr/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'cr/buses.html', titulo: 'Tarifas de bus', texto: 'Buscá tu ruta y mirá el pasaje, la tarifa de adulto mayor y cuánto gastás por mes, con datos de la Aresep.', boton: 'Buses', color: 'azul', dibujo: 'assets/img/cr-buses.webp', icono: 'assets/img/cr-buses-boton.webp' },
       { url: 'cr/luz.html', titulo: 'Recibo de luz por empresa', texto: 'Cuánto pagás con el ICE, la CNFL y las demás empresas por los mismos kilovatios.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/cr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
+    { id: 'sv', nombre: 'El Salvador', moneda: 'USD', locale: 'es-SV', activo: true, idioma: 'sv', inicio: 'sv/index.html', zonas: { url: 'sv/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'sv/donde-rinde-mas.html', titulo: 'Qué banco paga más por tu dinero', texto: 'Depósitos a plazo y cuentas de ahorro: cuánto ganas en cada banco con tu monto.', boton: 'Tu dinero', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' },
+      { url: 'sv/que-banco-cobra-menos.html', titulo: 'Qué banco cobra menos', texto: 'Préstamos y tarjetas: hasta cuánto te puede cobrar cada banco, con las tasas de cada mes.', boton: 'Préstamos', color: 'azul', dibujo: 'assets/img/br-juros.webp', icono: 'assets/img/br-juros-boton.webp' }] },
     { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
-    { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
+    { id: 'gt', nombre: 'Guatemala', moneda: 'GTQ', locale: 'es-GT', activo: true, idioma: 'gt', inicio: 'gt/index.html', zonas: { url: 'gt/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'gt/gasolina.html', titulo: 'Gasolina más barata esta semana', texto: 'Las gasolineras más baratas de la capital, el precio de tu municipio y el gas propano, con datos del Ministerio de Energía.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/gt-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'gt/mercado.html', titulo: '¿Cuánto cuesta el mercado en tu departamento?', texto: 'Arma tu lista y compara cuánto cuesta en los 22 departamentos, con los precios del MAGA.', boton: 'Mercado', color: 'sol', dibujo: 'assets/img/gt-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
+    { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' }, secciones: [
+      { url: 'bo/dolar.html', titulo: 'Dólar hoy en Bolivia', texto: 'El oficial y el paralelo, cuál te conviene, y cómo cambió desde los Bs 6,96.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/bo-dolar.webp', icono: 'assets/img/bo-dolar-boton.webp' },
+      { url: 'bo/combustibles.html', titulo: 'Cuánto cuesta llenar el tanque', texto: 'Gasolina y diésel: los precios de hoy, tu gasto por mes y cada cambio del diésel.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/bo-gasolina.webp', icono: 'assets/img/bo-gasolina-boton.webp' }] },
     /* Con portada propia: tiene su idioma y su página de inicio, y no se mezcla con las calculadoras generales */
     { id: 'br', nombre: 'Brasil', moneda: 'BRL', locale: 'pt-BR', activo: true, idioma: 'pt', portada: 'br/index.html', zonas: { url: 'br/estados.html', nombre: 'Estados', adjetivo: 'estaduais' }, secciones: [
       { url: 'br/juros-dos-bancos.html', titulo: 'Qual banco cobra menos juros', texto: 'Empréstimo pessoal, consignado, carro, imóvel e cartão: quanto cada banco cobra hoje.', boton: 'Juros', color: 'violeta', dibujo: 'assets/img/br-juros.webp', icono: 'assets/img/br-juros-boton.webp' },
@@ -140,17 +159,18 @@
       const dec = Math.abs(n) >= 100000 || p.moneda === 'PYG' ? 0 : 2; // el guaraní no usa centavos
       if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       if (p.id === 'cr') return (n < -0.004 ? '-₡' : '₡') + Math.abs(n).toLocaleString('es-CO', Math.abs(n) >= 1000 || Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (p.id === 'gt') return (n < -0.004 ? '-Q' : 'Q') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); // con es-GT queda "Q 1,234.50"
       if (p.id === 'ni') return (n < -0.004 ? '-C$' : 'C$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
       if (p.id === 'co') return (n < -0.004 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 });
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, República Dominicana y Nicaragua es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, Panamá, República Dominicana, Guatemala, El Salvador y Nicaragua es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|C(?=\d)|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|C(?=\d)|Bs\.?|B\/\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d)|Q\.?(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe', 'do', 'ni'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'pa', 'do', 'gt', 'sv', 'ni'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
