@@ -33,7 +33,9 @@
       { url: 'pa/super.html', titulo: '¿Qué súper es más barato?', texto: 'Arma tu lista y compara el Rey, Super 99, Xtra y otros, con precios de Acodeco.', boton: 'Súper', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' }] },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
     /* Con portada propia: tiene su idioma y su página de inicio, y no se mezcla con las calculadoras generales */
-    { id: 'br', nombre: 'Brasil', moneda: 'BRL', locale: 'pt-BR', activo: true, idioma: 'pt', portada: 'br/index.html', zonas: { url: 'br/estados.html', nombre: 'Estados', adjetivo: 'estaduais' } }
+    { id: 'br', nombre: 'Brasil', moneda: 'BRL', locale: 'pt-BR', activo: true, idioma: 'pt', portada: 'br/index.html', zonas: { url: 'br/estados.html', nombre: 'Estados', adjetivo: 'estaduais' }, secciones: [
+      { url: 'br/juros-dos-bancos.html', titulo: 'Qual banco cobra menos juros', texto: 'Empréstimo pessoal, consignado, carro, imóvel e cartão: quanto cada banco cobra hoje.', boton: 'Juros', color: 'violeta', dibujo: 'assets/img/br-juros.webp', icono: 'assets/img/br-juros-boton.webp' },
+      { url: 'br/combustivel.html', titulo: 'Posto mais barato da cidade', texto: 'Gasolina, etanol, diesel e botijão de gás: onde custam menos e qual compensa.', boton: 'Combustível', color: 'azul', dibujo: 'assets/img/br-combustivel.webp', icono: 'assets/img/br-combustivel-boton.webp' }] }
   ];
 
   const CATEGORIAS = {

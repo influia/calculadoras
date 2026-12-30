@@ -417,3 +417,4 @@ html:has(.botones){scroll-padding-top:96px}
 .ri-lista .ch-b{margin:4px 0}.ri-lista .tuyo{background:var(--sup2);margin:0 -10px;padding:12px 10px;border-radius:8px}
 #dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .dolar .ch-cab img{margin-bottom:0}
+.co-flex h2{margin:0 0 6px;font-size:20px}.co-flex p{margin:0}
