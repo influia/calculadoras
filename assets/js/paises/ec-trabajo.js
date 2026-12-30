@@ -233,11 +233,11 @@
   });
 
   T({
-    id: 'permiso-lactancia', prioridad: 22, titulo: 'Permiso de lactancia', corto: 'Dos horas por día hasta los 12 meses.',
+    id: 'permiso-lactancia', prioridad: 22, titulo: 'Permiso de lactancia', corto: 'Dos horas por día durante 15 meses.',
     desc: 'Calcula hasta cuándo tienes las dos horas de lactancia y cuántas horas suman en total.',
-    fuentes: [F.licencias], ayuda: 'Son dos horas por día, pagadas, hasta que el bebé cumple 12 meses. Empiezan cuando termina la licencia de maternidad.',
+    fuentes: [{ t: 'Primicias: maternidad y lactancia en la Ley de Cuidado Humano', url: 'https://primicias.ec/noticias/economia/maternidad-lactancia-ley-cuidado-humano' }], ayuda: 'Son dos horas por día, pagadas, durante 15 meses desde que termina la licencia de maternidad. Hasta 2023 eran hasta los 12 meses del bebé, y algunas páginas todavía lo dicen así.',
     campos: [dt('a', 'Nacimiento del bebé', '2027-02-01'), num('d', 'Días que trabajas por semana', 5, 'días'), num('k', 'Días de licencia de maternidad', 84, 'días')],
-    calcular(v) { const a = parse(v.a); if (!a) return error('Escribe la fecha.'); const f = new Date(a.getFullYear() + 1, a.getMonth(), a.getDate()), w = pos(dias(mas(a, pos(v.k)), f)) / 7, h = w * Math.min(7, pos(v.d)) * 2; return salida('Termina el', fecha(f), [['Semanas de permiso', w, 'num'], ['Horas en total', Math.round(h), 'num'], ['Equivale a jornadas de 8 horas', Math.round(h / 8), 'num']], `Tienes dos horas por día hasta el <strong>${fecha(f)}</strong>.`, { f: 'texto' }); },
+    calcular(v) { const a = parse(v.a); if (!a) return error('Escribe la fecha.'); const i = mas(a, pos(v.k)), f = new Date(i.getFullYear(), i.getMonth() + 15, i.getDate()), w = pos(dias(i, f)) / 7, h = w * Math.min(7, pos(v.d)) * 2; return salida('Termina el', fecha(f), [['Semanas de permiso', w, 'num'], ['Horas en total', Math.round(h), 'num'], ['Equivale a jornadas de 8 horas', Math.round(h / 8), 'num']], `Tienes dos horas por día hasta el <strong>${fecha(f)}</strong>.`, { f: 'texto' }); },
     claves: [/lactancia/]
   });
 

@@ -35,9 +35,9 @@
   T({
     id: 'entrada-arriendo', prioridad: 11, titulo: 'Cuánto necesitas para entrar a un arriendo', tituloCorto: 'Entrar a un arriendo', corto: 'Primer mes, garantía y mudanza.',
     desc: 'Suma todo lo que hay que pagar para arrendar: primer mes, garantía, corredor y mudanza.',
-    fuentes: [F.inec], ayuda: 'La garantía más común es de uno o dos meses y se devuelve al salir si la vivienda está en orden. Pide un recibo y haz un inventario con fotos. El arriendo de una vivienda para vivir no lleva IVA; el de una oficina o local, sí.',
+    fuentes: [{ t: 'El Comercio: nueva Ley de Inquilinato', url: 'https://www.elcomercio.com/actualidad/nueva-ley-de-inquilinato-vigencia-limites-duenos-inquilinos-2026/' }], ayuda: 'Desde el 21 de diciembre de 2026 la garantía no puede pasar de dos meses de arriendo, y el dueño tiene hasta 15 días para devolverte el saldo al salir. Pide un recibo y haz un inventario con fotos. El arriendo de una vivienda para vivir no lleva IVA; el de una oficina o local, sí.',
     campos: [din('m', 'Arriendo por mes', 300), num('g', 'Garantía, en meses', 2, 'meses'), din('a', 'Alícuota o condominio', 30), din('c', 'Corredor', 0), din('u', 'Mudanza y conexiones', 120)],
-    calcular(v) { if (!(v.m > 0)) return error('Escribe el arriendo.'); const g = v.m * pos(v.g), p = v.m + pos(v.a), t = p + g + pos(v.c) + pos(v.u); return salida('Necesitas al entrar', t, [['Primer mes con alícuota', p], ['Garantía, que se recupera', g], ['Corredor', pos(v.c)], ['Mudanza y conexiones', pos(v.u)], ['Ingreso recomendado', p / 0.3]], [`Ten listos <strong>${$f(t)}</strong>.`, 'Para que no te apriete, el arriendo no debería pasar el 30% de lo que recibe tu hogar.'], { barra: [['Primer mes', p, COR.a], ['Garantía', g, COR.c], ['Corredor', pos(v.c), COR.b], ['Mudanza', pos(v.u), COR.d]] }); },
+    calcular(v) { if (!(v.m > 0)) return error('Escribe el arriendo.'); const g = v.m * pos(v.g), p = v.m + pos(v.a), t = p + g + pos(v.c) + pos(v.u); return salida('Necesitas al entrar', t, [['Primer mes con alícuota', p], ['Garantía, que se recupera', g], ['Corredor', pos(v.c)], ['Mudanza y conexiones', pos(v.u)], ['Ingreso recomendado', p / 0.3]], [`Ten listos <strong>${$f(t)}</strong>.`, pos(v.g) > 2 ? 'Ojo: la ley no permite pedir más de dos meses de garantía.' : '', 'Para que no te apriete, el arriendo no debería pasar el 30% de lo que recibe tu hogar.'], { barra: [['Primer mes', p, COR.a], ['Garantía', g, COR.c], ['Corredor', pos(v.c), COR.b], ['Mudanza', pos(v.u), COR.d]] }); },
     claves: [/arriend|arrendar|alquil/], desdeTexto: conM
   });
 
@@ -156,9 +156,9 @@
   T({
     id: 'licencia-de-conducir', prioridad: 14, titulo: 'Cuánto cuesta la licencia de conducir', tituloCorto: 'Licencia de conducir', corto: 'Sacarla, renovarla o pedir un duplicado.',
     desc: 'Calcula cuánto pagas en la ANT por tu licencia de conducir y suma la escuela, los exámenes y las multas pendientes.',
-    fuentes: [F.ant], ayuda: 'Son los valores del tarifario de la ANT de 2026: 68 dólares la licencia no profesional, 110 la profesional y 26 el duplicado. La escuela de conducción y los exámenes médicos van aparte. Si tienes multas, hay que pagarlas antes.',
-    campos: [op('q', 'Trámite', 'nr', Object.entries(LIC).map(([k, x]) => [k, x[0]])), din('e', 'Escuela de conducción', 0), din('x', 'Exámenes médicos y otros', 0), din('m', 'Multas pendientes', 0)],
-    calcular(v) { const [t, x] = LIC[v.q], s = x + pos(v.e) + pos(v.x) + pos(v.m); return salida('Total', s, [['Pago a la ANT', x], pos(v.e) && ['Escuela', v.e], pos(v.x) && ['Exámenes y otros', v.x], pos(v.m) && ['Multas', v.m]], `${t}: pagas <strong>${$f(x)}</strong> a la ANT.`); },
+    fuentes: [F.ant, { t: 'Vistazo: licencias de conducir 2026', url: 'https://www.vistazo.com/servicios/2026-07-13-licencias-conducir-ecuador-2026-costos-requisitos-paso-paso-renovarla-EA11110664' }], ayuda: 'Son los valores del tarifario de la ANT de 2026: 68 dólares la licencia no profesional, 110 la profesional y 26 el duplicado. Al renovar, quien tiene los 30 puntos y ninguna infracción en cinco años paga la mitad. La escuela de conducción y los exámenes médicos van aparte. Si tienes multas, hay que pagarlas antes.',
+    campos: [op('q', 'Trámite', 'nr', Object.entries(LIC).map(([k, x]) => [k, x[0]])), siNo('b', '¿Cinco años sin infracciones y con 30 puntos?'), din('e', 'Escuela de conducción', 0), din('x', 'Exámenes médicos y otros', 0), din('m', 'Multas pendientes', 0)],
+    calcular(v) { const [t, y] = LIC[v.q], x = v.b === 'si' && 'nr pr'.includes(v.q) ? y / 2 : y, s = x + pos(v.e) + pos(v.x) + pos(v.m); return salida('Total', s, [['Pago a la ANT', x], pos(v.e) && ['Escuela', v.e], pos(v.x) && ['Exámenes y otros', v.x], pos(v.m) && ['Multas', v.m]], `${t}: pagas <strong>${$f(x)}</strong> a la ANT.`); },
     claves: [/licencia.*(conducir|manejar)|sacar.*licencia|renovar.*licencia/]
   });
 

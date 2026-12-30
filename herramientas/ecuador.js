@@ -1,7 +1,7 @@
 /* Páginas de Ecuador (ec/). Tiene portada propia, como México, y suma las calculadoras generales. */
 'use strict';
 const BASE_EC = 'paises/ec.js', PROVS = 'paises/ec-provincias.js';
-const ARCHIVOS = [BASE_EC, 'paises/ec-trabajo.js', 'paises/ec-ips.js', 'paises/ec-impuestos.js', 'paises/ec-negocios.js', 'paises/ec-finanzas.js', 'paises/ec-casa.js', PROVS];
+const ARCHIVOS = [BASE_EC, 'paises/ec-trabajo.js', 'paises/ec-iess.js', 'paises/ec-impuestos.js', 'paises/ec-negocios.js', 'paises/ec-finanzas.js', 'paises/ec-casa.js', PROVS];
 const MAPA = ['paises/ec-mapa.js', 'mapa.js', 'paises/ec-provincias-ui.js'];
 
 function generar(C, { pagina, escribir, urls, BASE, GENERALES, esc, sinHtml, ld, migasLD, faqLD, guiaHTML, tarjetaCalc }) {
