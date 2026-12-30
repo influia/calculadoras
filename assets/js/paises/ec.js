@@ -130,7 +130,9 @@
     if ([v, ...fs.map(f => f.v)].some(x => typeof x === 'number' && !isFinite(x))) return error('Revisa los datos: falta completar algún campo.');
     return { principal: { l, v, f: o.f, u: o.u }, filas: fs, explicacion: [].concat(explicacion).filter(Boolean), barra: o.barra && o.barra.map(([l, v, c]) => ({ l, v, c })), ranking: o.ranking, html: o.html };
   };
-  const R = d => C.registrar(Object.assign({ pais: 'ec', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d));
+  /* Lo que la frase no dice llega como null y pisaría el valor inicial con un cero: se descarta */
+  const sinNulos = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
+  const R = d => C.registrar(Object.assign({ pais: 'ec', actualizado: REVISADO, fuentesTitulo: 'Fuentes' }, d, d.desdeTexto && { desdeTexto: h => sinNulos(d.desdeTexto(h)) }));
   const campo = tipo => (id, label, valor, nota) => ({ id, label, tipo, valor, nota });
   const din = campo('dinero'), pct = campo('pct'), dt = campo('fecha'), txt = campo('texto');
   const num = (id, label, valor, u, nota) => ({ id, label, tipo: 'num', valor, u, nota });

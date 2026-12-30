@@ -82,7 +82,7 @@
     fuentes: [F.decimos, F.ley], ayuda: `Es la doceava parte de todo lo que ganaste del 1 de diciembre al 30 de noviembre, con horas extra y comisiones. No entran las utilidades, los fondos de reserva ni los décimos. Se paga hasta el 24 de diciembre. ${LEY}`,
     campos: [din('s', 'Sueldo por mes', 700), num('k', 'Meses trabajados en el período', 12, 'meses'), din('x', 'Horas extra y comisiones de todo el período', 0), conDescuento()],
     calcular(v) { if (!(v.s > 0)) return sinSueldo(); const k = Math.min(12, pos(v.k)), b = (v.s * k + pos(v.x)) / 12, t = conLey(b, v.ley); return salida('Tu décimo tercero', t, [['Ganado en el período', b * 12], v.ley === 'si' ? ['Aporte al IESS', t - b] : ['Si se aplica el nuevo aporte', b * (1 - IE)], ['Si lo cobras cada mes', conLey(v.s / 12, v.ley)]], `Te corresponden <strong>${$f(t)}</strong>. Se paga hasta el 24 de diciembre.`); },
-    claves: [/decimo terc|13|bono navide|decimo.*navidad|aguinaldo/], desdeTexto: h => ({ s: h.montos.find(x => x > 20), k: h.meses })
+    claves: [/decimo terc|decimo 13|bono navide|decimo.*navidad|aguinaldo/], desdeTexto: h => ({ s: h.montos.find(x => x > 20), k: h.meses })
   });
 
   T({
@@ -91,7 +91,7 @@
     fuentes: [F.decimos, F.sbu, F.ley], ayuda: `Es un salario básico completo (${$f(D.sbu)} en 2027), ganes lo que ganes. En la Costa y Galápagos el período va de marzo a febrero y se paga hasta el 15 de marzo. En la Sierra y la Amazonía va de agosto a julio y se paga hasta el 15 de agosto. ${LEY}`,
     campos: [region(), num('k', 'Meses trabajados en el período', 12, 'meses'), num('h', 'Horas por semana', 40, 'horas'), conDescuento()],
     calcular(v) { const k = Math.min(12, pos(v.k)), h = Math.min(40, pos(v.h)); if (!(k && h)) return error('Completa los meses y las horas.'); const b = D.sbu * k / 12 * h / 40, t = conLey(b, v.ley), c = v.r === 'costa'; return salida('Tu décimo cuarto', t, [['Se paga hasta', c ? '15 de marzo' : '15 de agosto', 'texto'], ['Período', c ? '1 de marzo al último día de febrero' : '1 de agosto al 31 de julio', 'texto'], v.ley === 'si' ? ['Aporte al IESS', t - b] : ['Si se aplica el nuevo aporte', b * (1 - IE)]], `Te corresponden <strong>${$f(t)}</strong>.`); },
-    claves: [/decimo cuart|14|bono escolar/], desdeTexto: h => ({ r: deRegion(h), k: h.meses })
+    claves: [/decimo cuart|decimo 14|bono escolar/], desdeTexto: h => ({ r: deRegion(h), k: h.meses })
   });
 
   T({
@@ -100,7 +100,7 @@
     fuentes: [F.decimos, F.ley], ayuda: `Mensualizados, cobras cada mes una doceava parte de tu sueldo y una doceava parte del salario básico. En el año suman lo mismo: cambia cuándo los recibes. La elección se pide por escrito a la empresa. ${LEY}`,
     campos: [din('s', 'Sueldo por mes', 700), pct('t', 'Interés anual de tu ahorro o de tu deuda', 5), conDescuento()],
     calcular(v) { if (!(v.s > 0)) return sinSueldo(); const m = conLey((v.s + D.sbu) / 12, v.ley); return salida('Te suman por mes', m, [['Décimo tercero del mes', conLey(v.s / 12, v.ley)], ['Décimo cuarto del mes', conLey(D.sbu / 12, v.ley)], ['Total del año, de las dos formas', m * 12], ['Lo que ganas si guardas cada cuota', m * 12 * pos(v.t) / 100 * 5.5 / 12]], [`Cada mes recibirías <strong>${$f(m)}</strong> más.`, 'Si te cuesta ahorrar, acumulados funcionan como un ahorro forzado. Si tienes deudas caras, conviene cobrarlos cada mes y pagarlas.']); },
-    claves: [/mensualiz|acumul.*decimo|decimos?\b/], desdeTexto: conS
+    claves: [/mensualiz|acumul.*decimo|\bdecimos\b/], desdeTexto: conS
   });
 
   T({
