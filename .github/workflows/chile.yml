@@ -1,0 +1,62 @@
+# Resume los precios de Bencina en Línea (cada día) y de ODEPA (cada semana) para cl/bencina.html y cl/feria-o-super.html.
+# El resultado va a la rama "datos-cl", con un solo commit que se pisa: main no se toca.
+name: Precios de Chile
+on:
+  schedule:
+    - cron: '37 10,16,22 * * *'  # 7:37, 13:37 y 19:37 de Chile en verano
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/bencina-cl.py, herramientas/feria-cl.py, .github/workflows/chile.yml]
+permissions:
+  contents: write
+concurrency: chile
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-cl; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Cada sección sale por su lado: si una fuente falla, quedan sus precios anteriores y la otra se actualiza igual
+      - name: Bencina
+        run: |
+          bajar() { curl -fsS --compressed --retry 5 --retry-all-errors --retry-delay 20 --max-time 300 -o "$1" "$2"; }
+          if bajar /tmp/bajado/estaciones.json https://api.bencinaenlinea.cl/api/busqueda_estacion_filtro && bajar /tmp/bajado/marcas.json https://api.bencinaenlinea.cl/api/marca_ciudadano \
+            && python3 herramientas/bencina-cl.py /tmp/bajado/estaciones.json /tmp/bajado/marcas.json /tmp/datos /tmp/antes; then exit 0; fi
+          echo '::warning::La bencina no se pudo actualizar'
+          echo bencina >> /tmp/fallas
+          if [ -f /tmp/antes/bencina.json ]; then cp -r /tmp/antes/bencina.json /tmp/antes/g /tmp/datos/; fi
+      - name: Feria y supermercado
+        run: |
+          bajar() { curl -fsS --compressed --retry 5 --retry-all-errors --retry-delay 20 --max-time 600 -o "$1" "$2"; }
+          resumir() {
+            bajar /tmp/bajado/paquete.json 'https://datos.odepa.gob.cl/api/3/action/package_show?id=precios-consumidor' || return 1
+            python3 herramientas/feria-cl.py --archivos /tmp/bajado/paquete.json > /tmp/urls || return 1
+            marca="$(while read -r u; do echo "$u"; curl -fsSI --max-time 60 "$u" | grep -iE '^(etag|last-modified|content-length)' | tr -d '\r'; done < /tmp/urls) $(sha1sum < herramientas/feria-cl.py | cut -c1-10)"
+            if [ -f /tmp/antes/feria.json ] && [ "$marca" = "$(cat /tmp/antes/feria-origen.txt 2>/dev/null)" ]; then echo 'Sin cambios'; cp /tmp/antes/feria.json /tmp/antes/feria-origen.txt /tmp/datos/; return 0; fi
+            mkdir -p /tmp/odepa
+            while read -r u; do bajar "/tmp/odepa/$(basename "$u")" "$u" || return 1; done < /tmp/urls
+            python3 herramientas/feria-cl.py /tmp/odepa /tmp/datos || return 1
+            echo "$marca" > /tmp/datos/feria-origen.txt
+          }
+          if resumir; then exit 0; fi
+          echo '::warning::La feria no se pudo actualizar'
+          echo feria >> /tmp/fallas
+          if [ -f /tmp/antes/feria.json ]; then cp /tmp/antes/feria*.* /tmp/datos/; fi
+      - name: Publicar en la rama datos-cl
+        run: |
+          cd /tmp/datos
+          ls bencina.json feria.json || [ -n "$(ls)" ]
+          echo 'Resumen para https://todacuenta.com/cl/bencina.html y https://todacuenta.com/cl/feria-o-super.html. Fuentes: Comisión Nacional de Energía (Bencina en Línea) y ODEPA, precios al consumidor (CC BY), de Chile. Lo genera .github/workflows/chile.yml en main.' > LEEME.md
+          git init -q -b datos-cl
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Chile, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-cl
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi
