@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Nicaragua, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Nicaragua, Cuba, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -189,6 +189,16 @@ Sección `ni/canasta.html`: programa en `ni-canasta-ui.js`, textos en `herramien
 Sección `ni/luz.html`: programa en `ni-luz-ui.js`, textos en `luz-ni-pagina.js`. La tarifa se carga a mano en `D.luz`, con los pliegos que el INE publica cada mes (en 2026 no cambió). Control: 100 kWh en Managua tienen que dar lo mismo que la fila de luz de la canasta del INIDE por 100.
 
 En enero: tarifa de luz, timbres, zona franca y sticker de rodamiento. En marzo: salarios mínimos. Cada mes: inflación, canasta (`D.canasta`), combustibles, gas y tasas.
+
+### Cuba
+
+Datos y cuentas compartidas en `assets/js/paises/cu.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cu-trabajo.js`, `cu-pension.js`, `cu-impuestos.js`, `cu-negocios.js`, `cu-dinero.js`, `cu-vida.js` y `cu-provincias.js`, que también tiene los datos de las 15 provincias y la Isla de la Juventud. Guías: `herramientas/guias-cuba.js`; páginas: `herramientas/cuba.js`. Portada propia (`cu/index.html`) y un solo mapa. Los textos van de "tú". Los montos se escriben "1,234.50 CUP", sin signo, porque en Cuba "$" también se usa para el dólar.
+
+Secciones especiales: `cu/dolar.html` (`cu-dolar-ui.js`) y `cu/aduana.html` (`cu-aduana-ui.js`, con las reglas y los valores en `cu-aduana.js`). El texto fijo de las dos está en `herramientas/secciones-cu-paginas.js`.
+
+Los sitios oficiales cubanos (.gob.cu) no se pudieron consultar, así que casi todo sale de prensa y guías que citan la norma. Los precios del dólar se cargan a mano en `D.cambio` y `D.cambioDia`, y la historia de la tasa oficial en `SERIE` (`cu-dolar-ui.js`). La tasa de elTOQUE se cita con su fecha: sus condiciones no permiten copiar la serie ni tomarla en forma automática. La página avisa sola cuando los precios tienen más de diez días.
+
+Cada semana, si se puede: dólar y euro. Cada mes: inflación y el último valor de la tasa oficial. En enero de 2027, cuando la Gaceta publique la ley: tramos del impuesto sobre salarios (`D.renta[2027]`), cuotas del régimen simplificado e IVA. Fuera por no poder confirmarse: recargo de horas extra, pensión mínima, tarifas de ómnibus, escala anual de 2026 y montos de multas.
 
 ### Bolivia
 
