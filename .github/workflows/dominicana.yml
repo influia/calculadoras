@@ -1,0 +1,60 @@
+# Resume los precios del MICM para do/combustibles.html (cada semana) y do/colmado-o-super.html (cuando publica archivos nuevos).
+# El resultado va a la rama "datos-do", con un solo commit que se pisa: main no se toca.
+name: Precios de República Dominicana
+on:
+  schedule:
+    - cron: '23 4,11,17 * * *'  # 0:23, 7:23 y 13:23 en RD. Los precios de los combustibles cambian el sábado
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-0ykpct]
+    paths: [herramientas/combustibles-do.py, herramientas/mercado-do.py, .github/workflows/dominicana.yml]
+permissions:
+  contents: write
+concurrency: dominicana
+env:
+  MICM: https://micm.gob.do/transparencias/datos-abiertos
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-do; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Cada sección sale por su lado: si una fuente falla, quedan sus precios anteriores y la otra se actualiza igual
+      - name: Combustibles
+        run: |
+          bajar() { curl -fsSL --compressed --retry 4 --retry-all-errors --retry-delay 15 --max-time 120 -A 'Mozilla/5.0 (compatible; todacuenta)' -o "$1" "$2"; }
+          # El nombre del archivo lleva el último año: en enero puede seguir el anterior
+          historia() { local a; a=$(date -u +%Y); for x in "$a" "$((a - 1))"; do bajar /tmp/bajado/combustibles.csv "$MICM/precios-de-combustibles/precios-de-combustibles-2010-$x.csv" && return 0; done; return 1; }
+          if historia && bajar /tmp/bajado/portada.html https://micm.gob.do/ \
+            && python3 herramientas/combustibles-do.py /tmp/bajado/combustibles.csv /tmp/bajado/portada.html /tmp/datos /tmp/antes; then exit 0; fi
+          echo '::warning::Los combustibles no se pudieron actualizar'
+          echo combustibles >> /tmp/fallas
+          if [ -f /tmp/antes/combustibles.json ]; then cp /tmp/antes/combustibles.json /tmp/datos/; fi
+      - name: Colmado, mercado y supermercado
+        run: |
+          bajar() { curl -fsSL --compressed --retry 4 --retry-all-errors --retry-delay 15 --max-time 120 -A 'Mozilla/5.0 (compatible; todacuenta)' -o "/tmp/bajado/$1" "$MICM/$2"; }
+          if bajar colmado.csv 'precios_colmados/Monitoreo%20de%20precios%20de%20Colmados.csv' \
+            && bajar mercado.csv 'precios-mercados/monitoreo-precios-promedios-globales-de-los-productos-alimenticios-en-mercados-populares.csv' \
+            && bajar super.csv 'precios_supermercados/Monitoreo%20Precios%20Promedios%20Globales%20de%20los%20Productos%20Alimenticios%20en%20Grandes%20Cadenas%20de%20Supermercados.csv' \
+            && python3 herramientas/mercado-do.py /tmp/bajado /tmp/datos; then exit 0; fi
+          echo '::warning::Los precios de colmado, mercado y súper no se pudieron actualizar'
+          echo mercado >> /tmp/fallas
+          if [ -f /tmp/antes/mercado.json ]; then cp /tmp/antes/mercado.json /tmp/datos/; fi
+      - name: Publicar en la rama datos-do
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          [ -n "$(ls)" ]
+          echo 'Resumen para https://todacuenta.com/do/combustibles.html y https://todacuenta.com/do/colmado-o-super.html. Fuente: Ministerio de Industria, Comercio y Mipymes (MICM) de República Dominicana, datos abiertos con licencia ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Estos archivos tienen la misma licencia. Los genera .github/workflows/dominicana.yml en main.' > LEEME.md
+          git init -q -b datos-do
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de República Dominicana, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-do
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi

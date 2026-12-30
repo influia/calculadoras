@@ -135,6 +135,8 @@ Datos y cuentas compartidas en `assets/js/paises/do.js` (`D` y `F`, con sus fuen
 
 En enero: mínimo exento del IPI (`D.ipi`), interés de la DGII (`D.interes`), reglamento nuevo del RST (faltaba el definitivo) y fechas del marbete. En febrero y junio: salarios mínimos y topes de la TSS. En octubre: dependiente adicional. Cada trimestre: luz (`LUZ` en `do-vida.js`). Cada semana: combustibles (`D.galon`). Cada mes: tasas del Banco Central, inflación, canasta y rentabilidad de las AFP.
 
+`do/combustibles.html` y `do/colmado-o-super.html` usan precios que `.github/workflows/dominicana.yml` resume tres veces por día en la rama `datos-do`: `herramientas/combustibles-do.py` (la semana vigente sale de la portada del MICM; la historia desde 2010, de su CSV) y `herramientas/mercado-do.py` (tres CSV del MICM, que se actualizan más o menos una vez por mes). La lista `PRODUCTOS` empareja las filas por número y nombre. Los precios que no se parecen a la historia del producto se descartan: desde octubre de 2026 el archivo de colmados trae varias filas corridas. En pantalla: `do-combustibles-ui.js` y `do-colmado-ui.js`; textos fijos en `herramientas/combustibles-do-pagina.js` y `colmado-do-pagina.js`.
+
 ### Bolivia
 
 Revisar en enero (salario mínimo, categorías y fechas) y cuando salga la escala anual del impuesto a vehículos.
