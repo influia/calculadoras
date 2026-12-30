@@ -418,3 +418,4 @@ html:has(.botones){scroll-padding-top:96px}
 #dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .dolar .ch-cab img{margin-bottom:0}
 .co-flex h2{margin:0 0 6px;font-size:20px}.co-flex p{margin:0}
+.al-claves{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px}.al-claves i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
