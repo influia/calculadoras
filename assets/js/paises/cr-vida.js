@@ -5,7 +5,7 @@
   const { $f, n, D, F, entero, pos, pago, ipv, parse, mas, dias, fecha, feriados, error, salida, R, din, pct, dt, txt, num, op, siNo, COR, primero } = U;
   const T = d => R(Object.assign({ cat: 'hogar' }, d));
   const F_ALQ = { t: 'Siempre al Día: inflación y alquileres', url: 'https://siemprealdia.co/costa-rica/impuestos/ipc-costa-rica/' };
-  const F_LUZ = { t: 'Aresep: tarifas de electricidad', url: 'https://aresep.go.cr/electricidad/tarifas/' };
+  const F_LUZ = F.luz;
   const F_BONO = { t: 'BANHVI: montos del bono según ingreso', url: 'http://www.banhvi.fi.cr/bono/montos_segun_ingreso_familiar.aspx' };
   const F_CASA = { t: 'El Financiero: gastos de tener una casa', url: 'https://www.elfinancierocr.com/economia-y-politica/en-busca-de-casa-analice-estos-tres-o-mas-gastos/2LINWDITAFD3TJWZKFTPCMI22Y/story/' };
 
@@ -51,7 +51,7 @@
   });
   /* CNFL residencial: hasta 30 kWh se paga un monto fijo; el excedente, por bloques */
   const energia = k => { const L = D.luz; return L.fijo30 + pos(Math.min(k, 200) - 30) * L.b1 + pos(Math.min(k, 300) - 200) * L.b2 + pos(k - 300) * L.b3; };
-  const ayudaLuz = `Es la tarifa residencial de la Compañía Nacional de Fuerza y Luz (San José y alrededores) de 2026 con el aumento promedio de 9,9% aprobado para 2027: la tabla exacta de cada bloque no la encontramos publicada. No incluye alumbrado público, bomberos ni IVA. Con otras empresas el precio cambia.`;
+  const ayudaLuz = `Es la tarifa residencial de la Compañía Nacional de Fuerza y Luz (San José y alrededores) que rige desde el 1 de enero de 2027. No incluye alumbrado público, el aporte a Bomberos ni IVA. Con otras empresas el precio cambia: mirá <a href="luz.html">el recibo de luz por empresa</a>.`;
   T({
     id: 'recibo-de-luz', prioridad: 8, titulo: 'Calculadora de recibo de luz', tituloCorto: 'Recibo de luz', corto: 'CNFL 2027, según tus kWh.',
     desc: 'Estimá tu recibo de luz de 2027 con la tarifa residencial de la CNFL, según los kilovatios hora que gastás.',
@@ -63,7 +63,7 @@
   T({
     id: 'electrodomestico', prioridad: 17, titulo: 'Cuánto gasta cada aparato eléctrico', tituloCorto: 'Gasto de un aparato', corto: 'Ducha, aire, cocina, refri y más.',
     desc: 'Elegí un aparato y las horas de uso, y mirá cuánto suma a tu recibo de luz.',
-    fuentes: [F_LUZ], ayuda: 'Las potencias son típicas: la exacta está en la etiqueta del aparato. El precio por kWh es el del bloque de 201 a 300 kWh de la CNFL estimado para 2027.', campos: [op('a', 'Aparato', 'termo', APARATOS.map(x => [x[0], x[1]])), num('w', 'Potencia, si la sabés', '', 'W', 'Vacío: usamos la típica.'), num('h', 'Horas por día', 0.5, 'horas'), num('q', 'Cantidad', 1), num('p', 'Precio por kWh', D.luz.b2, 'colones')],
+    fuentes: [F_LUZ], ayuda: 'Las potencias son típicas: la exacta está en la etiqueta del aparato. El precio por kWh es el del bloque de 201 a 300 kWh de la CNFL en 2027.', campos: [op('a', 'Aparato', 'termo', APARATOS.map(x => [x[0], x[1]])), num('w', 'Potencia, si la sabés', '', 'W', 'Vacío: usamos la típica.'), num('h', 'Horas por día', 0.5, 'horas'), num('q', 'Cantidad', 1), num('p', 'Precio por kWh', D.luz.b2, 'colones')],
     calcular(v) { const w = v.w > 0 ? v.w : APARATOS.find(x => x[0] === v.a)[2], k = w / 1000 * pos(v.h) * 30 * (entero(v.q) || 1); if (!k) return error('Escribí las horas de uso.'); return salida('Por mes', k * pos(v.p), [['Consumo', k, 'num', 'kWh'], ['Potencia usada', w, 'num', 'W'], ['Por hora de uso', w / 1000 * pos(v.p)], ['En el año', k * pos(v.p) * 12]], `Suma <strong>${$f(k * pos(v.p))}</strong> a tu recibo cada mes.`); },
     claves: [/cuanto gasta|aire acondicionado|termoducha|electrodomestico/]
   });

@@ -35,7 +35,7 @@
     tbp: 3.53, tpm: 2.75, inflacion: 0.78, ipcOctubre: 0.55, medianaTarjeta: 35.76,
     compra: 445.49, venta: 451.42, // referencia del Banco Central, 30/12/2026
     super: 777, regular: 704, diesel: 798, // Aresep, diciembre de 2026
-    luz: { fijo30: 1917, b1: 63.90, b2: 98.04, b3: 101.38 }, // CNFL 2027, ver ayuda de cr/recibo-de-luz
+    luz: { fijo30: 1917, b1: 63.90, b2: 98.04, b3: 101.36 }, // CNFL 2027, resolución RE-0072-IE-2026
     dekra: 5794
   };
 
@@ -53,6 +53,7 @@
     indep: { t: 'Escala de la Caja para independientes, 2026', url: 'https://infosaludcr.com/seguro-voluntario/' },
     incapacidad: { t: 'Siempre al Día: incapacidades', url: 'https://siemprealdia.co/costa-rica/derecho-laboral/incapacidad-laboral-en-costa-rica/' },
     combustible: { t: 'Aresep: precios de combustibles, diciembre de 2026', url: 'https://delfino.cr/2026/12/aresep-aprueba-rebaja-de-103-en-gasolina-regular-28-en-super-y-9-en-diesel' },
+    luz: { t: 'Aresep: tarifas de distribución eléctrica 2027 (RE-0072-IE-2026)', url: 'https://aresep.go.cr/datos-abiertos/' },
     peajes: { t: 'Aresep: tarifas de peaje', url: 'https://aresep.go.cr/peajes/tarifas/' },
     ruta27: { t: 'Ruta 27: peajes desde el 1 de enero de 2027', url: 'https://delfino.cr/2026/12/peajes-de-la-ruta-27-tendran-ajuste-tarifario-a-partir-del-1-de-enero-de-2027' },
     usura: { t: 'Banco Central: tasas máximas', url: 'https://www.bccr.fi.cr/content/dam/bccr/comunicacion-y-prensa/comunicados-de-prensa/cp-bccr-017-2026-tasas-maximas-interes-julio-2026.pdf' },
