@@ -153,7 +153,7 @@
 
   const MESES = Object.keys(D.indice), nom = m => new Date(m + '-15T12:00:00').toLocaleDateString('es-VE', { month: 'long', year: 'numeric' }), OPS = MESES.map(m => [m, nom(m)]).reverse();
   T({
-    id: 'inflacion', prioridad: 6, titulo: 'Calculadora de inflación de Venezuela', tituloCorto: 'Inflación', corto: 'Entre dos meses, desde 2021.',
+    id: 'inflacion-entre-meses', prioridad: 6, titulo: 'Calculadora de inflación de Venezuela', tituloCorto: 'Inflación', corto: 'Entre dos meses, desde 2021.',
     desc: 'Calcula cuánto subieron los precios entre dos meses y cuánto valdría hoy un monto de antes, con el índice del BCV.',
     fuentes: [F.inpc, F.bcv], ayuda: 'Divide el Índice Nacional de Precios al Consumidor (INPC) del mes final entre el del inicial. El 1 de octubre de 2021 se quitaron seis ceros a la moneda: para meses anteriores escribe el monto ya sin esos ceros. En algunos meses usamos la variación publicada, no el índice.',
     campos: [din('m', 'Monto', 1000), op('a', 'Desde', '2025-12', OPS), op('z', 'Hasta', D.ultimoIndice, OPS)],

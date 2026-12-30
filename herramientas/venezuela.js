@@ -23,7 +23,7 @@ function generar(C, { pagina, escribir, urls, BASE, GENERALES, esc, sinHtml, ld,
   salir({ ruta: 've/dolar.html', raiz: '../', scripts: [BASE_VE, 'dolar-pais-ui.js'], llamada: "Calc.paginaDolarPais('ve')", cat: 'finanzas', titulo: 'Dólar hoy en Venezuela: BCV y paralelo',
     desc: 'El dólar del BCV y el paralelo de hoy, la distancia entre los dos, con qué tasa te están cobrando y cuánto valía cualquier día desde 2023.',
     extraHead: migasLD([['Inicio', 've/'], ['Dólar', 've/dolar.html']]) + faqLD(DOLAR), cuerpo: DOLAR.html });
-  const INFLACION = require('./inflacion-ve-pagina.js')({ esc, tarjetas: tarjetas(['aumento-de-sueldo', 'canasta-alimentaria', 'salario-contra-dolar', 'inflacion']) });
+  const INFLACION = require('./inflacion-ve-pagina.js')({ esc, tarjetas: tarjetas(['aumento-de-sueldo', 'canasta-alimentaria', 'salario-contra-dolar', 'inflacion-entre-meses']) });
   salir({ ruta: 've/inflacion.html', raiz: '../', scripts: [BASE_VE, 'paises/ve-inflacion-ui.js'], llamada: 'Calc.paginaInflacionVe()', cat: 'finanzas', titulo: 'Inflación en Venezuela: ¿cuánto perdió tu sueldo?',
     desc: 'Compara tu sueldo con los precios y con el dólar, mira cuánta comida paga tu ingreso y la inflación de Venezuela mes a mes desde 2021.',
     extraHead: migasLD([['Inicio', 've/'], ['Inflación y sueldo', 've/inflacion.html']]) + faqLD(INFLACION), cuerpo: INFLACION.html });
