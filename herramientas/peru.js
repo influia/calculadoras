@@ -17,13 +17,23 @@ function generar(C, { pagina, escribir, urls, BASE, GENERALES, esc, sinHtml, ld,
   salir({ ruta: 'pe/departamentos.html', raiz: '../', scripts: [...ARCHIVOS, ...MAPA], llamada: 'Calc.paginaDepartamentosPe()', cat: 'hogar', titulo: 'Perú por departamento: mapa de ingresos y pobreza',
     desc: 'Toca tu departamento en el mapa del Perú y mira el ingreso por persona, la pobreza, la población y el beneficio del IGV en la Amazonía.',
     extraHead: migasLD([['Inicio', 'pe/'], ['Departamentos', 'pe/departamentos.html']]), cuerpo: `<main class="envoltura"><h1>Perú por departamento</h1>${GUIA.mapa()}</main>` });
+  /* Secciones especiales */
+  const tarjetas = l => l.map(k => tarjetaCalc(C.defs['pe/' + k], '../')).join('');
+  const DOLAR = require('./dolar-pe-pagina.js')({ esc, tarjetas: tarjetas(['conversor-dolar', 'dolares-o-soles', 'diferencia-tipo-de-cambio', 'sueldo-en-dolares']) });
+  salir({ ruta: 'pe/dolar.html', raiz: '../', scripts: [BASE_PE, 'dolar-pais-ui.js'], llamada: "Calc.paginaDolarPais('pe')", cat: 'dolar', titulo: 'Dólar hoy en Perú: precio, historia y casas de cambio',
+    desc: 'A cuánto está el dólar en Perú según el Banco Central, si tu casa de cambio da un buen precio, un conversor y cuánto valía en cualquier fecha desde 1997.',
+    extraHead: migasLD([['Inicio', 'pe/'], ['Dólar', 'pe/dolar.html']]) + faqLD(DOLAR), cuerpo: DOLAR.html });
+  const INFLACION = require('./inflacion-pe-pagina.js')({ esc, tarjetas: tarjetas(['aumento-de-sueldo', 'sueldo-neto', 'canasta-familiar', 'deposito-plazo-fijo']) });
+  salir({ ruta: 'pe/inflacion.html', raiz: '../', scripts: [BASE_PE, 'paises/pe-inflacion-ui.js'], llamada: "Calc.paginaInflacionPE()", cat: 'finanzas', titulo: 'Inflación en Perú: ¿tu sueldo le gana a los precios?',
+    desc: 'Calcula cuánto tendrías que ganar hoy para comprar lo mismo que antes, cuánto vale el dinero de otros años desde 1992 y la inflación de cada mes.',
+    extraHead: migasLD([['Inicio', 'pe/'], ['Inflación y sueldo', 'pe/inflacion.html']]) + faqLD(INFLACION), cuerpo: INFLACION.html });
   C._paisPagina = 'pe'; C.elegirPais('pe');
   const grupos = Object.keys(C.CATEGORIAS).map(k => { const ds = defs.filter(d => d.cat === k); return ds.length ? `<details class="grupo">${C.tituloGrupo(k, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');
   const bienvenida = C.bienvenida();
   salir({ ruta: 'pe/index.html', raiz: '../', scripts: [...ARCHIVOS, ...MAPA, ...GENERALES], llamada: "Calc.fijarPais('pe'); Calc.portada()", atributos: ' data-raiz="../"', titulo: `${defs.length} calculadoras de Perú: sueldo neto, CTS, AFP, SUNAT y más`,
     desc: `${defs.length} calculadoras gratis para Perú: sueldo neto, gratificación, CTS, liquidación, AFP, ONP, IGV, recibo por honorarios, RUS, créditos y luz. Con fuente y fecha.`,
     extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta Perú', url: BASE + 'pe/', inLanguage: 'es-PE' }),
-    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="departamentos.html">Perú por departamento: ingresos, pobreza y población</a></p><div class="grupos">${grupos}</div></div></section></main>` });
+    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="dolar.html">Dólar hoy en Perú</a></p><p><a href="inflacion.html">Inflación y sueldo</a></p><p><a href="departamentos.html">Perú por departamento: ingresos, pobreza y población</a></p><div class="grupos">${grupos}</div></div></section></main>` });
   salir({ ruta: 'pe/perfil.html', raiz: '../', scripts: [...ARCHIVOS, ...GENERALES], llamada: "Calc.fijarPais('pe'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Mi perfil', desc: 'Arma tu panel con las calculadoras de Perú que te sirven y tus próximos vencimientos.', cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>' });
   return defs.length;
 }

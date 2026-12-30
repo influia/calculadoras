@@ -1,0 +1,62 @@
+# Dólar oficial de Bolivia, y dólar e inflación de Perú, para bo/dolar.html, pe/dolar.html y pe/inflacion.html.
+# Sus bancos centrales no dejan pedir los datos desde el navegador. El resultado va a la rama "datos-dolar", con un solo commit que se pisa: main no se toca.
+name: Dólar de Bolivia y Perú
+on:
+  schedule:
+    - cron: '17 13,19,23 * * *'  # 9:17, 15:17 y 19:17 de Bolivia; una hora menos en Perú
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/dolar-datos.py, .github/workflows/dolar.yml]
+permissions:
+  contents: write
+concurrency: dolar
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer los datos anteriores
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-dolar; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Cada país sale por su lado: si una fuente falla, quedan sus datos anteriores y el otro se actualiza igual
+      - name: Bolivia
+        run: |
+          bajar() { curl -fsS --compressed --retry 4 --retry-all-errors --retry-delay 15 --max-time 90 -o "$1" "$2"; }
+          resumir() {
+            command -v pdftotext > /dev/null || { sudo apt-get update -qq; sudo apt-get install -qqy poppler-utils > /dev/null; } || return 1
+            bajar /tmp/bajado/hoy.json https://bo.dolarapi.com/v1/dolares || return 1
+            l=()
+            for a in $(TZ=America/La_Paz date +%Y) $([ -f /tmp/antes/bo.json ] || echo 2026); do
+              if bajar "/tmp/bajado/$a.pdf" "https://www.bcb.gob.bo/tiposDeCambioHistorico/pdf.php?anio=$a" && pdftotext -layout "/tmp/bajado/$a.pdf" "/tmp/bajado/$a.txt"; then l+=("$a=/tmp/bajado/$a.txt"); fi
+            done
+            python3 herramientas/dolar-datos.py bo /tmp/datos /tmp/antes/bo.json /tmp/bajado/hoy.json "${l[@]}"
+          }
+          if resumir; then exit 0; fi
+          echo '::warning::Bolivia no se pudo actualizar'
+          echo Bolivia >> /tmp/fallas
+          if [ -f /tmp/antes/bo.json ]; then cp /tmp/antes/bo.json /tmp/datos/; fi
+      - name: Perú
+        run: |
+          B=https://estadisticas.bcrp.gob.pe/estadisticas/series/api
+          bajar() { curl -fsS --compressed --retry 4 --retry-all-errors --retry-delay 15 --max-time 120 -o "$1" "$2"; }
+          if bajar /tmp/bajado/pe.json "$B/PD04637PD-PD04638PD/json/1997-01-01/$(date +%F)" && bajar /tmp/bajado/ipc.json "$B/PN38705PM/json/1992-1/$(date +%Y-%-m)" \
+            && python3 herramientas/dolar-datos.py pe /tmp/datos /tmp/bajado/pe.json /tmp/bajado/ipc.json; then exit 0; fi
+          echo '::warning::Perú no se pudo actualizar'
+          echo Perú >> /tmp/fallas
+          if [ -f /tmp/antes/pe.json ]; then cp /tmp/antes/pe.json /tmp/antes/pe-ipc.json /tmp/datos/; fi
+      - name: Publicar en la rama datos-dolar
+        run: |
+          cd /tmp/datos
+          [ -n "$(ls)" ]
+          echo 'Datos para https://todacuenta.com/bo/dolar.html, https://todacuenta.com/pe/dolar.html y https://todacuenta.com/pe/inflacion.html. Fuentes: Banco Central de Bolivia (bo.json) y Banco Central de Reserva del Perú, BCRPData (pe.json y pe-ipc.json). Los genera .github/workflows/dolar.yml en main.' > LEEME.md
+          git init -q -b datos-dolar
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Dólar de Bolivia y Perú, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-dolar
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi
