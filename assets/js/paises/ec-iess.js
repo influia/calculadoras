@@ -6,7 +6,7 @@
   const J = d => R(Object.assign({ cat: 'jubilacion' }, d));
   /* Coeficiente por años de aporte: sube 0,0125 por año desde 43,75% con 5 hasta 81,25% con 35, y después más rápido hasta 100% con 40 */
   const coef = a => { const y = entero(a); return y >= 40 ? 1 : y > 35 ? [0.8325, 0.8605, 0.8970, 0.9430][y - 36] : y < 5 ? 0 : 0.4375 + 0.0125 * (y - 5); };
-  const MIN = [[10, 50], [20, 60], [30, 70], [35, 80], [39, 90], [99, 100]], MAX = [[14, 250], [19, 300], [24, 350], [29, 400], [34, 450], [39, 500], [99, 550]];
+  const MIN = [[10, 50], [20, 60], [30, 70], [35, 80], [39, 90], [Infinity, 100]], MAX = [[14, 250], [19, 300], [24, 350], [29, 400], [34, 450], [39, 500], [Infinity, 550]];
   const limite = (t, a) => t.find(([h]) => entero(a) <= h)[1] / 100 * D.sbu;
   const pension = (p, a) => { const b = p * coef(a), mi = limite(MIN, a), ma = limite(MAX, a); return { b, mi, ma, x: Math.min(ma, Math.max(mi, b)) }; };
   const puede = (e, a) => a >= 40 || (e >= 60 && a >= 30) || (e >= 65 && a >= 15) || (e >= 70 && a >= 10);
