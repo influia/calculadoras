@@ -119,7 +119,7 @@
   T({
     id: 'presupuesto', prioridad: 22, titulo: 'Presupuesto del mes', corto: 'Repartí tu ingreso en tres partes.',
     desc: 'Repartí tu ingreso neto entre gastos fijos, gustos y ahorro, y compará con la canasta básica.',
-    fuentes: [F.canasta], ayuda: `La regla 50-30-20 es solo un punto de partida. La canasta básica de 53 productos costaba ${$f(D.canasta)} en octubre de 2026: con ingresos cercanos a eso, los gastos fijos se llevan mucho más que la mitad.`, campos: [din('g', 'Ingreso neto del hogar', 30000), pct('a', 'Gastos fijos', 60), pct('b', 'Gustos', 25)],
+    fuentes: [F.canasta], ayuda: `La regla 50-30-20 es solo un punto de partida. La canasta básica de 53 productos costaba ${$f(D.canasta)} en noviembre de 2026: con ingresos cercanos a eso, los gastos fijos se llevan mucho más que la mitad.`, campos: [din('g', 'Ingreso neto del hogar', 30000), pct('a', 'Gastos fijos', 60), pct('b', 'Gustos', 25)],
     calcular(v) { if (!(v.g > 0)) return error('Escribí tu ingreso.'); const a = v.g * pos(v.a) / 100, b = v.g * pos(v.b) / 100, c = v.g - a - b; if (c < 0) return error('Los porcentajes pasan de 100.'); return salida('Para ahorrar', c, [['Gastos fijos', a], ['Gustos', b], ['Ahorro en el año', c * 12], ['Canastas básicas que cubre tu ingreso', v.g / D.canasta, 'num']], `Podés apartar <strong>${$f(c)}</strong> por mes.`, { barra: [['Fijos', a, COR.a], ['Gustos', b, COR.c], ['Ahorro', c, COR.d]] }); },
     claves: [/presupuesto|repartir.*(salario|ingreso)/], desdeTexto: h => ({ g: primero(h) })
   });

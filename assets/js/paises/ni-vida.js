@@ -10,7 +10,7 @@
   T({
     id: 'canasta-basica', prioridad: 8, titulo: 'Canasta básica y tu ingreso', tituloCorto: 'Canasta básica', corto: 'Cuántas canastas cubre tu hogar.',
     desc: 'Mirá cuánto cuesta la canasta básica de Nicaragua y qué parte cubre el ingreso de tu hogar.',
-    fuentes: [F.canasta], ayuda: `La canasta oficial tiene 53 productos para una familia de seis personas. En octubre de 2026 costaba ${$f(D.canasta)}: ${$f(D.canastaAlimentos)} en alimentos, ${$f(D.canastaHogar)} en usos del hogar y ${$f(D.canastaRopa)} en ropa. No incluye alquiler, salud ni educación. Para otra cantidad de personas repartimos el costo en partes iguales.`, campos: [din('g', 'Ingreso neto del hogar', 18000), num('p', 'Personas en tu hogar', 5, 'personas')],
+    fuentes: [F.canasta], ayuda: `La canasta oficial tiene 53 productos para una familia de seis personas. En noviembre de 2026 costaba ${$f(D.canasta)}: ${$f(D.canastaAlimentos)} en alimentos, ${$f(D.canastaHogar)} en usos del hogar y ${$f(D.canastaRopa)} en ropa. Cuenta apenas C$900 de alquiler y no incluye salud ni educación. Para otra cantidad de personas repartimos el costo en partes iguales.`, campos: [din('g', 'Ingreso neto del hogar', 18000), num('p', 'Personas en tu hogar', 5, 'personas')],
     calcular(v) { if (!(v.g > 0)) return error('Escribí el ingreso.'); const c = D.canasta * (entero(v.p) || 6) / 6, d = v.g - c; return salida('Tu ingreso cubre', v.g / c * 100, [['Canasta para tu hogar', $f(c), 'texto'], ['Solo alimentos', $f(c * D.canastaAlimentos / D.canasta), 'texto'], [d >= 0 ? 'Te sobran' : 'Te faltan', $f(Math.abs(d)), 'texto'], ['Canasta completa, 6 personas', $f(D.canasta), 'texto']], d >= 0 ? `Cubrís la canasta y te quedan <strong>${$f(d)}</strong>.` : `Te faltan <strong>${$f(-d)}</strong> por mes para la canasta.`, { f: 'pct' }); },
     claves: [/canasta/], desdeTexto: h => ({ g: primero(h) })
   });
@@ -47,9 +47,9 @@
     claves: [/(bono|subsidio).*(vivienda|casa)|invur/], desdeTexto: h => ({ g: primero(h) })
   });
   T({
-    id: 'precio-de-tu-luz', prioridad: 9, titulo: 'Recibo de luz: cuánto pagás por kWh', tituloCorto: 'Recibo de luz', corto: 'El precio real, con todo incluido.',
+    id: 'precio-de-tu-luz', prioridad: 9, titulo: 'Cuánto pagás por cada kWh de luz', tituloCorto: 'Precio de tu kWh', corto: 'El precio real, con todo incluido.',
     desc: 'Con el total y los kWh de tu recibo, mirá cuánto te cuesta cada kilovatio y cuánto ahorrás si gastás menos.',
-    fuentes: [F.ine], ayuda: 'La tarifa de Nicaragua sube por bloques y hasta 150 kWh por mes tiene subsidio. Por eso usamos tu propio recibo en lugar de una tarifa general: el precio promedio ya incluye subsidio, alumbrado e IVA. Si pasás de 150 kWh, el precio puede saltar. El ahorro real suele ser un poco mayor, porque los últimos kilovatios son los más caros.', campos: [din('m', 'Total de tu recibo', 1200), num('k', 'Consumo', 180, 'kWh'), pct('a', 'Querés bajar el consumo', 15)],
+    fuentes: [F.luz], ayuda: 'Es un promedio con todo incluido: subsidio, alumbrado e IVA. Hasta 150 kWh por mes hay subsidio; si te pasás, lo perdés en todos los bloques. El ahorro real suele ser mayor que el que ves acá, porque los últimos kilovatios son los más caros. Para calcular el recibo desde cero, con la tarifa oficial, entrá a <a href="luz.html">Recibo de luz</a>.', campos: [din('m', 'Total de tu recibo', 1200), num('k', 'Consumo', 180, 'kWh'), pct('a', 'Querés bajar el consumo', 15)],
     calcular(v) { if (!(v.m > 0 && v.k > 0)) return error('Completá el total y los kWh.'); const p = v.m / v.k, a = v.m * Math.min(100, pos(v.a)) / 100, q = v.k * (1 - Math.min(100, pos(v.a)) / 100); return salida('Pagás por kWh', p, [['Consumo por día', v.k / 30, 'num', 'kWh'], ['Si bajás el consumo ahorrás', a], ['En el año', a * 12], ['Quedarías en', q, 'num', 'kWh']], [`Cada kilovatio te sale <strong>${$f(p)}</strong>.`, v.k > 150 && q <= 150 ? 'Con esa baja entrarías en el bloque con subsidio.' : v.k > 150 ? `Tendrías que bajar ${n(v.k - 150)} kWh para entrar en el límite del subsidio.` : 'Estás dentro del límite del subsidio.']); },
     claves: [/\bluz\b|electricidad|disnorte|dissur|\bkwh\b/], desdeTexto: h => ({ m: primero(h) })
   });
@@ -57,7 +57,7 @@
   T({
     id: 'electrodomestico', prioridad: 17, titulo: 'Cuánto gasta cada aparato eléctrico', tituloCorto: 'Gasto de un aparato', corto: 'Aire, abanico, refri, plancha y más.',
     desc: 'Elegí un aparato y las horas de uso, y mirá cuánto suma a tu recibo de luz.',
-    fuentes: [F.ine], ayuda: 'Las potencias son típicas: la exacta está en la etiqueta. El precio por kWh es un ejemplo, no una tarifa: dividí el total de tu recibo por los kWh para tener el tuyo.', campos: [op('a', 'Aparato', 'aire', APARATOS.map(x => [x[0], x[1]])), num('w', 'Potencia, si la sabés', '', 'W', 'Vacío: usamos la típica.'), num('h', 'Horas por día', 6, 'horas'), num('q', 'Cantidad', 1), num('p', 'Precio por kWh', 7, 'córdobas')],
+    fuentes: [F.luz], ayuda: 'Las potencias son típicas: la exacta está en la etiqueta. Entre 151 y 500 kWh por mes, cada kilovatio de más cuesta unos C$9.74 en Managua con IVA. Si gastás hasta 150 kWh, usá 6.26, que es lo que pagás por los últimos con subsidio.', campos: [op('a', 'Aparato', 'aire', APARATOS.map(x => [x[0], x[1]])), num('w', 'Potencia, si la sabés', '', 'W', 'Vacío: usamos la típica.'), num('h', 'Horas por día', 6, 'horas'), num('q', 'Cantidad', 1), num('p', 'Precio por kWh', 9.74, 'córdobas')],
     calcular(v) { const w = v.w > 0 ? v.w : APARATOS.find(x => x[0] === v.a)[2], k = w / 1000 * pos(v.h) * 30 * (entero(v.q) || 1); if (!k) return error('Escribí las horas de uso.'); return salida('Por mes', k * pos(v.p), [['Consumo', k, 'num', 'kWh'], ['Potencia usada', w, 'num', 'W'], ['Por hora de uso', w / 1000 * pos(v.p)], ['En el año', k * pos(v.p) * 12]], `Suma <strong>${$f(k * pos(v.p))}</strong> a tu recibo cada mes.`); },
     claves: [/cuanto gasta|aire acondicionado|abanico|electrodomestico/]
   });
@@ -71,7 +71,7 @@
   T({
     id: 'gasolina', prioridad: 10, titulo: 'Precio de la gasolina y tanque lleno', tituloCorto: 'Gasolina', corto: 'Súper, regular y diésel.',
     desc: 'Mirá cuánto cuesta llenar el tanque en Nicaragua y cuánto gastás por mes, por litro y por galón.',
-    fuentes: [F.ine], ayuda: `${COMB} Son los precios de Managua: en otros departamentos suelen ser un poco más altos.`, campos: [op('t', 'Combustible', 'regular', [['regular', 'Regular'], ['super', 'Súper'], ['diesel', 'Diésel']]), num('l', 'Litros', 40, 'litros'), num('k', 'Kilómetros por mes', 800, 'km'), num('r', 'Rendimiento', 11, 'km por litro')],
+    fuentes: [F.comb], ayuda: `${COMB} Son los promedios de 74 estaciones de Managua, y casi todas cobran lo mismo. La más barata en regular y súper es la UNO de Ciudad Jardín, con cerca de un córdoba menos por litro. En otros departamentos suelen ser un poco más altos.`, campos: [op('t', 'Combustible', 'regular', [['regular', 'Regular'], ['super', 'Súper'], ['diesel', 'Diésel']]), num('l', 'Litros', 40, 'litros'), num('k', 'Kilómetros por mes', 800, 'km'), num('r', 'Rendimiento', 11, 'km por litro')],
     calcular(v) { if (!(v.l > 0 && v.r > 0)) return error('Completá litros y rendimiento.'); const p = D[v.t], m = pos(v.k) / v.r * p; return salida('Llenar el tanque', v.l * p, [['Precio por litro', p], ['Precio por galón', p * 3.78541], ['Con un tanque hacés', v.l * v.r, 'num', 'km'], ['Costo por kilómetro', p / v.r], ['Gasto por mes', m]], `Con C$500 cargás <strong>${n(500 / p, 1)} litros</strong>.`); },
     claves: [/gasolina|combustible|diesel|tanque/], desdeTexto: h => ({ t: /super/.test(h.texto) ? 'super' : /diesel/.test(h.texto) ? 'diesel' : 'regular' })
   });

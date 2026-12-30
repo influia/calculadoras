@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Nicaragua, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -179,6 +179,16 @@ Datos y cuentas compartidas en `assets/js/paises/sv.js` (`D` y `F`, con sus fuen
 Secciones especiales: `sv/donde-rinde-mas.html` (`rinde-ui.js`, el mismo de Colombia) y `sv/que-banco-cobra-menos.html` (`sv-prestamos-ui.js`), con texto fijo en `herramientas/bancos-sv-paginas.js`. Las tasas salen del PDF que la Superintendencia publica cada mes: `herramientas/tasas-sv.py` lo resume en `assets/datos/sv-tasas.json`. Se corre a mano entre el 5 y el 10 de cada mes: el sitio de la Superintendencia rechaza a los servidores de GitHub (403), así que no hay tarea automática. El PDF cambia de diseño: si algo no cierra, el programa no escribe nada.
 
 Cada 14 días: combustibles (`D.gasolina`, `gasolinaHasta`). Cada mes: gas propano, inflación, canasta y tasas de depósitos (`D.bancos`, para la calculadora, y `herramientas/tasas-sv.py` para las secciones). Cada enero: garantía de depósitos (`D.igd` y `rinde-ui.js`). Cada tres meses: luz (`D.luz`). En octubre: monto del aguinaldo exento de renta (`D.exentoAguinaldo`, se aprueba cada año). En 2027: reforma de pensiones anunciada (`sv-pension.js`). Fuera por no poder confirmarse: tabla de ANDA, tasas máximas de usura, pensiones de invalidez y sobrevivencia.
+
+### Nicaragua
+
+Datos y cuentas compartidas en `assets/js/paises/ni.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ni-trabajo.js`, `ni-inss.js`, `ni-impuestos.js`, `ni-negocios.js`, `ni-finanzas.js`, `ni-vida.js` y `ni-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-nicaragua.js`; páginas: `herramientas/nicaragua.js`. Portada propia (`ni/index.html`) y un solo mapa. Los textos van de "vos" y los montos, `C$1,234.50`.
+
+Sección `ni/canasta.html`: programa en `ni-canasta-ui.js`, textos en `herramientas/canasta-ni-pagina.js`. Las planillas del INIDE las lee `herramientas/canasta-ni.py` dos veces por semana (`.github/workflows/nicaragua.yml`) y el resultado queda en la rama `datos-ni`.
+
+Sección `ni/luz.html`: programa en `ni-luz-ui.js`, textos en `luz-ni-pagina.js`. La tarifa se carga a mano en `D.luz`, con los pliegos que el INE publica cada mes (en 2026 no cambió). Control: 100 kWh en Managua tienen que dar lo mismo que la fila de luz de la canasta del INIDE por 100.
+
+En enero: tarifa de luz, timbres, zona franca y sticker de rodamiento. En marzo: salarios mínimos. Cada mes: inflación, canasta (`D.canasta`), combustibles, gas y tasas.
 
 ### Bolivia
 

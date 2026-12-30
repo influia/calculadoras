@@ -23,8 +23,18 @@
     iva: 15, irEmpresa: 30,
     dolar: 36.6243, compra: 36.35, venta: 37.15, // oficial fijo en 2027; bancos, valores típicos del 30/12/2026
     regular: 47.82, super: 49.00, diesel: 43.22, kerosene: 51.26, gas: { 10: 180, 25: 436, 100: 2004 }, // INE, 28/12/2026
-    inflacion: 4.16, inflacionMes: 0.51, canasta: 21788, canastaAlimentos: 15717, canastaHogar: 3660, canastaRopa: 2410.28,
-    tasaBcn: 8.76, bus: 2.5
+    inflacion: 4.16, inflacionMes: 0.51, canasta: 21855.95, canastaAlimentos: 15759.61, canastaHogar: 3664.70, canastaRopa: 2431.64, // INIDE, noviembre de 2026
+    tasaBcn: 8.76, bus: 2.5,
+    /* Tarifa residencial de Disnorte y Dissur, diciembre de 2026 (INE). Fue la misma todo el año. Bloques: [kWh del bloque, C$ por kWh].
+       "social" es la subsidiada, para consumos de hasta 150 kWh. Fijo y alumbrado: [hasta qué consumo, C$]; el alumbrado de Managua es fijo y en el resto va por kWh.
+       Control: 100 kWh en Managua dan C$324.55, lo mismo que usa el INIDE en la canasta básica. */
+    luz: {
+      social: { bloques: [[25, 1.2403], [25, 2.9669], [50, 3.4217], [50, 6.2020]], fijo: [[100, 25.4730], [150, 36.0473]], alumbrado: {
+        managua: [[25, 12.7810], [50, 16.4004], [100, 20.0450], [150, 91.7093]], chinandega: [[100, 0.4221], [150, 0.5027]], sanjuan: [[150, 0.4265]], resto: [[100, 0.4879], [150, 0.8256]] } },
+      plena: { bloques: [[25, 2.4807], [25, 5.9337], [50, 6.2212], [50, 8.2693], [350, 8.3895], [500, 13.3253], [Infinity, 15.1821]], fijo: [[150, 36.0473], [500, 105.0272], [1000, 195.3512], [Infinity, 420.1088]], alumbrado: {
+        managua: [[25, 15.5999], [50, 20.0175], [100, 24.4659], [150, 91.7093], [500, 93.9298], [1000, 244.6857], [Infinity, 353.4385]], chinandega: [[Infinity, 0.5027]], sanjuan: [[150, 0.4265], [500, 0.4647], [Infinity, 0.5030]], resto: [[Infinity, 0.8256]] } },
+      regulacion: 1, tope: 150
+    }
   };
 
   const F = {
@@ -47,7 +57,9 @@
     tasas: { t: 'La Prensa: tasas de interés de los bancos, octubre de 2026', url: 'https://www.laprensani.com/2026/11/26/economia/3816754-se-abaratan-las-tasas-de-interes-de-la-gran-mayoria-de-los-creditos-de-los-bancos-en-nicaragua' },
     ine: { t: 'Instituto Nicaragüense de Energía (INE)', url: 'https://www.ine.gob.ni/' },
     ipc: { t: 'Inflación de noviembre de 2026 (INIDE)', url: 'https://riotimesonline.com/nicaragua-inflation-november-2026-inide' },
-    canasta: { t: 'La Prensa: canasta básica de octubre de 2026 (INIDE)', url: 'https://www.laprensani.com/2026/11/18/economia/3813576-lo-que-ocultaba-el-inide-canasta-basica-va-rumbo-a-los-22000-cordobas' },
+    canasta: { t: 'INIDE: canasta básica de noviembre de 2026', url: 'https://www.inide.gob.ni/Home/canasta' },
+    luz: { t: 'INE: pliego tarifario de Disnorte y Dissur, diciembre de 2026', url: 'https://www.ine.gob.ni/?page_id=128939' },
+    comb: { t: 'INE: precios de combustibles por estación', url: 'https://www.ine.gob.ni/?page_id=129076' },
     feriados: { t: 'Calendario de feriados de Nicaragua', url: 'https://www.jibble.io/es/recursos/calendario-feriados-nicaragua' },
     aguinaldo: { t: 'Bloomberg Línea: cómo se calcula el aguinaldo', url: 'https://www.bloomberglinea.com/2025/12/02/paso-a-paso-para-calcular-el-aguinaldo-en-nicaragua-este-2025/' },
     alimentos: { t: 'La Lupa: pensión de alimentos en Nicaragua', url: 'https://lalupa.press/explicativo-todo-lo-que-debes-saber-acerca-de-la-pension-de-alimentos/' },
@@ -57,6 +69,13 @@
   };
 
   /* ---------- Cuentas compartidas ---------- */
+  /* Recibo de luz residencial. Pasados los 150 kWh se pierde el subsidio de todos los bloques y se paga IVA (Ley 272, art. 139) */
+  const reciboLuz = (k, zona = 'managua', plena = k > D.luz.tope) => {
+    const t = D.luz[plena ? 'plena' : 'social'], de = l => (l.find(x => k <= x[0]) || l[l.length - 1])[1];
+    let q = k, energia = 0; for (const [b, p] of t.bloques) { energia += Math.min(q, b) * p; q -= Math.min(q, b); }
+    const fijo = de(t.fijo), a = de(t.alumbrado[zona]), alumbrado = zona === 'managua' ? a : a * k, regulacion = energia * D.luz.regulacion / 100, sub = energia + fijo + alumbrado + regulacion, iva = k > D.luz.tope ? sub * D.iva / 100 : 0;
+    return { energia, fijo, alumbrado, regulacion, iva, total: sub + iva };
+  };
   const entero = x => Math.max(0, Math.floor(x || 0)), pos = x => Math.max(0, x || 0);
   const franjas = (base, E) => E.reduce((s, [d, t], i) => s + Math.max(0, Math.min(base, i + 1 < E.length ? E[i + 1][0] : Infinity) - d) * t / 100, 0);
   /* El INSS se resta antes de calcular el IR. El IR del mes es la doceava parte del anual */
@@ -111,7 +130,7 @@
       'general/conversor-tasas': { tna: 17 }, 'general/inflacion-acumulada': { mensual: 0.3 }, 'general/poder-adquisitivo': { inf: D.inflacion },
       'general/cuotas-o-contado': { inf: 0.3 }, 'general/ahorro-objetivo': { tasa: 4 }, 'general/sistema-aleman': { tna: 8.5 },
       'general/tarjeta-pago-minimo': { tna: 24, iva: 0 }, 'general/recargo-tarjeta': { com: 4, iva: 15 }, 'general/crecimiento-ventas': { inf: D.inflacion }, 'general/ganancia-por-venta': { imp: 15 },
-      'general/costo-viaje': { precio: D.regular }, 'general/rendimiento-auto': { precio: D.regular }, 'general/consumo-electrico': { precio: 7 }
+      'general/costo-viaje': { precio: D.regular }, 'general/rendimiento-auto': { precio: D.regular }, 'general/consumo-electrico': { precio: 9.74 }
     },
     ejemplos: ['cuánto me queda si gano 15000 córdobas', 'aguinaldo con un salario de 12000', 'liquidación por despido con 14000', 'IVA de 2500', 'pasar 200 dólares a córdobas', 'pensión del INSS con 1000 semanas'],
     perfiles: {
@@ -139,7 +158,7 @@
       { perfiles: ['casa'], titulo: 'IBI', detalle: 'Primera mitad hasta el 31 de marzo; segunda, hasta el 30 de junio.', proxima: proxDia(31, [3, 6]) },
       { perfiles: ['vehiculo'], titulo: 'Sticker de rodamiento', detalle: 'Hasta el 31 de marzo.', proxima: proxDia(31, [3]) }
     ],
-    util: { $f, n, D, F, REVISADO, entero, pos, franjas, neto, tasaAct, irAct, brutoDe, indemMeses, parse, mas, dias, fecha, mesesEntre, antig, pago, feriados, error, salida, R, din, pct, dt, txt, num, op, siNo, sal, COR, primero }
+    util: { $f, n, D, F, REVISADO, entero, pos, franjas, neto, tasaAct, irAct, brutoDe, indemMeses, parse, mas, dias, fecha, mesesEntre, antig, pago, feriados, reciboLuz, error, salida, R, din, pct, dt, txt, num, op, siNo, sal, COR, primero }
   });
 
   /* ---------- Textos de la interfaz ---------- */
@@ -150,7 +169,7 @@
           <p class="lead">Cifras con fecha y fuente, el resultado explicado en palabras simples y escenarios para comparar antes de decidir.</p>`,
     cats: { jubilacion: 'INSS y jubilación', impuestos: 'Impuestos y DGI', hogar: 'Casa, carro y recibos', utiles: 'Trámites y fechas' },
     menu: z => [['ni/index.html#todas', 'Calculadoras'], ...(z ? [[z.url, z.nombre]] : []), ['ni/perfil.html', 'Mi perfil']],
-    pieMenu: [['ni/index.html', 'Calculadoras de Nicaragua'], ['ni/departamentos.html', 'Mapa de departamentos'], ['como-calculamos.html', 'Cómo calculamos'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']],
+    pieMenu: [['ni/index.html', 'Calculadoras de Nicaragua'], ['ni/canasta.html', '¿Cuánto subió tu compra?'], ['ni/luz.html', 'Recibo de luz'], ['ni/departamentos.html', 'Mapa de departamentos'], ['como-calculamos.html', 'Cómo calculamos'], ['acerca.html', 'Quiénes somos'], ['contacto.html', 'Contacto'], ['privacidad.html', 'Privacidad y cookies']],
     consejos: Object.assign({}, ES.consejos, {
       impuestos: 'para decisiones importantes consultá con un contador o con la DGI', trabajo: 'ante un despido o un reclamo consultá con el Ministerio del Trabajo o con un abogado laboralista', jubilacion: 'antes de iniciar un trámite confirmá tus semanas y tus datos con el INSS',
       finanzas: 'antes de invertir o endeudarte, revisá las condiciones finales con la entidad', dolar: 'cada banco pone su precio de compra y venta, así que confirmalo antes de cambiar', mercadopago: 'confirmá las comisiones en la aplicación'
