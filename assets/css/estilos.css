@@ -184,8 +184,8 @@ button.sec:hover{background:var(--sup2)}
 /* México es más ancho: letra mayor, y los estados chicos muestran su nombre solo al acercarse */
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-co .rot{font-size:calc(16px*var(--esc,1))}.mapa-co .rot.chico{font-size:calc(11px*var(--esc,1))}
-.mapa-uy .rot,.mapa-pt .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot{font-size:calc(16px*var(--esc,1))}
-.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-uy .rot,.mapa-pt .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-do .rot{font-size:calc(16px*var(--esc,1))}
+.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
 .mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
 .mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}
@@ -277,7 +277,7 @@ button.sec:hover{background:var(--sup2)}
 .panel-dolar h3{margin:0 0 8px}.panel-dolar ul{margin:0;padding-left:20px}
 .cotizaciones table{border-collapse:collapse}.cotizaciones th,.cotizaciones td{padding:9px 0 9px 10px;border-bottom:1px solid var(--linea)}.cotizaciones th:first-child{padding-left:0}
 .noticias{list-style:none;padding:0;margin:20px 0;max-width:760px}.noticias li{padding:14px 0;border-top:1px solid var(--linea)}.noticias time{color:var(--suave);font-size:14px}.noticias h3{margin:2px 0 6px;font-size:19px}.noticias p{margin:0}
-#dolar-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+#dolar-grafico .chips button[aria-pressed=true],#do-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .lienzo{position:relative;margin-top:14px}.lienzo svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .lienzo text{fill:var(--suave);font:12px "Red Hat Text",system-ui,sans-serif}.lienzo .etq{fill:var(--ink);font-weight:700}
 .lienzo .grilla{stroke:var(--linea);stroke-width:1}.lienzo .cursor line{stroke:var(--suave)}.lienzo .cursor circle{stroke:var(--sup);stroke-width:2}
