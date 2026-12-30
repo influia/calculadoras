@@ -120,9 +120,14 @@ Datos y cuentas compartidas en `assets/js/paises/py.js` (`D` y `F`, con sus fuen
 
 En enero: decreto de feriados movibles, patente e inmobiliario, y pensión de adultos mayores. En julio: salario mínimo y jornal (`D.sm`, `D.jornal`, `D.parcial`), que mueven multas, bonificación familiar, topes del IPS y garantía de depósitos. Cada mes: tope de usura, tasas de CDA, combustibles e inflación.
 
+Secciones especiales: `py/dolar.html` (`py-dolar-ui.js`; casas de cambio en vivo de cotizaciones.volpe.com.py, un proyecto abierto; `MENSUAL` se completa a mano cada mes con el valor del Banco Central) y `py/combustibles.html` (precios por emblema a mano en `tanque-ui.js`, junto con `D.combustible`).
+
+
 ### Perú
 
 Datos y cuentas compartidas en `assets/js/paises/pe.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pe-trabajo.js`, `pe-pensiones.js`, `pe-impuestos.js`, `pe-negocios.js`, `pe-finanzas.js`, `pe-vida.js` y `pe-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-peru.js`; páginas: `herramientas/peru.js`. Mismo modelo que Uruguay: portada propia (`pe/index.html`) y un solo mapa, con Lima Metropolitana y Lima provincias por separado. Los textos van de "tú" y los números con coma de miles. El dólar se escribe a mano.
+
+Secciones especiales: `pe/dolar.html` (`dolar-pais-ui.js`) y `pe/inflacion.html` (`pe-inflacion-ui.js`). Los datos salen del Banco Central de Reserva por la tarea "Dólar de Bolivia y Perú" (`.github/workflows/dolar.yml`, `herramientas/dolar-datos.py`, rama `datos-dolar`). Permiten reproducirlos citando la fuente.
 
 En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cuarta, prima y tope de las AFP. Cuando salga el decreto: sueldo mínimo de S/ 1,300 (`D.rmv`). En mayo y noviembre: tasas máximas del BCRP. En junio: jornales de construcción civil. Cada mes: luz, combustibles, inflación y tasas promedio.
 
@@ -131,9 +136,13 @@ En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cua
 
 Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ec-trabajo.js`, `ec-iess.js`, `ec-impuestos.js`, `ec-negocios.js`, `ec-finanzas.js`, `ec-casa.js` y `ec-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-ecuador.js`; páginas: `herramientas/ecuador.js`. Portada propia (`ec/index.html`) y un solo mapa. La moneda es el dólar, así que no hay conversor. `D.leyDecimos` decide si los décimos aportan al IESS por defecto: pasa a `'si'` cuando la ley de diciembre de 2026 salga en el Registro Oficial.
 
+Secciones especiales, las dos a mano: `ec/combustibles.html` (precios en `tanque-ui.js`, el 12 de cada mes, junto con `D.gasolina`) y `ec/donde-rinde-mas.html` (tasas por entidad en `ec-rinde-ui.js`, cada mes, del tarifario enlazado en cada una).
+
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
 
 ### Bolivia
+
+Secciones especiales: `bo/dolar.html` (`dolar-pais-ui.js`; historia del Banco Central por la tarea "Dólar de Bolivia y Perú", paralelo en vivo de DolarApi) y `bo/combustibles.html` (precios a mano en `tanque-ui.js`: el diésel puede cambiar cada cuatro días).
 
 Revisar en enero (salario mínimo, categorías y fechas) y cuando salga la escala anual del impuesto a vehículos.
 Guías: `herramientas/guias-bolivia.js` y `guias-departamentos.js`. Mapa: `bo-mapa.js` y `bo-departamentos-ui.js`.

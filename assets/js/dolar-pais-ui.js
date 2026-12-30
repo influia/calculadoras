@@ -1,4 +1,4 @@
-/* Páginas co/dolar.html y uy/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
+/* Páginas co, uy, bo y pe/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
    Lo que cambia de un país a otro está en PAISES: `serie(desde)` devuelve [[día, precio]…] de viejo a nuevo; `enFecha(día)`, el precio que regía ese día. */
 (function () {
   'use strict';
@@ -9,6 +9,9 @@
   const UY = window.URUGUAY_DATOS || 'https://datosuruguay.com/api/v1/';
   const URUGUAY = u => pedir(UY + u).then(r => r.data.map(x => [x.date, +x.value]).reverse());
   let todoUY;
+  /* Bolivia y Perú: los arma herramientas/dolar-datos.py y quedan en la rama "datos-dolar" */
+  const RAMA = a => pedir((window.DOLAR_DATOS || 'https://raw.githubusercontent.com/influia/calculadoras/datos-dolar/') + a);
+  const FIJO = 6.96; // bolivianos por dólar, desde 2012 hasta el 26/6/2026
   const PAISES = {
     co: {
       clave: 'dolar:co', locale: 'es-CO', zona: 'America/Bogota', dec: 2, nombre: 'la TRM', moneda: 'pesos', primera: '1991-12-02',
@@ -19,17 +22,25 @@
       clave: 'dolar:uy', locale: 'es-UY', zona: 'America/Montevideo', dec: 2, vos: true, nombre: 'el dólar interbancario', precio: 'El dólar interbancario del', moneda: 'pesos', primera: '2000-08-14',
       serie: () => URUGUAY('exchange-rates/usd?limit=1400'), enFecha: f => (todoUY = todoUY || Promise.all([5000, 0].map(o => URUGUAY(`exchange-rates/usd?limit=5000&offset=${o}`))).then(l => l.flat()).catch(e => { todoUY = null; throw e; })).then(l => l.filter(x => x[0] <= f).pop()),
       mostrador: () => Promise.all([pedir(UY + 'exchange-rates/quotes'), URUGUAY('exchange-rates/ars?limit=400'), URUGUAY('exchange-rates/brl?limit=10')])
+    },
+    bo: {
+      clave: 'dolar:bo', locale: 'es-BO', zona: 'America/La_Paz', dec: 2, vos: true, signo: 'Bs ', nombre: 'el dólar oficial', precio: 'El dólar oficial del', moneda: 'bolivianos', primera: '2012-01-02', extra: paralelo,
+      serie: () => RAMA('bo.json').then(d => { const l = []; for (let a = 2012; a <= 2025; a++) for (let m = 1; m <= 12; m++) l.push([`${a}-${String(m).padStart(2, '0')}-02`, FIJO]); return [...l, ...d.oficial]; })
+    },
+    pe: {
+      clave: 'dolar:pe', locale: 'es-PE', zona: 'America/Lima', dec: 3, signo: 'S/ ', nombre: 'el dólar interbancario', precio: 'El dólar interbancario del', moneda: 'soles', primera: '1997-01-02', extra: puntas,
+      serie: () => RAMA('pe.json').then(d => { compra = d.compra; return d.dolar; })
     }
   };
-  let P, serie = [], hoy, manana, rango = 365;
+  let P, serie = [], hoy, manana, compra, rango = 365;
   const v = (tu, vos) => P.vos ? vos : tu;
-  const plata = (n, d = P.dec) => '$' + n.toLocaleString(P.locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+  const plata = (n, d = P.dec) => (P.signo || '$') + n.toLocaleString(P.locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
   const pct = n => Math.abs(n).toLocaleString(P.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
   const isoHoy = () => new Date().toLocaleDateString('en-CA', { timeZone: P.zona });
   const restar = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   const dia = (f, o = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(f + 'T12:00:00').toLocaleDateString(P.locale, o);
   const rige = f => { let r = null; for (const x of serie) { if (x[0] > f) break; r = x; } return r; };
-  const numero = s => { const n = parseFloat(String(s).replace(/[^\d,]/g, '').replace(',', '.')); return n > 0 ? n : 0; };
+  const numero = s => { const n = parseFloat(P.locale === 'es-PE' ? String(s).replace(/[^\d.]/g, '') : String(s).replace(/[^\d,]/g, '').replace(',', '.')); return n > 0 ? n : 0; };
 
   function fichas() {
     const c = [[7, 'En una semana'], [30, 'En un mes'], [365, 'En un año']].map(([d, t]) => {
@@ -108,6 +119,35 @@
     }).catch(() => { caja.innerHTML = '<p>No pudimos traer los precios del BROU. Probá de nuevo en unos minutos.</p>'; });
   }
 
+  /* Bolivia: el oficial contra el paralelo (Binance), en vivo */
+  function paralelo() {
+    const caja = $('dp-paralelo');
+    pedir('https://bo.dolarapi.com/v1/dolares').then(l => {
+      const o = l.find(x => x.casa === 'oficial'), b = l.find(x => x.casa === 'binance'), br = (b.venta / o.venta - 1) * 100, hora = new Date(b.fechaActualizacion).toLocaleString(P.locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: P.zona, hour12: false });
+      caja.innerHTML = `<div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Dólar</th><th scope="col">Si vendés, te pagan</th><th scope="col">Si comprás, te cobran</th></tr></thead><tbody>${[['Oficial', o], ['Paralelo (Binance)', b]].map(([n, x]) => `<tr><th scope="row">${n}</th><td><strong>${plata(x.compra)}</strong></td><td><strong>${plata(x.venta)}</strong></td></tr>`).join('')}</tbody></table></div><p>${Math.abs(br) < 0.5 ? 'Hoy cuestan casi lo mismo.' : `El paralelo está <strong>${pct(br)} ${br > 0 ? 'más caro' : 'más barato'}</strong> que el oficial.`}</p><p class="aviso">Precio del ${hora.replace(', ', ' a las ')}. El oficial es una referencia: tu banco puede cobrarte otro.</p>`;
+      const cuenta = () => {
+        const n = numero($('dp-cam-n').value), compro = $('dp-cam-op').value === 'compra', r = $('dp-cam-r'), k = compro ? 'venta' : 'compra', a = n * o[k], p = n * b[k], gana = compro ? a <= p : a >= p;
+        if (!n) { r.innerHTML = '<p>Escribí cuántos dólares.</p>'; return; }
+        r.innerHTML = `<p class="principal-l">${compro ? 'Pagás' : 'Te dan'}, al ${gana ? 'oficial' : 'paralelo'}</p><p class="principal">${plata(gana ? a : p)}</p><p>Al ${gana ? 'paralelo' : 'oficial'} serían ${plata(gana ? p : a)}: ${Math.abs(a - p) < 0.005 ? 'lo mismo' : `<strong>${plata(Math.abs(a - p))}</strong> ${compro ? 'más' : 'menos'}`}.</p><p>Con el dólar a ${plata(FIJO)}, como hasta junio de 2026, ${n.toLocaleString(P.locale)} dólares eran ${plata(n * FIJO)}.</p>`;
+      };
+      ['dp-cam-op', 'dp-cam-n'].forEach(i => $(i).addEventListener('input', cuenta)); $('dp-cambio').hidden = false; cuenta();
+    }).catch(() => { caja.innerHTML = '<p>No pudimos traer el dólar paralelo. Probá de nuevo en unos minutos.</p>'; });
+  }
+  /* Perú: compra y venta entre bancos, y cuánto se queda quien te cambia */
+  function puntas() {
+    $('dp-puntas').innerHTML = `<p>El último día publicado, los bancos compraban a <strong>${plata(compra)}</strong> y vendían a <strong>${plata(hoy[1])}</strong> entre ellos.</p>`;
+    const cuenta = () => {
+      const n = numero($('dp-cam-n').value), c = numero($('dp-cam-c').value), v = numero($('dp-cam-v').value), r = $('dp-cam-r');
+      if (!n || !c || !v) { r.innerHTML = '<p>Copia los dos precios que te muestran: el de compra y el de venta.</p>'; return; }
+      if (v < c) { r.innerHTML = '<p>Revisa: el precio de venta siempre es mayor que el de compra.</p>'; return; }
+      if (Math.abs(c / hoy[1] - 1) > 0.5 || Math.abs(v / hoy[1] - 1) > 0.5) { r.innerHTML = '<p>Revisa los precios: están muy lejos del dólar de hoy.</p>'; return; }
+      const m = (v - c) / ((v + c) / 2) * 100;
+      r.innerHTML = `<p class="principal-l">Si vendes ${n.toLocaleString(P.locale)} dólares te dan</p><p class="principal">${plata(n * c, 2)}</p><p>Si los compras, pagas ${plata(n * v, 2)}. La diferencia entre los dos precios es ${pct(m)}: ${m < 1 ? 'es poco, buen lugar para cambiar' : m < 2.5 ? 'es normal, pero compara con otra casa de cambio' : 'es mucho, busca otro lugar'}.</p>`;
+    };
+    $('dp-cam-c').value = (hoy[1] - 0.03).toFixed(3); $('dp-cam-v').value = (hoy[1] + 0.03).toFixed(3);
+    ['dp-cam-n', 'dp-cam-c', 'dp-cam-v'].forEach(i => $(i).addEventListener('input', cuenta)); cuenta();
+  }
+
   C.paginaDolarPais = pais => {
     P = PAISES[pais];
     C.fijarPais(pais);
@@ -119,7 +159,7 @@
       $('dp-fecha').textContent = vieja ? `Último dato: ${dia(hoy[0])}. La fuente todavía no publica otro más nuevo` : P.precio ? `Precio de referencia del ${dia(hoy[0], { weekday: 'long', day: 'numeric', month: 'long' })}` : `Actualizado para hoy, ${dia(isoHoy(), { weekday: 'long', day: 'numeric', month: 'long' })}`;
       $('dp-panel').hidden = false;
       $('dp-dia').min = P.primera; $('dp-dia').max = isoHoy(); $('dp-dia').value = restar(isoHoy(), 365);
-      fichas(); convertir(); enFecha(); grafico(); ultimos(); if (P.mostrador) mostrador();
+      fichas(); convertir(); enFecha(); grafico(); ultimos(); if (P.mostrador) mostrador(); if (P.extra) P.extra();
     }).catch(() => { $('dp-fecha').textContent = `No pudimos traer el dólar de hoy. ${v('Intenta', 'Probá')} de nuevo en unos minutos.`; });
     $('dp-usd').addEventListener('input', () => convertir()); $('dp-local').addEventListener('input', () => convertir('local')); $('dp-ofrecen').addEventListener('input', () => convertir());
     $('dp-dia').addEventListener('change', enFecha); $('dp-dia-usd').addEventListener('input', enFecha);
