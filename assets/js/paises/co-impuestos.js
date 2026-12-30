@@ -116,7 +116,7 @@
     id: 'herencia', prioridad: 9, titulo: 'Impuesto por recibir una herencia', corto: 'Cuánto paga cada heredero.',
     desc: 'Calcula el impuesto de ganancia ocasional de una herencia, con las partes exentas de la vivienda y de cada heredero.',
     fuentes: [{ t: 'Ganancias ocasionales exentas en herencias', url: 'https://www.gerencie.com/guia-renta/conceptos/ganancias-ocasionales-exentas' }, F_GO, F.uvt], ayuda: `Tarifa: 15%. No pagan las primeras 13.000 UVT (${$f(uv(13000))}) de la casa donde vivía la persona, las primeras 6.500 UVT de otros inmuebles y, para cónyuge e hijos, 3.250 UVT de lo que recibe cada uno. Para hermanos, sobrinos u otras personas no aplica esa última parte: es exento 20%, hasta 1.625 UVT. Suponemos partes iguales. No incluye notaría, abogado ni registro. ${notaUVT}`,
-    campos: [din('c', 'Casa donde vivía la persona', 500000000), din('i', 'Otros inmuebles', 0), din('o', 'Dinero, carros y otros bienes', 200000000), num('k', 'Herederos', 2), op('p', 'Quiénes son', 'l', [['l', 'Cónyuge o hijos'], ['x', 'Hermanos, sobrinos u otros']])],
+    campos: [din('c', 'Casa donde vivía la persona', 900000000), din('i', 'Otros inmuebles', 0), din('o', 'Dinero, carros y otros bienes', 200000000), num('k', 'Herederos', 2), op('p', 'Quiénes son', 'l', [['l', 'Cónyuge o hijos'], ['x', 'Hermanos, sobrinos u otros']])],
     calcular(v) {
       const t = pos(v.c) + pos(v.i) + pos(v.o), k = entero(v.k); if (!t || !k) return error('Escribe los bienes y cuántos herederos son.');
       const g = (pos(v.c - uv(13000)) + pos(v.i - uv(6500)) + pos(v.o)) / k, e = v.p === 'l' ? Math.min(g, uv(3250)) : Math.min(g * 0.2, uv(1625)), x = (g - e) * 0.15;
@@ -200,7 +200,7 @@
     id: 'sancion-por-declarar-tarde', prioridad: 10, titulo: 'Sanción por declarar tarde', corto: 'La multa de extemporaneidad de la DIAN.',
     desc: 'Calcula la sanción por presentar tarde tu declaración de renta o de IVA, con la sanción mínima y la reducción.',
     fuentes: [F_SAN, F.uvt], ayuda: `Es 5% del impuesto a cargo por cada mes o parte de mes, sin pasar de 100%. Si la DIAN ya te envió un emplazamiento, es 10% por mes y hasta 200%. Nunca baja de 10 UVT: ${$f(uv(10))} en 2027. Si no diste impuesto a cargo, se calcula sobre ingresos: 0,5% por mes. La reducción a la mitad pide no haber declarado tarde en los dos años anteriores. ${notaUVT}`,
-    campos: [din('i', 'Impuesto a cargo', 1200000), num('m', 'Meses o fracción de retraso', 2, 'meses'), siNo('e', '¿La DIAN ya te emplazó?'), siNo('r', '¿Es tu primera vez en dos años?', 'si', 'Reduce la sanción a la mitad.')],
+    campos: [din('i', 'Impuesto a cargo', 12000000), num('m', 'Meses o fracción de retraso', 3, 'meses'), siNo('e', '¿La DIAN ya te emplazó?'), siNo('r', '¿Es tu primera vez en dos años?', 'si', 'Reduce la sanción a la mitad.')],
     calcular(v) {
       const m = Math.ceil(pos(v.m)); if (!m) return error('Escribe los meses de retraso.'); if (!(v.i > 0)) { const x = uv(10); return salida('Sanción mínima', x, [], `Sin impuesto a cargo pagas al menos <strong>${$f(x)}</strong>. Puede ser más, según tus ingresos del año.`); }
       const k = v.e === 'si' ? 2 : 1, a = Math.min(v.i * k, v.i * 0.05 * k * m), re = v.r === 'si' && v.e !== 'si' ? a / 2 : a, x = Math.max(uv(10), re);
@@ -226,7 +226,7 @@
     calcular(v) {
       if (!(v.p > 0) || !(v.t > 0)) return error('Escribe precio y dólar.'); if (v.p > 2000) return error('Más de US$ 2.000 no entra como envío postal: es una importación ordinaria.');
       const b = (v.p + pos(v.e)) * v.t, a = v.p > 200 ? b * 0.1 : 0, i = v.i === 'si' ? 0 : (b + a) * 0.19;
-      return salida('Costo total', b + a + i, [['Producto y envío', b], a && ['Arancel (10%)', a], ['IVA (19%)', i]], [`Te sale en <strong>${$f(b + a + i)}</strong>.`, a ? 'Si divides la compra en varios envíos a la misma dirección, la DIAN puede juntarlos.' : 'Hasta 2026 esta compra no pagaba IVA.']);
+      return salida('Costo total', b + a + i, [['Producto y envío', b], a && ['Arancel (10%)', a], ['IVA (19%)', i]], [`Te sale en <strong>${$f(b + a + i)}</strong>.`, a ? 'Si divides la compra en varios envíos a la misma dirección, la DIAN puede juntarlos.' : 'Hasta 2026 muchas compras como esta no pagaban IVA.']);
     },
     claves: [/temu|shein|amazon|aliexpress|exterior|casillero|importa/], desdeTexto: h => ({ p: primero(h) })
   });

@@ -8,7 +8,7 @@
   const FUENTES = {
     cuota: { t: 'Cuota monetaria de 2026 por departamento (Resolución 0091 de 2026)', url: 'https://asocajas.org.co/estos-son-los-valores-de-la-cuota-monetaria-para-2026/' },
     gas: { t: 'Gasolina y ACPM en diciembre de 2026', url: 'https://www.portafolio.co/economia/gasolina-y-acpm-no-subiran-en-diciembre-de-2026-estos-son-los-precios-por-ciudad-en-colombia-507468' },
-    iva: { t: 'DIAN: departamentos con exclusión de IVA', url: 'https://normograma.dian.gov.co/dian/compilacion/docs/estatuto_tributario.htm' }
+    iva: { t: 'DIAN: departamentos con exclusión de IVA', url: 'https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_10877_2024.htm' }
   };
   /* id, nombre, capital, región, cuota monetaria 2026, [ciudad, gasolina, ACPM], IVA */
   const lista = [
@@ -22,7 +22,7 @@
   ].map(([id, nombre, capital, region, cuota, g, iva]) => ({ id, nombre, capital, region, cuota, gas: g ? { ciudad: g[0], c: g[1], a: g[2] } : null, iva: iva || '', calcs: ['co/cuota-monetaria', ...(g ? ['co/tanque-de-gasolina'] : []), 'co/gastos-de-escritura'] }));
   const IVA = { total: 'No se paga IVA en la isla', basicos: 'Sin IVA en alimentos, ropa, aseo, medicamentos y materiales de construcción', parte: 'Sin IVA en compras hechas bajo los convenios con Perú y Brasil' };
   const por = Object.fromEntries(lista.map(p => [p.id, p]));
-  C.zonas.co = { lista, por, REGIONES, FUENTES, IVA };
+  (C.zonas = C.zonas || {}).co = { lista, por, REGIONES, FUENTES, IVA };
   const s = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), url = q => 'co/departamentos.html#' + q.id;
   const buscar = (h, L) => { const p = L.slice().sort((a, b) => b.nombre.length - a.nombre.length).find(q => h.texto.includes(s(q.nombre)) || h.texto.includes(s(q.capital))); return p && p.id; };
 
