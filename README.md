@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, República Dominicana, Costa Rica, El Salvador, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -112,15 +112,22 @@ Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuen
 
 En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y literal E, topes de seguro de paro y enfermedad, pasividades, tarifas de UTE y OSE, y el coeficiente de alquileres. En julio: salario mínimo (`D.smJulio`) y servicio doméstico. Cada mes: UI, UR, combustibles, letras del BCU y coeficiente de alquileres.
 
+`uy/dolar.html` (`dolar-pais-ui.js`, el mismo de Colombia) y `uy/alquileres.html` (`uy-alquileres-ui.js`) piden los datos en vivo a datosuruguay.com (CC BY 4.0, con enlace visible obligatorio; 300 pedidos por hora por visitante). Los coeficientes de alquiler que esa web todavía no tiene salen de `COEF`, en `uy-casa.js`: hay que cargarlos cada mes. Textos fijos en `herramientas/dolar-uy-pagina.js` y `alquileres-uy-pagina.js`.
+
 ### Paraguay
 
 Datos y cuentas compartidas en `assets/js/paises/py.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `py-trabajo.js`, `py-ips.js`, `py-impuestos.js`, `py-negocios.js`, `py-finanzas.js`, `py-casa.js` y `py-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-paraguay.js`; páginas: `herramientas/paraguay.js`. Mismo modelo que Uruguay: portada propia (`py/index.html`) y un solo mapa. El dólar se escribe a mano: no hay una cotización abierta confirmada.
 
 En enero: decreto de feriados movibles, patente e inmobiliario, y pensión de adultos mayores. En julio: salario mínimo y jornal (`D.sm`, `D.jornal`, `D.parcial`), que mueven multas, bonificación familiar, topes del IPS y garantía de depósitos. Cada mes: tope de usura, tasas de CDA, combustibles e inflación.
 
+Secciones especiales: `py/dolar.html` (`py-dolar-ui.js`; casas de cambio en vivo de cotizaciones.volpe.com.py, un proyecto abierto; `MENSUAL` se completa a mano cada mes con el valor del Banco Central) y `py/combustibles.html` (precios por emblema a mano en `tanque-ui.js`, junto con `D.combustible`).
+
+
 ### Perú
 
 Datos y cuentas compartidas en `assets/js/paises/pe.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pe-trabajo.js`, `pe-pensiones.js`, `pe-impuestos.js`, `pe-negocios.js`, `pe-finanzas.js`, `pe-vida.js` y `pe-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-peru.js`; páginas: `herramientas/peru.js`. Mismo modelo que Uruguay: portada propia (`pe/index.html`) y un solo mapa, con Lima Metropolitana y Lima provincias por separado. Los textos van de "tú" y los números con coma de miles. El dólar se escribe a mano.
+
+Secciones especiales: `pe/dolar.html` (`dolar-pais-ui.js`) y `pe/inflacion.html` (`pe-inflacion-ui.js`). Los datos salen del Banco Central de Reserva por la tarea "Dólar de Bolivia y Perú" (`.github/workflows/dolar.yml`, `herramientas/dolar-datos.py`, rama `datos-dolar`). Permiten reproducirlos citando la fuente.
 
 En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cuarta, prima y tope de las AFP. Cuando salga el decreto: sueldo mínimo de S/ 1,300 (`D.rmv`). En mayo y noviembre: tasas máximas del BCRP. En junio: jornales de construcción civil. Cada mes: luz, combustibles, inflación y tasas promedio.
 
@@ -129,7 +136,17 @@ En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cua
 
 Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ec-trabajo.js`, `ec-iess.js`, `ec-impuestos.js`, `ec-negocios.js`, `ec-finanzas.js`, `ec-casa.js` y `ec-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-ecuador.js`; páginas: `herramientas/ecuador.js`. Portada propia (`ec/index.html`) y un solo mapa. La moneda es el dólar, así que no hay conversor. `D.leyDecimos` decide si los décimos aportan al IESS por defecto: pasa a `'si'` cuando la ley de diciembre de 2026 salga en el Registro Oficial.
 
+Secciones especiales, las dos a mano: `ec/combustibles.html` (precios en `tanque-ui.js`, el 12 de cada mes, junto con `D.gasolina`) y `ec/donde-rinde-mas.html` (tasas por entidad en `ec-rinde-ui.js`, cada mes, del tarifario enlazado en cada una).
+
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
+
+### Panamá
+
+Datos y cuentas compartidas en `assets/js/paises/pa.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pa-trabajo.js`, `pa-css.js`, `pa-impuestos.js`, `pa-negocios.js`, `pa-finanzas.js`, `pa-casa.js` y `pa-provincias.js`, que también tiene los datos de provincias y comarcas. Guías: `herramientas/guias-panama.js`; páginas: `herramientas/panama.js`. Portada propia (`pa/index.html`) y un solo mapa, con límites del Instituto Smithsonian (CC BY 4.0, hay que citarlo). El balboa vale un dólar, así que no hay conversor.
+
+Secciones especiales: `pa/gasolina.html` (`pa-gasolina-ui.js`) y `pa/super.html` (`pa-super-ui.js`). Los precios salen de los PDF de Acodeco: `herramientas/acodeco-pa.py` los lee y `.github/workflows/panama.yml` los deja en la rama `datos-pa`. Los máximos de combustible se cargan a mano.
+
+El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`, `D.gasolinaVence`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
 
 ### República Dominicana
 
@@ -138,6 +155,14 @@ Datos y cuentas compartidas en `assets/js/paises/do.js` (`D` y `F`, con sus fuen
 En enero: mínimo exento del IPI (`D.ipi`), interés de la DGII (`D.interes`), reglamento nuevo del RST (faltaba el definitivo) y fechas del marbete. En febrero y junio: salarios mínimos y topes de la TSS. En octubre: dependiente adicional. Cada trimestre: luz (`LUZ` en `do-vida.js`). Cada semana: combustibles (`D.galon`). Cada mes: tasas del Banco Central, inflación, canasta y rentabilidad de las AFP.
 
 `do/combustibles.html` y `do/colmado-o-super.html` usan precios que `.github/workflows/dominicana.yml` resume tres veces por día en la rama `datos-do`: `herramientas/combustibles-do.py` (la semana vigente sale de la portada del MICM; la historia desde 2010, de su CSV) y `herramientas/mercado-do.py` (tres CSV del MICM, que se actualizan más o menos una vez por mes). La lista `PRODUCTOS` empareja las filas por número y nombre. Los precios que no se parecen a la historia del producto se descartan: desde octubre de 2026 el archivo de colmados trae varias filas corridas. En pantalla: `do-combustibles-ui.js` y `do-colmado-ui.js`; textos fijos en `herramientas/combustibles-do-pagina.js` y `colmado-do-pagina.js`.
+
+### Guatemala
+
+Datos y cuentas compartidas en `assets/js/paises/gt.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `gt-trabajo.js`, `gt-igss.js`, `gt-impuestos.js`, `gt-negocios.js`, `gt-finanzas.js` y `gt-casa.js`; los datos de los departamentos, en `gt-departamentos.js`. Guías: `herramientas/guias-guatemala.js`; páginas: `herramientas/guatemala.js`. Portada propia (`gt/index.html`) y un solo mapa. Los textos van de "tú" y los montos como `Q1,234.50`. El dólar se escribe a mano.
+
+En enero: salario mínimo (`D.minimo`, mueve la deducción del ISR y el tope de pequeño contribuyente), años de la calcomanía y del traspaso, asuetos. En febrero, mayo, agosto y noviembre: luz (`D.luz`). Cada mes: combustibles y gas (`D.gasolina`, `D.gas`), canasta, inflación, tasas y dólar. El 30 de junio de 2027 termina la baja de impuestos a los combustibles. Falta que la Corte de Constitucionalidad resuelva sobre la reforma del IUSI.
+
+`gt/gasolina.html` y `gt/mercado.html` usan precios que `.github/workflows/guatemala.yml` resume de lunes a sábado en la rama `datos-gt` con `herramientas/precios-gt.py`, que lee los PDF del Ministerio de Energía y Minas (lunes) y del MAGA (cada mes) con `pdftotext`. Algunas semanas el PDF de referencia por municipio es una imagen: queda el anterior. En pantalla: `gt-gasolina-ui.js` y `gt-mercado-ui.js`; textos fijos en `herramientas/gasolina-gt-pagina.js` y `mercado-gt-pagina.js`.
 
 ### Costa Rica
 
@@ -154,6 +179,8 @@ Datos y cuentas compartidas en `assets/js/paises/sv.js` (`D` y `F`, con sus fuen
 Cada 14 días: combustibles (`D.gasolina`, `gasolinaHasta`). Cada mes: gas propano, inflación, canasta y tasas de depósitos. Cada tres meses: luz (`D.luz`). En octubre: monto del aguinaldo exento de renta (`D.exentoAguinaldo`, se aprueba cada año). En 2027: reforma de pensiones anunciada (`sv-pension.js`). Fuera por no poder confirmarse: tabla de ANDA, tasas máximas de usura, pensiones de invalidez y sobrevivencia.
 
 ### Bolivia
+
+Secciones especiales: `bo/dolar.html` (`dolar-pais-ui.js`; historia del Banco Central por la tarea "Dólar de Bolivia y Perú", paralelo en vivo de DolarApi) y `bo/combustibles.html` (precios a mano en `tanque-ui.js`: el diésel puede cambiar cada cuatro días).
 
 Revisar en enero (salario mínimo, categorías y fechas) y cuando salga la escala anual del impuesto a vehículos.
 Guías: `herramientas/guias-bolivia.js` y `guias-departamentos.js`. Mapa: `bo-mapa.js` y `bo-departamentos-ui.js`.

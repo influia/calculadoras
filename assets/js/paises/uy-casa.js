@@ -11,6 +11,7 @@
 
   /* ---------- Vivienda ---------- */
   const COEF = [['2026-12', 'Diciembre de 2026', 1.0504], ['2026-11', 'Noviembre de 2026', 1.0487], ['2026-10', 'Octubre de 2026', 1.0468], ['2026-09', 'Setiembre de 2026', 1.0455], ['2026-08', 'Agosto de 2026', 1.0427], ['2026-07', 'Julio de 2026', 1.0425], ['2026-06', 'Junio de 2026', 1.0377], ['2026-05', 'Mayo de 2026', 1.0316], ['2026-04', 'Abril de 2026', 1.0294], ['2026-03', 'Marzo de 2026', 1.0311], ['2026-02', 'Febrero de 2026', 1.0346], ['2026-01', 'Enero de 2026', 1.0365]];
+  C.coefAlquiler = COEF;
   T({
     id: 'reajuste-alquiler', prioridad: 9, titulo: 'Reajuste de alquiler en Uruguay', corto: 'Tu alquiler nuevo con el coeficiente del mes.',
     desc: 'Calculá cuánto sube tu alquiler al cumplirse el año, con el coeficiente oficial de cada mes de 2026.',
