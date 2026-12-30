@@ -244,7 +244,7 @@
     desc: 'Calcula el salario mínimo, las cuotas y el costo total por mes de contratar trabajo doméstico en Panamá.',
     fuentes: [F.minimo, F.css, F.prestaciones], ayuda: `El mínimo es por mes: ${$f(D.domestico[0])} en la región 1 y ${$f(D.domestico[1])} en la región 2, desde el 16 de enero de 2026. Le tocan Seguro Social, décimo, vacaciones y un día libre por semana. Las cuotas del hogar se calculan con la misma tasa que una empresa.`,
     campos: [op('r', 'Región', '1', REG), din('s', 'Salario acordado (vacío: el mínimo)', '')],
-    calcular(v) { const m = D.domestico[v.r - 1], s = v.s > 0 ? v.s : m, a = s * (patronal() + D.educativoEmpresa + D.riesgos) / 100, d = s / 12 * (1 + D.decimoEmpresa / 100), va = s / 11 - s / 12; return salida('Costo por mes para el hogar', s + a + d + va, [['Salario', s], ['Cuotas del hogar', a], ['Décimo, por mes', d], ['Vacaciones, costo extra', va], ['Ella recibe, menos seguros', neto(s).x]], s < m ? `Ese salario está por debajo del mínimo, que es <strong>${$f(m)}</strong>.` : `El costo real es <strong>${$f(s + a + d + va)}</strong> por mes.`); },
+    calcular(v) { const m = D.domestico[v.r - 1], s = v.s > 0 ? v.s : m, a = s * (patronal() + D.educativoEmpresa + D.riesgos) / 100, d = s / 12 * (1 + D.decimoEmpresa / 100), va = s / 11 - s / 12; return salida('Costo por mes para el hogar', s + a + d + va, [['Salario', s], ['Cuotas del hogar', a], ['Décimo, por mes', d], ['Vacaciones, costo extra', va], ['La persona recibe, menos seguros', neto(s).x]], s < m ? `Ese salario está por debajo del mínimo, que es <strong>${$f(m)}</strong>.` : `El costo real es <strong>${$f(s + a + d + va)}</strong> por mes.`); },
     claves: [/domestic|empleada|trabajadora del hogar/], desdeTexto: h => ({ s: primero(h) })
   });
 

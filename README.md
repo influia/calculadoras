@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -126,6 +126,12 @@ En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cua
 Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ec-trabajo.js`, `ec-iess.js`, `ec-impuestos.js`, `ec-negocios.js`, `ec-finanzas.js`, `ec-casa.js` y `ec-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-ecuador.js`; páginas: `herramientas/ecuador.js`. Portada propia (`ec/index.html`) y un solo mapa. La moneda es el dólar, así que no hay conversor. `D.leyDecimos` decide si los décimos aportan al IESS por defecto: pasa a `'si'` cuando la ley de diciembre de 2026 salga en el Registro Oficial.
 
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
+
+### Panamá
+
+Datos y cuentas compartidas en `assets/js/paises/pa.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pa-trabajo.js`, `pa-css.js`, `pa-impuestos.js`, `pa-negocios.js`, `pa-finanzas.js`, `pa-casa.js` y `pa-provincias.js`, que también tiene los datos de provincias y comarcas. Guías: `herramientas/guias-panama.js`; páginas: `herramientas/panama.js`. Portada propia (`pa/index.html`) y un solo mapa, con límites del Instituto Smithsonian (CC BY 4.0, hay que citarlo). El balboa vale un dólar, así que no hay conversor.
+
+El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
 
 ### Bolivia
 
