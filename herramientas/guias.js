@@ -285,12 +285,12 @@ module.exports = {
     ejemplo: 'Si pagás $ 600.000 y te corresponde un ajuste del 15 %, el nuevo alquiler es $ 690.000: $ 90.000 más por mes.',
     faq: [
       ['¿Cada cuánto aumenta el alquiler?', 'Lo define tu contrato. Revisá la cláusula de ajuste: ahí figura el índice y la frecuencia.'],
-      ['¿Cómo sé qué porcentaje me toca si ajusta por IPC?', 'Calculá la inflación acumulada de los meses del período con la calculadora de inflación acumulada y usá ese porcentaje.']
+      ['¿Cómo sé qué porcentaje me toca si ajusta por IPC?', 'En Argentina, la calculadora de alquileres e inflación busca los índices y te da el porcentaje. Para otro país, sacalo con la de inflación acumulada.']
     ]
   }
 };
 
-Object.assign(module.exports, require('./guias-dinero.js'), require('./guias-varios.js'), require('./guias-mercadopago.js'), require('./guias-bolivia.js'));
+Object.assign(module.exports, require('./guias-dinero.js'), require('./guias-varios.js'), require('./guias-mercadopago.js'), require('./guias-bolivia.js'), require('./guia-donde-rinde.js'));
 
 /* Descripciones para Google cuando la de la calculadora queda muy corta o muy larga (ideal: 70 a 160 caracteres). */
 const META = {
