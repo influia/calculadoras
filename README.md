@@ -102,6 +102,8 @@ Datos y cuentas compartidas en `assets/js/paises/co.js` (`D` y `F`, con sus fuen
 
 En enero: UVT definitiva (`D.uvt` es la propuesta de la DIAN), inflación del año (`D.ipcNov`, arriendos), UVB (multas y matrícula mercantil), cuota monetaria, tarifas de notaría y registro. En abril: reforma pensional. En julio: recargo dominical de 100 %. Cada mes: usura, interés de mora, gasolina y tasas de CDT.
 
+`co/donde-rinde-mas.html` (`rinde-ui.js`) y `co/dolar.html` (`dolar-pais-ui.js`) piden los datos en vivo a datos.gov.co desde el navegador: tasas de captación (`axk9-g2nh`) y TRM (`32sa-8pi3`), las dos de la Superfinanciera con licencia CC BY-SA 4.0. No hay tarea ni rama de datos. Los dos programas aceptan más países en su tabla `PAISES`. Textos fijos en `herramientas/rinde-co-pagina.js` y `dolar-co-pagina.js`. Para probar con datos guardados, `window.COLOMBIA_DATOS` cambia la dirección.
+
 ### Uruguay
 
 Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `uy-trabajo.js`, `uy-bps.js`, `uy-impuestos.js`, `uy-negocios.js`, `uy-finanzas.js`, `uy-casa.js` y `uy-departamentos.js`, que también tiene los datos de los 19 departamentos. Guías: `herramientas/guias-uruguay.js`; páginas: `herramientas/uruguay.js`. Portada propia (`uy/index.html`) que suma las generales, y un solo mapa sin una página por departamento. Un dato sin confirmar va en `null`.
