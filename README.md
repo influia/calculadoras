@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, República Dominicana, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -126,6 +126,12 @@ En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cua
 Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ec-trabajo.js`, `ec-iess.js`, `ec-impuestos.js`, `ec-negocios.js`, `ec-finanzas.js`, `ec-casa.js` y `ec-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-ecuador.js`; páginas: `herramientas/ecuador.js`. Portada propia (`ec/index.html`) y un solo mapa. La moneda es el dólar, así que no hay conversor. `D.leyDecimos` decide si los décimos aportan al IESS por defecto: pasa a `'si'` cuando la ley de diciembre de 2026 salga en el Registro Oficial.
 
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
+
+### República Dominicana
+
+Datos y cuentas compartidas en `assets/js/paises/do.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `do-trabajo.js`, `do-pension.js`, `do-impuestos.js`, `do-negocios.js`, `do-finanzas.js`, `do-vida.js` y `do-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-dominicana.js`; páginas: `herramientas/dominicana.js`. Portada propia (`do/index.html`) y un solo mapa. Los textos van de "tú" y los números con coma de miles. El dólar se escribe a mano. La canasta y la pobreza se publican por macrorregión, no por provincia.
+
+En enero: mínimo exento del IPI (`D.ipi`), interés de la DGII (`D.interes`), reglamento nuevo del RST (faltaba el definitivo) y fechas del marbete. En febrero y junio: salarios mínimos y topes de la TSS. En octubre: dependiente adicional. Cada trimestre: luz (`LUZ` en `do-vida.js`). Cada semana: combustibles (`D.galon`). Cada mes: tasas del Banco Central, inflación, canasta y rentabilidad de las AFP.
 
 ### Bolivia
 

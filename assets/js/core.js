@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'do']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -26,6 +26,7 @@
     { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: true, idioma: 'py', inicio: 'py/index.html', zonas: { url: 'py/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: true, idioma: 'ec', inicio: 'ec/index.html', zonas: { url: 'ec/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true } },
+    { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true } },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
     /* Con portada propia: tiene su idioma y su página de inicio, y no se mezcla con las calculadoras generales */
     { id: 'br', nombre: 'Brasil', moneda: 'BRL', locale: 'pt-BR', activo: true, idioma: 'pt', portada: 'br/index.html', zonas: { url: 'br/estados.html', nombre: 'Estados', adjetivo: 'estaduais' } }
@@ -131,12 +132,12 @@
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México y Perú es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú y República Dominicana es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|RD|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'do'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
