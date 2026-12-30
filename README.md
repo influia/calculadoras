@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Costa Rica, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -138,6 +138,22 @@ Datos y cuentas compartidas en `assets/js/paises/pa.js` (`D` y `F`, con sus fuen
 Secciones especiales: `pa/gasolina.html` (`pa-gasolina-ui.js`) y `pa/super.html` (`pa-super-ui.js`). Los precios salen de los PDF de Acodeco: `herramientas/acodeco-pa.py` los lee y `.github/workflows/panama.yml` los deja en la rama `datos-pa`. Los máximos de combustible se cargan a mano.
 
 El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`, `D.gasolinaVence`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
+
+### República Dominicana
+
+Datos y cuentas compartidas en `assets/js/paises/do.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `do-trabajo.js`, `do-pension.js`, `do-impuestos.js`, `do-negocios.js`, `do-finanzas.js`, `do-vida.js` y `do-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-dominicana.js`; páginas: `herramientas/dominicana.js`. Portada propia (`do/index.html`) y un solo mapa. Los textos van de "tú" y los números con coma de miles. El dólar se escribe a mano. La canasta y la pobreza se publican por macrorregión, no por provincia.
+
+En enero: mínimo exento del IPI (`D.ipi`), interés de la DGII (`D.interes`), reglamento nuevo del RST (faltaba el definitivo) y fechas del marbete. En febrero y junio: salarios mínimos y topes de la TSS. En octubre: dependiente adicional. Cada trimestre: luz (`LUZ` en `do-vida.js`). Cada semana: combustibles (`D.galon`). Cada mes: tasas del Banco Central, inflación, canasta y rentabilidad de las AFP.
+
+`do/combustibles.html` y `do/colmado-o-super.html` usan precios que `.github/workflows/dominicana.yml` resume tres veces por día en la rama `datos-do`: `herramientas/combustibles-do.py` (la semana vigente sale de la portada del MICM; la historia desde 2010, de su CSV) y `herramientas/mercado-do.py` (tres CSV del MICM, que se actualizan más o menos una vez por mes). La lista `PRODUCTOS` empareja las filas por número y nombre. Los precios que no se parecen a la historia del producto se descartan: desde octubre de 2026 el archivo de colmados trae varias filas corridas. En pantalla: `do-combustibles-ui.js` y `do-colmado-ui.js`; textos fijos en `herramientas/combustibles-do-pagina.js` y `colmado-do-pagina.js`.
+
+### Costa Rica
+
+Datos y cuentas compartidas en `assets/js/paises/cr.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cr-trabajo.js`, `cr-caja.js`, `cr-impuestos.js`, `cr-negocios.js`, `cr-finanzas.js`, `cr-vida.js` y `cr-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-costarica.js`; páginas: `herramientas/costarica.js`. Portada propia (`cr/index.html`) y un solo mapa. Los textos van de "vos". El país usa el formato `es-CO` a propósito: `es-CR` separa los miles con espacio, y la prensa y los bancos usan punto. El dólar se escribe a mano.
+
+Secciones `cr/buses.html` y `cr/luz.html`: programa en `cr-tarifas-ui.js`, textos en `herramientas/buses-cr-pagina.js` y `luz-cr-pagina.js`. Los datos son de la Aresep: los baja cada día `.github/workflows/costarica.yml`, los resume `herramientas/aresep-cr.py` y quedan en la rama `datos-cr`. No se publican los operadores que son personas físicas.
+
+En enero: salarios mínimos, tramos de renta, salario base (multas), marchamo, base mínima contributiva y escala de independientes de la Caja, calendario de Hacienda. En enero y julio: tasas máximas. Cada tres meses: peajes de la Ruta 27. Cada mes: combustibles, inflación y tasa básica pasiva.
 
 ### Bolivia
 

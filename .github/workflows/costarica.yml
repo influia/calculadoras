@@ -1,0 +1,48 @@
+# Resume las tarifas de bus y de luz de la Aresep para cr/buses.html y cr/luz.html.
+# El resultado va a la rama "datos-cr", con un solo commit que se pisa: main no se toca.
+name: Tarifas de Costa Rica
+on:
+  schedule:
+    - cron: '17 11 * * *'  # 5:17 de Costa Rica
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/aresep-cr.py, .github/workflows/costarica.yml]
+permissions:
+  contents: write
+concurrency: costarica
+jobs:
+  tarifas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-cr; then git archive FETCH_HEAD | tar -x -C /tmp/datos; fi
+      # Cada lista sale por su lado: si una falla, quedan sus datos anteriores
+      - name: Buses y luz
+        run: |
+          U=https://datos.aresep.go.cr/ws.datosabiertos/Services
+          bajar() { curl -fsS --retry 5 --retry-all-errors --retry-delay 20 --max-time 300 -o "$1" "$2"; }
+          bajar /tmp/bajado/buses.json $U/IT/PliegoTarifario.svc/ObtenerPliegoTarifarioAutobus/0 && python3 herramientas/aresep-cr.py buses /tmp/bajado/buses.json /tmp/datos || { echo '::warning::Buses no se pudo actualizar'; echo buses >> /tmp/fallas; }
+          # El año anterior, el actual y, si ya está publicado, el que viene
+          a=$(date +%Y); l=()
+          for y in $((a-1)) $a $((a+1)); do
+            if bajar /tmp/bajado/$y.json $U/IE/TarifasElectricidad.svc/ObtenerTarifasElectricidadDistribucion/$y && python3 -c "import json,sys; sys.exit(not json.load(open('/tmp/bajado/$y.json')).get('value'))"; then l+=(/tmp/bajado/$y.json); elif [ $y = $a ]; then l=(); break; fi
+          done
+          [ ${#l[@]} -gt 0 ] && python3 herramientas/aresep-cr.py luz /tmp/datos "${l[@]}" || { echo '::warning::Luz no se pudo actualizar'; echo luz >> /tmp/fallas; }
+      - name: Publicar en la rama datos-cr
+        run: |
+          cd /tmp/datos
+          ls *.json
+          echo 'Resumen para https://todacuenta.com/cr/buses.html y https://todacuenta.com/cr/luz.html. Fuente: datos abiertos de la Aresep, Costa Rica. Lo genera .github/workflows/costarica.yml en main.' > LEEME.md
+          git init -q -b datos-cr
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Tarifas de Costa Rica, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-cr
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi
