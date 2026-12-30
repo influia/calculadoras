@@ -94,11 +94,15 @@ Datos y cuentas compartidas en `assets/js/paises/cl.js` (`D` y `F`, con sus fuen
 
 En enero: ingreso mínimo (decreto, a más tardar el 15), asignación familiar y SUF, contribuciones del primer semestre, interés penal del F29. En febrero: PGU y topes imponibles (90 UF y 135,2 UF). En marzo: topes del Fondo de Cesantía Solidario. En agosto: aporte del empleador (4,25%). Cada mes: UTM, UF (`ufDia` cubre del 10/12/2026 al 9/1/2027), IPC, tasa máxima convencional y tasa hipotecaria.
 
+`cl/bencina.html` y `cl/feria-o-super.html` usan precios que `.github/workflows/chile.yml` resume tres veces por día en la rama `datos-cl`: `herramientas/bencina-cl.py` (Bencina en Línea, CNE) y `herramientas/feria-cl.py` (ODEPA, semanal). La bencina comparte `assets/js/gasolina-ui.js` con México (`PAISES`); la feria está en `cl-feria-ui.js`. Textos fijos en `herramientas/bencina-cl-pagina.js` y `feria-cl-pagina.js`. Si una fuente falla quedan sus precios anteriores y GitHub avisa con la tarea en rojo. Para probar en la computadora, `window.CHILE_DATOS` apunta a una carpeta local con la salida de los programas.
+
 ### Colombia
 
 Datos y cuentas compartidas en `assets/js/paises/co.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `co-trabajo.js`, `co-pension.js`, `co-impuestos.js`, `co-negocios.js`, `co-finanzas.js`, `co-vida.js` y `co-departamentos.js`, que también tiene los datos por departamento (cuota monetaria, gasolina e IVA). Guías: `herramientas/guias-colombia.js`; páginas: `herramientas/colombia.js`. Textos en "tú", portada propia (`co/index.html`) que suma las generales y un solo mapa, sin una página por departamento.
 
 En enero: UVT definitiva (`D.uvt` es la propuesta de la DIAN), inflación del año (`D.ipcNov`, arriendos), UVB (multas y matrícula mercantil), cuota monetaria, tarifas de notaría y registro. En abril: reforma pensional. En julio: recargo dominical de 100 %. Cada mes: usura, interés de mora, gasolina y tasas de CDT.
+
+`co/donde-rinde-mas.html` (`rinde-ui.js`) y `co/dolar.html` (`dolar-pais-ui.js`) piden los datos en vivo a datos.gov.co desde el navegador: tasas de captación (`axk9-g2nh`) y TRM (`32sa-8pi3`), las dos de la Superfinanciera con licencia CC BY-SA 4.0. No hay tarea ni rama de datos. Los dos programas aceptan más países en su tabla `PAISES`. Textos fijos en `herramientas/rinde-co-pagina.js` y `dolar-co-pagina.js`. Para probar con datos guardados, `window.COLOMBIA_DATOS` cambia la dirección.
 
 ### Uruguay
 
