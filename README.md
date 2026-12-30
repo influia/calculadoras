@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, República Dominicana, Costa Rica, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, República Dominicana, Costa Rica, El Salvador, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -146,6 +146,12 @@ Datos y cuentas compartidas en `assets/js/paises/cr.js` (`D` y `F`, con sus fuen
 Secciones `cr/buses.html` y `cr/luz.html`: programa en `cr-tarifas-ui.js`, textos en `herramientas/buses-cr-pagina.js` y `luz-cr-pagina.js`. Los datos son de la Aresep: los baja cada día `.github/workflows/costarica.yml`, los resume `herramientas/aresep-cr.py` y quedan en la rama `datos-cr`. No se publican los operadores que son personas físicas.
 
 En enero: salarios mínimos, tramos de renta, salario base (multas), marchamo, base mínima contributiva y escala de independientes de la Caja, calendario de Hacienda. En enero y julio: tasas máximas. Cada tres meses: peajes de la Ruta 27. Cada mes: combustibles, inflación y tasa básica pasiva.
+
+### El Salvador
+
+Datos y cuentas compartidas en `assets/js/paises/sv.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `sv-trabajo.js`, `sv-pension.js`, `sv-impuestos.js`, `sv-negocios.js`, `sv-finanzas.js`, `sv-vida.js` y `sv-departamentos.js`, que también tiene los datos de los 14 departamentos (Encuesta de Hogares 2025). Guías: `herramientas/guias-elsalvador.js`; páginas: `herramientas/elsalvador.js`. Portada propia (`sv/index.html`) y un solo mapa. Los textos van de "tú" y los números con coma de miles. La moneda es el dólar, así que no hay conversor.
+
+Cada 14 días: combustibles (`D.gasolina`, `gasolinaHasta`). Cada mes: gas propano, inflación, canasta y tasas de depósitos. Cada tres meses: luz (`D.luz`). En octubre: monto del aguinaldo exento de renta (`D.exentoAguinaldo`, se aprueba cada año). En 2027: reforma de pensiones anunciada (`sv-pension.js`). Fuera por no poder confirmarse: tabla de ANDA, tasas máximas de usura, pensiones de invalidez y sobrevivencia.
 
 ### Bolivia
 

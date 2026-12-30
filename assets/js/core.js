@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'do', 'cr']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'do', 'cr', 'sv']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -32,6 +32,7 @@
     { id: 'cr', nombre: 'Costa Rica', moneda: 'CRC', locale: 'es-CO', activo: true, idioma: 'cr', inicio: 'cr/index.html', zonas: { url: 'cr/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'cr/buses.html', titulo: 'Tarifas de bus', texto: 'Buscá tu ruta y mirá el pasaje, la tarifa de adulto mayor y cuánto gastás por mes, con datos de la Aresep.', boton: 'Buses', color: 'azul', dibujo: 'assets/img/cr-buses.webp', icono: 'assets/img/cr-buses-boton.webp' },
       { url: 'cr/luz.html', titulo: 'Recibo de luz por empresa', texto: 'Cuánto pagás con el ICE, la CNFL y las demás empresas por los mismos kilovatios.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/cr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
+    { id: 'sv', nombre: 'El Salvador', moneda: 'USD', locale: 'es-SV', activo: true, idioma: 'sv', inicio: 'sv/index.html', zonas: { url: 'sv/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
@@ -143,12 +144,12 @@
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú y República Dominicana es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, República Dominicana y El Salvador es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
       s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe', 'do'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'do', 'sv'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
