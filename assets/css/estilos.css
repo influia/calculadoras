@@ -413,3 +413,7 @@ html:has(.botones){scroll-padding-top:96px}
 .fe-lugar small,.fe-cambios small{color:var(--suave)}.fe-lugar li>:last-child{white-space:nowrap}.fe-cambios li>:last-child{text-align:right}
 .guia .fe-cambios ul{padding:0}.guia .fe-cambios li{margin:0}#fe-atajo{margin-bottom:14px}
 .fe-cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 40px}
+/* Dónde rinde más (Colombia) y dólar por país */
+.ri-lista .ch-b{margin:4px 0}.ri-lista .tuyo{background:var(--sup2);margin:0 -10px;padding:12px 10px;border-radius:8px}
+#dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.dolar .ch-cab img{margin-bottom:0}
