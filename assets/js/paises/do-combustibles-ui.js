@@ -53,7 +53,7 @@
   function grafico() {
     const caja = $('do-grafico'), t = est.tipo, fin = dat.hoy.hasta, desde = est.rango === 9999 ? h[0][0] : restar(fin, est.rango), l = h.filter(x => x[0] >= desde && x[1 + t]);
     const W = Math.max(280, Math.min(caja.clientWidth - 38 || 700, 1100)), H = W < 500 ? 260 : 340, m = { a: 14, d: 14, b: 30, i: 62 }, ms = f => Date.parse(f + 'T12:00:00Z'), t0 = ms(l[0][0]), t1 = ms(fin);
-    const v = l.map(x => x[1 + t]), min = Math.min(...v), max = Math.max(...v), bruto = Math.max(max - min, max * 0.08) / 4, mag = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= bruto);
+    const v = l.map(x => Math.floor(x[1 + t])), min = Math.min(...v), max = Math.max(...v), bruto = Math.max(max - min, max * 0.08) / 4, mag = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= bruto);
     const y0 = Math.floor(min / paso) * paso, y1 = Math.max(Math.ceil(max / paso) * paso, y0 + paso), X = f => m.i + (ms(f) - t0) / (t1 - t0) * (W - m.i - m.d), Y = n => H - m.b - (n - y0) / (y1 - y0) * (H - m.a - m.b);
     let g = ''; const n = W < 500 ? 3 : 5;
     for (let q = y0; q <= y1 + paso / 100; q += paso) g += `<line x1="${m.i}" x2="${W - m.d}" y1="${Y(q)}" y2="${Y(q)}" class="grilla"/><text x="${m.i - 8}" y="${Y(q) + 4}" text-anchor="end">${plata(q, paso % 1 ? 1 : 0)}</text>`;
@@ -65,7 +65,7 @@
     const alto = l[v.indexOf(max)];
     caja.innerHTML = `<div class="chips" role="group" aria-label="Período">${RANGOS.map(([r, x]) => `<button type="button" data-rango="${r}" aria-pressed="${r === est.rango}">${x}</button>`).join('')}</div>
       <div class="lienzo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio de ${LA[t]}: ${plata(v[0])} al empezar y ${plata(ahora(t))} ahora">${g}<path d="${d}" fill="none" stroke="#2fa9ae" stroke-width="2" stroke-linejoin="round"/><g class="cursor" visibility="hidden"><line y1="${m.a}" y2="${H - m.b}"/><circle r="5" fill="#2fa9ae"/></g></svg><div class="globo" hidden></div></div>
-      <p>En este período, lo más caro fue ${plata(max)}${dif(max, ahora(t)) ? `, desde el ${dia(alto[0])}` : ', el precio de ahora'}, y lo más barato, ${plata(min)}, desde el ${dia(l[v.indexOf(min)][0])}.</p>`;
+      <p>En este período, ${dif(max, ahora(t)) ? `lo más caro fue ${plata(max)}, desde el ${dia(alto[0])}` : `lo más caro es el precio de ahora, ${plata(ahora(t), 2)}`}, y lo más barato, ${plata(min)}, desde el ${dia(l[v.indexOf(min)][0])}.</p>`;
     const svg = caja.querySelector('svg'), cur = caja.querySelector('.cursor'), globo = caja.querySelector('.globo');
     const mover = e => {
       const r = svg.getBoundingClientRect(), f = new Date(Math.min(t1, Math.max(t0, t0 + ((e.clientX - r.left) * W / r.width - m.i) / (W - m.i - m.d) * (t1 - t0)))).toISOString().slice(0, 10), x = rige(f, t); if (!x) return;

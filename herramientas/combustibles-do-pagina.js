@@ -9,7 +9,7 @@ const faq = [
 ];
 const espera = '<p class="aviso">Buscando los datos…</p>';
 module.exports = ({ esc, tarjetas }) => ({ faq, html: `<main class="envoltura changuito dolar">
-<section class="calc-cab ch-cab"><img src="../assets/img/gasolina.webp" alt="Una calculadora con una moneda en la mano carga gasolina en un surtidor" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Combustibles</div><h1>Combustibles de la semana</h1><p>Cuánto cuesta el galón de gasolina, gasoil y GLP en República Dominicana, lo que gastas tú y cómo cambió desde 2010.</p><p class="sello" id="do-fecha" role="status">Buscando los precios…</p></section>
+<section class="calc-cab ch-cab"><img src="../assets/img/do-gasolina.webp" alt="Una calculadora con una moneda en la mano carga gasolina en un surtidor" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Combustibles</div><h1>Combustibles de la semana</h1><p>Cuánto cuesta el galón de gasolina, gasoil y GLP en República Dominicana, lo que gastas tú y cómo cambió desde 2010.</p><p class="sello" id="do-fecha" role="status">Buscando los precios…</p></section>
 <div id="do-panel" hidden>
 <section id="precios"><div class="fichas-dolar" id="do-fichas">${espera}</div></section>
 <div class="campo"><label for="do-tipo">Tu combustible</label><select id="do-tipo"></select></div>
