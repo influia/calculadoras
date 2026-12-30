@@ -80,6 +80,8 @@ En enero y febrero: UMA (rige desde el 1/2), Anexo 8 del ISR, subsidio para el e
 
 En enero: tabla del INSS y salario-família (`D.inss`, `D.teto`), IRRF, seguro-desemprego y límite del abono en `br.js`; unidades fiscales, IPVA e ITCMD en `br-estados-dados.js`. Durante el año: Selic, CDI, poupança, IPCA e IGP-M (`D`). En marzo de 2027 empieza la CBS y sale PIS/Cofins. Las guías están en `herramientas/guias-brasil.js` y `guias-estados-br.js`. Brasil tiene portada propia (`br/index.html`) y no se mezcla con las calculadoras generales ni con los listados en español.
 
+`br/juros-dos-bancos.html` y `br/combustivel.html` usan datos que `.github/workflows/brasil.yml` resume cada día en la rama `datos-br`: `herramientas/juros-br.py` (Banco Central, ODbL, tasas por banco) y `herramientas/combustivel-br.py` (ANP, encuesta semanal de precios; los acentos que faltan se ponen con `br-acentos.txt`). En el navegador, `br-juros-ui.js` y `br-combustivel-ui.js`; textos fijos en `herramientas/juros-br-pagina.js` y `combustivel-br-pagina.js`. Si una fuente falla quedan sus datos anteriores y la tarea avisa en rojo. Para probar en la computadora, `window.BRASIL_DADOS` apunta a una carpeta local.
+
 ### Portugal
 
 Páginas en portugués de Portugal, con portada propia (`pt/index.html`) y sin código de anuncios hasta activar el consentimiento de la UE. `assets/js/paises/pt.js` tiene las cifras (`D`), las fuentes (`F`) y las cuentas compartidas; siguen `pt-apoios.js`, `pt-impostos.js`, `pt-negocios.js`, `pt-financas.js` y `pt-casa.js` (usa el IMT de `pt-impostos.js`). Por distrito: `pt-distritos.js` (alquiler, IMI e IRS devuelto) y el mapa en `pt/distritos.html`. Textos en `idioma-pt-pt.js`, guías en `herramientas/guias-portugal.js` y páginas en `herramientas/portugal.js`.
