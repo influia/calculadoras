@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, República Dominicana, Guatemala, Costa Rica, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -139,6 +139,14 @@ Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuen
 Secciones especiales, las dos a mano: `ec/combustibles.html` (precios en `tanque-ui.js`, el 12 de cada mes, junto con `D.gasolina`) y `ec/donde-rinde-mas.html` (tasas por entidad en `ec-rinde-ui.js`, cada mes, del tarifario enlazado en cada una).
 
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
+
+### Panamá
+
+Datos y cuentas compartidas en `assets/js/paises/pa.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pa-trabajo.js`, `pa-css.js`, `pa-impuestos.js`, `pa-negocios.js`, `pa-finanzas.js`, `pa-casa.js` y `pa-provincias.js`, que también tiene los datos de provincias y comarcas. Guías: `herramientas/guias-panama.js`; páginas: `herramientas/panama.js`. Portada propia (`pa/index.html`) y un solo mapa, con límites del Instituto Smithsonian (CC BY 4.0, hay que citarlo). El balboa vale un dólar, así que no hay conversor.
+
+Secciones especiales: `pa/gasolina.html` (`pa-gasolina-ui.js`) y `pa/super.html` (`pa-super-ui.js`). Los precios salen de los PDF de Acodeco: `herramientas/acodeco-pa.py` los lee y `.github/workflows/panama.yml` los deja en la rama `datos-pa`. Los máximos de combustible se cargan a mano.
+
+El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`, `D.gasolinaVence`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
 
 ### República Dominicana
 
