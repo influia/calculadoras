@@ -1,0 +1,63 @@
+# Resume las tasas por banco del Banco Central y la encuesta de precios de la ANP para br/juros-dos-bancos.html y br/combustivel.html.
+# El resultado va a la rama "datos-br", con un solo commit que se pisa: main no se toca.
+name: Datos de Brasil
+on:
+  schedule:
+    - cron: '23 11,21 * * *'  # 8:23 y 18:23 de Brasilia
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/juros-br.py, herramientas/combustivel-br.py, herramientas/br-acentos.txt, .github/workflows/brasil.yml]
+permissions:
+  contents: write
+concurrency: brasil
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-br; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Cada sección sale por su lado: si una fuente falla, quedan sus datos anteriores y la otra se actualiza igual
+      - name: Tasas de los bancos
+        run: |
+          B='https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v2/odata'
+          bajar() { curl -fsS --compressed --retry 5 --retry-all-errors --retry-delay 20 --max-time 180 -o "$1" "$2"; }
+          resumir() {
+            bajar /tmp/bajado/fd.json "$B/ConsultaDatas?\$format=json&\$top=5&\$orderby=inicioPeriodo%20desc&\$filter=tipoModalidade%20eq%20'D'" || return 1
+            bajar /tmp/bajado/fm.json "$B/ConsultaDatas?\$format=json&\$top=5&\$orderby=inicioPeriodo%20desc&\$filter=tipoModalidade%20eq%20'M'" || return 1
+            python3 herramientas/juros-br.py --fechas /tmp/bajado/fd.json /tmp/bajado/fm.json > /tmp/fechas || return 1
+            read -r dia mes < /tmp/fechas
+            bajar /tmp/bajado/semana.json "$B/TaxasJurosDiariaPorInicioPeriodo?\$format=json&\$top=5000&\$filter=InicioPeriodo%20eq%20'$dia'" || return 1
+            bajar /tmp/bajado/mes.json "$B/TaxasJurosMensalPorMes?\$format=json&\$top=2000&\$filter=Mes%20eq%20'$mes'" || return 1
+            python3 herramientas/juros-br.py /tmp/bajado/semana.json /tmp/bajado/mes.json /tmp/datos
+          }
+          if resumir; then exit 0; fi
+          echo '::warning::Las tasas no se pudieron actualizar'
+          echo tasas >> /tmp/fallas
+          if [ -f /tmp/antes/juros.json ]; then cp /tmp/antes/juros.json /tmp/datos/; fi
+      - name: Combustibles
+        run: |
+          U='https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus'
+          bajar() { curl -fsS --compressed --retry 5 --retry-all-errors --retry-delay 20 --max-time 300 -o "$1" "$2"; }
+          if bajar /tmp/bajado/ge.csv "$U/ultimas-4-semanas-gasolina-etanol.csv" && bajar /tmp/bajado/dg.csv "$U/ultimas-4-semanas-diesel-gnv.csv" && bajar /tmp/bajado/glp.csv "$U/ultimas-4-semanas-glp.csv" \
+            && python3 herramientas/combustivel-br.py /tmp/datos /tmp/bajado/ge.csv /tmp/bajado/dg.csv /tmp/bajado/glp.csv; then exit 0; fi
+          echo '::warning::Los combustibles no se pudieron actualizar'
+          echo combustibles >> /tmp/fallas
+          if [ -f /tmp/antes/combustivel.json ]; then rm -rf /tmp/datos/p; cp -r /tmp/antes/combustivel.json /tmp/antes/p /tmp/datos/; fi
+      - name: Publicar en la rama datos-br
+        run: |
+          cd /tmp/datos
+          ls juros.json combustivel.json || [ -n "$(ls)" ]
+          echo 'Resumen para https://todacuenta.com/br/juros-dos-bancos.html y https://todacuenta.com/br/combustivel.html. Fuentes: Banco Central do Brasil, taxas de juros por instituição financeira (juros.json, ODbL: https://opendatacommons.org/licenses/odbl/) y ANP, série histórica de preços de combustíveis e de GLP. Lo genera .github/workflows/brasil.yml en main.' > LEEME.md
+          git init -q -b datos-br
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Datos de Brasil, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-br
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi
