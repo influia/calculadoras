@@ -1,0 +1,18 @@
+name: Precios de El Salvador
+on:
+  push:
+    branches: [claude/project-thread-p8w8ll]
+    paths: [.github/workflows/elsalvador.yml]
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          B=http://sinapp.dgehm.gob.sv
+          for u in "$B/robots.txt" "$B/hidropublicmovil/" "$B/hidropublicmovil/preciosruta.aspx?i=23"; do
+            echo "=== $u"; curl -sL -m 40 -A 'Mozilla/5.0 (compatible; todacuenta)' -o p.html -w '%{http_code} %{size_download} %{url_effective}\n' "$u" || true
+            head -c 9000 p.html 2>/dev/null; rm -f p.html; echo
+          done
