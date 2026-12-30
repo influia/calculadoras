@@ -33,9 +33,9 @@
     /* Luz residencial con IVA, desde el 1/12/2026: primeros 99 kWh, siguientes 100, resto */
     luz: { caess: ['CAESS', 0.254, 0.259, 0.270], delsur: ['DELSUR', 0.267, 0.282, 0.297], eeo: ['EEO', 0.296, 0.261, 0.314], clesa: ['CLESA', 0.292, 0.252, 0.319] }, luzFijo: 0.98,
     canasta: { urbana: [270.07, 3.73, 'noviembre'], rural: [191.66, 4.26, 'octubre'] }, inflacion: 4.01,
-    /* Depósitos a plazo publicados por la Superintendencia, mayo de 2026: 30, 60, 90, 120, 150, 180 y 360 días */
+    /* Depósitos a plazo publicados por la Superintendencia, diciembre de 2026: 30, 60, 90, 120, 150, 180 y 360 días */
     plazos: [30, 60, 90, 120, 150, 180, 360],
-    bancos: { optima: ['Optima', 2.5, 3, 3.5, 4, 4.25, 4.5, 5], abank: ['Abank', 1.75, 2, 2.5, 2.75, 2.85, 3, 3.25], integral: ['Apoyo Integral', 2, 2.25, 2.5, 2.75, 2.8, 2.9, 3.15], multimoney: ['Multimoney', 2, 2.1, 2.25, 2.25, 2.3, 2.5, 2.75], azul: ['Banco Azul', 2.05, 2.15, 2.2, 2.25, 2.3, 2.4, 2.5], atlantida: ['Banco Atlántida', 0, 0, 1.5, 1.5, 1.5, 2, 2.5], credicomer: ['Credicomer', 1, 1.25, 1.5, 1.75, 2, 2, 2.25], industrial: ['Banco Industrial', 1.25, 1.4, 1.5, 1.5, 1.5, 1.75, 2], bfa: ['Fomento Agropecuario', 1, 1, 1.1, 1.1, 1.2, 1.3, 1.55], hipotecario: ['Banco Hipotecario', 0.9, 0.9, 1.05, 1.05, 1.05, 1.25, 1.35], promerica: ['Banco Promérica', 0.25, 0.25, 0.35, 0.5, 0.5, 0.75, 1], bac: ['BAC', 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.75], agricola: ['Banco Agrícola', 0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.5], davivienda: ['Davivienda', 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5], cuscatlan: ['Banco Cuscatlán', 0.1, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15] }
+    bancos: { optima: ['Optima', 2.5, 3, 3.5, 4, 4.25, 4.5, 5], abank: ['Abank', 1.75, 2, 2.5, 2.75, 2.85, 3, 3.25], integral: ['Apoyo Integral', 2, 2.25, 2.5, 2.75, 2.8, 2.9, 3.15], multimoney: ['Multimoney', 2, 2.1, 2.25, 2.25, 2.3, 2.5, 2.75], azul: ['Banco Azul', 2.05, 2.15, 2.2, 2.25, 2.3, 2.4, 2.5], atlantida: ['Banco Atlántida', 0, 0, 1.5, 1.5, 1.5, 2, 2.5], credicomer: ['Credicomer', 1, 1.25, 1.5, 1.75, 2, 2, 2.25], lafise: ['LAFISE', 0.25, 0.25, 0.5, 0.6, 0.75, 0.85, 1], industrial: ['Banco Industrial', 1.25, 1.4, 1.5, 1.5, 1.5, 1.75, 2], bfa: ['Fomento Agropecuario', 1, 1, 1.1, 1.1, 1.2, 1.3, 1.55], hipotecario: ['Banco Hipotecario', 0.9, 0.9, 1.05, 1.05, 1.05, 1.25, 1.35], promerica: ['Banco Promérica', 0.25, 0.25, 0.35, 0.5, 0.5, 0.75, 1], bac: ['BAC', 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.75], agricola: ['Banco Agrícola', 0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.5], davivienda: ['Davivienda', 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5], cuscatlan: ['Banco Cuscatlán', 0.1, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15] }
   };
 
   const EDH = 'https://www.elsalvador.com/', COD = 'https://hazconta.com/leyes/codigo-de-trabajo/art-';
@@ -75,7 +75,7 @@
     cnr: { t: 'Guillén y Asociados: aranceles del CNR', url: 'https://guillenasociados.com/inmuebles/aranceles-cnr-el-salvador/' },
     fsv: { t: 'El Diario de Hoy: tasas del Fondo Social para la Vivienda', url: EDH + 'dinero-y-negocios/finanzas-personales/fsv-tasas-interes-casas/1281182/2026/' },
     comercio: { t: 'Invest Salvador: aranceles del Registro de Comercio', url: 'https://investsalvador.com/es/why-el-salvador/cost-of-doing-business/company-registration-fees' },
-    ssf: { t: 'Superintendencia del Sistema Financiero: tasas de mayo de 2026', url: 'https://ssf.gob.sv/descargas/tasas_int/tasas_0526.pdf' },
+    ssf: { t: 'Superintendencia del Sistema Financiero: tasas de diciembre de 2026', url: 'https://ssf.gob.sv/descargas/tasas_int/tasas_1226.pdf' },
     igd: { t: 'IGD: monto de la garantía 2026 y 2027', url: 'https://igd.gob.sv/nuevo-monto-de-la-garantia-de-depositos-en-el-salvador/' },
     inflacion: { t: 'El Diario de Hoy: inflación de noviembre de 2026', url: EDH + 'dinero-y-negocios/entorno-economico/inflacion-el-salvador-noviembre/1307735/2026/' },
     canasta: { t: 'Infobae: canasta básica de noviembre de 2026', url: 'https://www.infobae.com/el-salvador/2026/12/26/canasta-basica-en-el-salvador-subio-casi-17-en-un-ano-asi-evolucionaron-los-precios-entre-2025-y-2026/' },

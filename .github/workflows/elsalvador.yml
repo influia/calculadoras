@@ -1,20 +1,43 @@
-name: Precios de El Salvador
+# Resume el informe mensual de tasas de la Superintendencia para sv/donde-rinde-mas.html y sv/que-banco-cobra-menos.html.
+# El resultado va a la rama "datos-sv", con un solo commit que se pisa: main no se toca.
+name: Tasas de El Salvador
 on:
+  schedule:
+    - cron: '41 14 * * *'  # 8:41 en El Salvador. El informe sale en los primeros días del mes, sin fecha fija
+  workflow_dispatch:
   push:
-    branches: [claude/project-thread-p8w8ll]
-    paths: [.github/workflows/elsalvador.yml]
+    branches: [main, claude/project-thread-p8w8ll]
+    paths: [herramientas/tasas-sv.py, .github/workflows/elsalvador.yml]
 permissions:
-  contents: read
+  contents: write
+concurrency: elsalvador
 jobs:
-  prueba:
+  tasas:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
-      - run: |
-          set +e
-          getent hosts sinapp.dgehm.gob.sv
-          for B in http://sinapp.dgehm.gob.sv https://sinapp.dgehm.gob.sv; do for u in "$B/robots.txt" "$B/hidropublicmovil/preciosruta.aspx?i=23"; do
-            echo "=== $u"; rm -f p.html; curl -SsL -m 45 --retry 1 -A 'Mozilla/5.0 (compatible; todacuenta)' -o p.html -w '%{http_code} %{size_download} %{url_effective}\n' "$u"
-            [ -f p.html ] && head -c 9000 p.html; echo
-          done; done
-          exit 0
+      - uses: actions/checkout@v4
+      - run: pip install -q pdfplumber==0.11.11
+      - name: Bajar el informe del mes, o el del mes anterior si todavía no salió
+        run: |
+          mkdir -p /tmp/datos /tmp/bajado
+          for m in "$(TZ=America/El_Salvador date +%Y-%m-01)" "$(date -d "$(TZ=America/El_Salvador date +%Y-%m-01) -1 month" +%F)"; do
+            u="https://ssf.gob.sv/descargas/tasas_int/tasas_$(date -d "$m" +%m%y).pdf"
+            code=$(curl -sSL --retry 4 --retry-all-errors --retry-delay 15 --max-time 120 -A 'Mozilla/5.0 (compatible; todacuenta)' -o /tmp/bajado/informe.pdf -w '%{http_code}' "$u" || true)
+            echo "$u $code"
+            if [ "$code" = 200 ] && head -c 5 /tmp/bajado/informe.pdf | grep -q '%PDF'; then exit 0; fi
+          done
+          echo '::error::No se pudo bajar el informe'; exit 1
+      # Si algo no cierra, el programa termina con error y quedan las tasas anteriores
+      - run: python3 herramientas/tasas-sv.py /tmp/bajado/informe.pdf /tmp/datos
+      - name: Publicar en la rama datos-sv
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          echo 'Resumen para https://todacuenta.com/sv/donde-rinde-mas.html y https://todacuenta.com/sv/que-banco-cobra-menos.html. Fuente: Superintendencia del Sistema Financiero de El Salvador, informe mensual de tasas de interés (https://ssf.gob.sv). Lo genera .github/workflows/elsalvador.yml en main.' > LEEME.md
+          git init -q -b datos-sv
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Tasas de El Salvador, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-sv
+        env:
+          TOKEN: ${{ github.token }}
