@@ -17,7 +17,7 @@ function generar(C, { pagina, escribir, urls, BASE, GENERALES, esc, sinHtml, ld,
   salir({ ruta: 'sv/departamentos.html', raiz: '../', scripts: [...ARCHIVOS, ...MAPA], llamada: 'Calc.paginaDepartamentosSv()', cat: 'hogar', titulo: 'El Salvador por departamento: ingresos, empleo y remesas',
     desc: 'Toca tu departamento en el mapa de El Salvador y mira cuánto ganan los hogares, la pobreza, el desempleo y cuántos reciben remesas.',
     extraHead: migasLD([['Inicio', 'sv/'], ['Departamentos', 'sv/departamentos.html']]), cuerpo: `<main class="envoltura"><h1>El Salvador por departamento</h1>${GUIA.mapa()}</main>` });
-  /* Secciones especiales con el informe de cada mes de la Superintendencia (rama datos-sv) */
+  /* Secciones especiales con el informe de cada mes de la Superintendencia (assets/datos/sv-tasas.json) */
   const BANCOS = require('./bancos-sv-paginas.js')({ esc, tarjetas: l => l.map(k => tarjetaCalc(C.defs['sv/' + k], '../')).join('') });
   salir({ ruta: 'sv/donde-rinde-mas.html', raiz: '../', atributos: ' data-raiz="../"', scripts: [BASE_SV, 'rinde-ui.js'], llamada: "Calc.paginaRinde('sv')", cat: 'finanzas', titulo: 'Qué banco paga más en El Salvador: plazo fijo y ahorro',
     desc: 'Compara lo que pagan los bancos de El Salvador en depósitos a plazo y cuentas de ahorro para tu monto, con las tasas de cada mes de la Superintendencia.',

@@ -39,8 +39,8 @@
       });
     });
   }
-  /* El Salvador: informe mensual de la Superintendencia, resumido por herramientas/tasas-sv.py en la rama "datos-sv" */
-  const cargarSV = () => fetch((window.SALVADOR_DATOS || 'https://raw.githubusercontent.com/influia/calculadoras/datos-sv/') + 'tasas.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(d => ({ fecha: d.mes + '-15', bancos: d.depositos }));
+  /* El Salvador: informe mensual de la Superintendencia, resumido por herramientas/tasas-sv.py */
+  const cargarSV = () => fetch('../assets/datos/sv-tasas.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(d => ({ fecha: d.mes + '-15', bancos: d.depositos }));
   const PAISES = {
     co: {
       cargar: cargarCO, clave: 'rinde:co', locale: 'es-CO', simbolo: '$', plazos: [30, 60, 90, 120, 180, 360, 0], inicial: { monto: 5000000, plazo: 90, banco: '' }, ret: 4, inflacion: () => C.paises.co.datos.ipcNov,

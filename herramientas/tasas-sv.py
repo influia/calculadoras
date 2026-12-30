@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Resume el informe mensual de tasas de la Superintendencia del Sistema Financiero de El Salvador
-(https://ssf.gob.sv/descargas/tasas_int/tasas_MMAA.pdf) en un tasas.json chico.
-Uso: tasas-sv.py informe.pdf carpeta_de_salida
+(https://ssf.gob.sv/descargas/tasas_int/tasas_MMAA.pdf) en assets/datos/sv-tasas.json.
+Uso, una vez por mes: python3 -I herramientas/tasas-sv.py informe.pdf assets/datos/sv-tasas.json (necesita pdfplumber)
 
 El orden de las páginas y las columnas cambian de un mes a otro: cada tabla se busca por su encabezado,
 y cuando un banco trae tasa nominal y efectiva se toma la efectiva. Si algo no cierra, termina con error
 y no escribe nada, para que queden los datos del mes anterior."""
-import json, os, re, sys, unicodedata
+import json, re, sys, unicodedata
 import pdfplumber
 
 MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
@@ -122,6 +122,6 @@ def revisar(d):
 if __name__ == '__main__':
     datos = leer(sys.argv[1])
     revisar(datos)
-    with open(os.path.join(sys.argv[2], 'tasas.json'), 'w', encoding='utf-8') as f:
+    with open(sys.argv[2], 'w', encoding='utf-8') as f:
         json.dump(datos, f, ensure_ascii=False, separators=(',', ':'))
     print(datos['mes'], len(datos['depositos']), 'depósitos,', len(datos['prestamos']), 'préstamos,', len(datos['tarjetas']), 'tarjetas')

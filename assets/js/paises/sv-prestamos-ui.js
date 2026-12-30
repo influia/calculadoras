@@ -1,8 +1,8 @@
 /* Página sv/que-banco-cobra-menos.html: la tasa más alta que publica cada banco para préstamos y tarjetas.
-   Los datos los arma herramientas/tasas-sv.py (Superintendencia del Sistema Financiero) y quedan en la rama "datos-sv". */
+   Los datos los arma herramientas/tasas-sv.py (Superintendencia del Sistema Financiero) en assets/datos/sv-tasas.json. */
 (function () {
   'use strict';
-  const C = window.Calc, BASE = window.SALVADOR_DATOS || 'https://raw.githubusercontent.com/influia/calculadoras/datos-sv/', CLAVE = 'calc:cobra-sv';
+  const C = window.Calc, CLAVE = 'calc:cobra-sv';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plata = (n, d = 2) => '$' + n.toLocaleString('es-SV', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
@@ -71,7 +71,7 @@
     C.paginaTexto('../');
     try { Object.assign(est, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) {}
     if (!TIPOS[est.tipo]) est.tipo = 'con';
-    fetch(BASE + 'tasas.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    fetch('../assets/datos/sv-tasas.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
       dat = d;
       const f = new Date(d.mes + '-15T12:00:00');
       $('co-fecha').textContent = `Tasas de ${f.toLocaleDateString('es-SV', { month: 'long' })} de ${f.getFullYear()}`;
