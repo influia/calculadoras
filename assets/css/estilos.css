@@ -184,8 +184,8 @@ button.sec:hover{background:var(--sup2)}
 /* México es más ancho: letra mayor, y los estados chicos muestran su nombre solo al acercarse */
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-co .rot{font-size:calc(16px*var(--esc,1))}.mapa-co .rot.chico{font-size:calc(11px*var(--esc,1))}
-.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-do .rot{font-size:calc(16px*var(--esc,1))}
-.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-pa .rot,.mapa-do .rot{font-size:calc(16px*var(--esc,1))}
+.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-pa:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
 .mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
 .mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}

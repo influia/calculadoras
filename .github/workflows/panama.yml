@@ -1,0 +1,50 @@
+# Resume los precios de combustible y de la canasta básica que publica Acodeco en PDF, para pa/gasolina.html y pa/super.html.
+# El resultado va a la rama "datos-pa", con un solo commit que se pisa: main no se toca.
+name: Precios de Panamá
+on:
+  schedule:
+    - cron: '23 14 * * *'  # 9:23 de Panamá
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/acodeco-pa.py, .github/workflows/panama.yml]
+permissions:
+  contents: write
+concurrency: panama
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bajar los PDF nuevos y resumirlos
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-pa; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          bajar() { curl -fsSL --retry 5 --retry-all-errors --retry-delay 20 --max-time 300 -o "$1" "$2"; }
+          bajar /tmp/bajado/pagina.html https://www.acodeco.gob.pa/estadistica-precio/
+          python3 herramientas/acodeco-pa.py --archivos /tmp/bajado/pagina.html > /tmp/datos/origen.txt
+          sha1sum < herramientas/acodeco-pa.py >> /tmp/datos/origen.txt
+          if cmp -s /tmp/datos/origen.txt /tmp/antes/origen.txt; then echo 'Sin cambios'; exit 0; fi
+          pip install -q pdfplumber==0.11.11
+          while read -r nombre url; do
+            case "$url" in https://*) bajar "/tmp/bajado/$nombre.pdf" "$url" || echo "::warning::No se pudo bajar $nombre";; esac
+          done < /tmp/datos/origen.txt
+          # Si los datos vienen incompletos, el programa falla y queda publicado lo anterior
+          python3 herramientas/acodeco-pa.py /tmp/bajado /tmp/datos /tmp/antes
+          touch /tmp/publicar
+      - name: Publicar en la rama datos-pa
+        run: |
+          [ -f /tmp/publicar ] || exit 0
+          cd /tmp/datos
+          ls gasolina.json super.json
+          echo 'Resumen para https://todacuenta.com/pa/gasolina.html y https://todacuenta.com/pa/super.html. Fuente: Acodeco, de Panamá. Lo genera .github/workflows/panama.yml en main.' > LEEME.md
+          git init -q -b datos-pa
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Panamá, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-pa
+        env:
+          TOKEN: ${{ github.token }}
