@@ -20,7 +20,7 @@
     { id: 'cl', nombre: 'Chile', moneda: 'CLP', locale: 'es-CL', activo: true, idioma: 'cl', inicio: 'cl/index.html', zonas: { url: 'cl/regiones.html', nombre: 'Regiones', adjetivo: 'regionales', enMapa: true } },
     { id: 'pe', nombre: 'Perú', moneda: 'PEN', locale: 'es-PE', activo: false },
     { id: 'uy', nombre: 'Uruguay', moneda: 'UYU', locale: 'es-UY', activo: true, idioma: 'uy', inicio: 'uy/index.html', zonas: { url: 'uy/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
-    { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: false },
+    { id: 'py', nombre: 'Paraguay', moneda: 'PYG', locale: 'es-PY', activo: true, idioma: 'py', inicio: 'py/index.html', zonas: { url: 'py/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true } },
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: false },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
     /* Con portada propia: tiene su idioma y su página de inicio, y no se mezcla con las calculadoras generales */
@@ -121,7 +121,7 @@
       if (f === 'num') return n.toLocaleString(p.locale, { maximumFractionDigits: Math.abs(n) < 1 && n !== 0 ? 6 : 2 });
       if (f === 'entero') return Math.round(n).toLocaleString(p.locale);
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const dec = Math.abs(n) >= 100000 ? 0 : 2;
+      const dec = Math.abs(n) >= 100000 || p.moneda === 'PYG' ? 0 : 2; // el guaraní no usa centavos
       if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec });
     },
@@ -129,7 +129,7 @@
     /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€]/g, '').replace(/^(US|Bs\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|Bs\.?|Gs?\.?(?=\d)|R(?=\d))/i, '');
       if (!s) return NaN;
       if (Calc.paisActual() === 'mx') return parseFloat(s.replace(/,/g, ''));
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
@@ -188,6 +188,7 @@
     claveDolar(paisId) { return paisId === 'ar' ? 'dolar' : 'dolar:' + paisId; },
     cargarDolar(paisId) {
       if (Calc._dolar) return Calc._dolar;
+      if (!Calc.paises[paisId].dolar.url) return Promise.resolve(null); // sin fuente abierta: la cotización se escribe a mano
       const cache = leer(Calc.claveDolar(paisId), null);
       if (cache && Date.now() - cache.t < 3600e3) return (Calc._dolar = Promise.resolve(cache.v));
       Calc._dolar = fetch(Calc.paises[paisId].dolar.url)
