@@ -131,7 +131,9 @@ En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tabl
 
 Datos y cuentas compartidas en `assets/js/paises/pa.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pa-trabajo.js`, `pa-css.js`, `pa-impuestos.js`, `pa-negocios.js`, `pa-finanzas.js`, `pa-casa.js` y `pa-provincias.js`, que también tiene los datos de provincias y comarcas. Guías: `herramientas/guias-panama.js`; páginas: `herramientas/panama.js`. Portada propia (`pa/index.html`) y un solo mapa, con límites del Instituto Smithsonian (CC BY 4.0, hay que citarlo). El balboa vale un dólar, así que no hay conversor.
 
-El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
+Secciones especiales: `pa/gasolina.html` (`pa-gasolina-ui.js`) y `pa/super.html` (`pa-super-ui.js`). Los precios salen de los PDF de Acodeco: `herramientas/acodeco-pa.py` los lee y `.github/workflows/panama.yml` los deja en la rama `datos-pa`. Los máximos de combustible se cargan a mano.
+
+El 8 de enero de 2027 y después cada 14 días: combustibles (`D.gasolina`, `D.gasolinaHasta`, `D.gasolinaVence`). En enero: tarifa de luz del semestre (`D.luz`) y montos del PASE-U. El 1 de marzo: la cuota de la empresa a la CSS sube a 14.25%. En enero de 2028: salario mínimo. Cada mes: canasta, inflación, gas y tasas promedio.
 
 ### Bolivia
 
