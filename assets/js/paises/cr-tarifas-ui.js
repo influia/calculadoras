@@ -18,6 +18,8 @@
     const CLAVE = 'calc:buses-cr', est = leer(CLAVE, { desde: 'San José', hasta: 'Heredia', viajes: 2, dias: 22 });
     let dat, elegida = null, cuantas = 12, hallados = [];
     const EJ = [['San José', 'Heredia'], ['San José', 'Liberia'], ['San José', 'Jacó'], ['San José', 'Limón'], ['Alajuela', 'San José'], ['Cartago', 'San José']];
+    /* La ruta que une justo esos dos lugares va antes que otra más larga que pasa por ellos */
+    const propia = (r, a, b) => { const p = r.split(' - '), x = p[0], y = p[p.length - 1]; return (x.startsWith(a) && y.startsWith(b)) || (x.startsWith(b) && y.startsWith(a)); };
     function buscar() {
       const a = normal(est.desde.trim()), b = normal(est.hasta.trim());
       if (a.length < 2 && b.length < 2) return [];
@@ -27,9 +29,9 @@
         if (!va || !vb) return;
         /* Primero los tramos que van justo de un lugar al otro; después los que solo lo nombran en el recorrido */
         const p = t.split(' - '), punta = q => !q || p[0].startsWith(q) || p[p.length - 1].startsWith(q);
-        l.push([punta(a) && punta(b) && p.length > 1 ? (p.length === 2 ? 0 : 1) : (!a || t.includes(a)) && (!b || t.includes(b)) ? 2 : /minima/.test(t) ? 4 : 3, i]);
+        l.push([punta(a) && punta(b) && p.length > 1 ? 0 : (!a || t.includes(a)) && (!b || t.includes(b)) ? 2 : /minima/.test(t) ? 4 : 3, i, (a && b && !propia(r, a, b) ? 2 : 0) + (/emergencia/.test(r + t) ? 4 : 0) + (p.every(x => x === a || x === b) ? 0 : 1)]);
       });
-      return l.sort((x, y) => x[0] - y[0] || dat.filas[y[1]][5] - dat.filas[x[1]][5] || x[1] - y[1]).map(x => x[1]);
+      return l.sort((x, y) => x[0] - y[0] || x[2] - y[2] || dat.filas[y[1]][5] - dat.filas[x[1]][5] || x[1] - y[1]).map(x => x[1]);
     }
     const tramo = f => /m[ií]nima/i.test(f[2]) ? `${f[2]} en ${f[1]}` : f[2];
     const mayor = f => f[4] ? $f(f[4]) : 'no paga';

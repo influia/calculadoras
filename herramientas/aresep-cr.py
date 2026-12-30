@@ -19,6 +19,7 @@ def nombre(s):
         return p[0].upper() + p[1:].lower()
     s = re.sub(r"[^\W\d_]+", una, s)
     s = re.sub(r'\bx\b', 'por', s)
+    s = re.sub(r'\bS\. ?a\b\.?', 'S.A.', s)
     return re.sub(r'\w+', lambda m: TILDE.get(m[0], m[0]), s)
 
 def leer(f):

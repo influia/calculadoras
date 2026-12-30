@@ -30,8 +30,8 @@
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: true, idioma: 'ec', inicio: 'ec/index.html', zonas: { url: 'ec/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true } },
     /* locale es-CO: con es-CR los miles salen con espacio, y en Costa Rica los diarios y los bancos usan punto */
     { id: 'cr', nombre: 'Costa Rica', moneda: 'CRC', locale: 'es-CO', activo: true, idioma: 'cr', inicio: 'cr/index.html', zonas: { url: 'cr/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
-      { url: 'cr/buses.html', titulo: 'Tarifas de bus', texto: 'Buscá tu ruta y mirá el pasaje, la tarifa de adulto mayor y cuánto gastás por mes, con datos de la Aresep.', boton: 'Buses', color: 'azul' },
-      { url: 'cr/luz.html', titulo: 'Recibo de luz por empresa', texto: 'Cuánto pagás con el ICE, la CNFL y las demás empresas por los mismos kilovatios.', boton: 'Luz', color: 'sol' }] },
+      { url: 'cr/buses.html', titulo: 'Tarifas de bus', texto: 'Buscá tu ruta y mirá el pasaje, la tarifa de adulto mayor y cuánto gastás por mes, con datos de la Aresep.', boton: 'Buses', color: 'azul', dibujo: 'assets/img/cr-buses.webp', icono: 'assets/img/cr-buses-boton.webp' },
+      { url: 'cr/luz.html', titulo: 'Recibo de luz por empresa', texto: 'Cuánto pagás con el ICE, la CNFL y las demás empresas por los mismos kilovatios.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/cr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' } },
     /* Con portada propia: tiene su idioma y su página de inicio, y no se mezcla con las calculadoras generales */
     { id: 'br', nombre: 'Brasil', moneda: 'BRL', locale: 'pt-BR', activo: true, idioma: 'pt', portada: 'br/index.html', zonas: { url: 'br/estados.html', nombre: 'Estados', adjetivo: 'estaduais' } }
@@ -519,7 +519,7 @@
       if (!candidatas.length) return null;
       const d = candidatas.sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0))[0];
       const valores = d.desdeTexto ? d.desdeTexto(h) : {};
-      Object.keys(valores).forEach(k => valores[k] === undefined && delete valores[k]);
+      Object.keys(valores).forEach(k => valores[k] == null && delete valores[k]);
       return { def: d, valores };
     },
 

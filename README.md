@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Costa Rica, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -128,6 +128,14 @@ En enero: UIT (`D.uit`, `D.uitAnio` y el conversor), topes de suspensión de cua
 Datos y cuentas compartidas en `assets/js/paises/ec.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ec-trabajo.js`, `ec-iess.js`, `ec-impuestos.js`, `ec-negocios.js`, `ec-finanzas.js`, `ec-casa.js` y `ec-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-ecuador.js`; páginas: `herramientas/ecuador.js`. Portada propia (`ec/index.html`) y un solo mapa. La moneda es el dólar, así que no hay conversor. `D.leyDecimos` decide si los décimos aportan al IESS por defecto: pasa a `'si'` cuando la ley de diciembre de 2026 salga en el Registro Oficial.
 
 En enero: salario básico (`D.sbu`, mueve multas, tasas, topes y notaría), tablas de renta y herencias, canasta para gastos personales, topes de pensión, monto libre del ISD, tarifario de la ANT y feriados. El 12 de cada mes: combustibles. Cada mes: tasas máximas del Banco Central, inflación y canasta.
+
+### Costa Rica
+
+Datos y cuentas compartidas en `assets/js/paises/cr.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cr-trabajo.js`, `cr-caja.js`, `cr-impuestos.js`, `cr-negocios.js`, `cr-finanzas.js`, `cr-vida.js` y `cr-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-costarica.js`; páginas: `herramientas/costarica.js`. Portada propia (`cr/index.html`) y un solo mapa. Los textos van de "vos". El país usa el formato `es-CO` a propósito: `es-CR` separa los miles con espacio, y la prensa y los bancos usan punto. El dólar se escribe a mano.
+
+Secciones `cr/buses.html` y `cr/luz.html`: programa en `cr-tarifas-ui.js`, textos en `herramientas/buses-cr-pagina.js` y `luz-cr-pagina.js`. Los datos son de la Aresep: los baja cada día `.github/workflows/costarica.yml`, los resume `herramientas/aresep-cr.py` y quedan en la rama `datos-cr`. No se publican los operadores que son personas físicas.
+
+En enero: salarios mínimos, tramos de renta, salario base (multas), marchamo, base mínima contributiva y escala de independientes de la Caja, calendario de Hacienda. En enero y julio: tasas máximas. Cada tres meses: peajes de la Ruta 27. Cada mes: combustibles, inflación y tasa básica pasiva.
 
 ### Bolivia
 
