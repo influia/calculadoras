@@ -62,9 +62,10 @@
     if (f.length < d) { caja.innerHTML = '<p>Quedan pocas horas con precio publicado. Los de mañana salen a primera hora de la tarde.</p>'; return; }
     const op = []; for (let i = 0; i + d <= f.length; i++) op.push({ x: f[i], c: f.slice(i, i + d).reduce((s, y) => s + y.t, 0) / d * k });
     const m = op.reduce((a, b) => b.c < a.c ? b : a), p = op.reduce((a, b) => b.c > a.c ? b : a), ya = op[0], cuando = m.x.dia === ahora.dia ? 'Hoy' : 'Mañana';
+    const mismo = op.filter(o => o.x.dia === m.x.dia), ahorro = Math.max(...mismo.map(o => o.c)) - m.c; // dentro de un mismo día
     caja.innerHTML = `<p class="principal-l">El mejor momento que queda</p><p class="principal">${m === ya ? 'Ahora' : cuando + ' a las ' + hh(m.x.h)}</p>
       <ul class="filas"><li><span>Te cuesta</span><span>${eur(m.c)}</span></li><li><span>Si lo pones ahora</span><span>${eur(ya.c)}</span></li><li><span>En el peor momento</span><span>${eur(p.c)}</span></li></ul>
-      <p class="aviso">${p.c - m.c < 0.05 ? 'La diferencia es de céntimos: ponlo cuando te venga bien.' : `Con una diferencia como la de hoy, elegir bien todos los días ahorra unos ${eur((p.c - m.c) * 30)} al mes.`}</p>`;
+      <p class="aviso">${ahorro < 0.05 ? 'La diferencia es de céntimos: ponlo cuando te venga bien.' : `Con una diferencia como la de ${cuando.toLowerCase()}, elegir bien todos los días ahorra unos ${eur(ahorro * 30)} al mes.`}</p>`;
   }
 
   function evolucion(crudo) {
