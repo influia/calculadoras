@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Nicaragua, Cuba, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Venezuela, Costa Rica, El Salvador, Nicaragua, Cuba, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -163,6 +163,14 @@ Datos y cuentas compartidas en `assets/js/paises/gt.js` (`D` y `F`, con sus fuen
 En enero: salario mínimo (`D.minimo`, mueve la deducción del ISR y el tope de pequeño contribuyente), años de la calcomanía y del traspaso, asuetos. En febrero, mayo, agosto y noviembre: luz (`D.luz`). Cada mes: combustibles y gas (`D.gasolina`, `D.gas`), canasta, inflación, tasas y dólar. El 30 de junio de 2027 termina la baja de impuestos a los combustibles. Falta que la Corte de Constitucionalidad resuelva sobre la reforma del IUSI.
 
 `gt/gasolina.html` y `gt/mercado.html` usan precios que `.github/workflows/guatemala.yml` resume de lunes a sábado en la rama `datos-gt` con `herramientas/precios-gt.py`, que lee los PDF del Ministerio de Energía y Minas (lunes) y del MAGA (cada mes) con `pdftotext`. Algunas semanas el PDF de referencia por municipio es una imagen: queda el anterior. En pantalla: `gt-gasolina-ui.js` y `gt-mercado-ui.js`; textos fijos en `herramientas/gasolina-gt-pagina.js` y `mercado-gt-pagina.js`.
+
+### Venezuela
+
+Datos y cuentas compartidas en `assets/js/paises/ve.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ve-trabajo.js`, `ve-ivss.js`, `ve-impuestos.js`, `ve-negocios.js`, `ve-finanzas.js`, `ve-vida.js` y `ve-estados.js`, que también tiene los datos de los estados. Guías: `herramientas/guias-venezuela.js`; páginas: `herramientas/venezuela.js`. Portada propia (`ve/index.html`) y un solo mapa. Los textos van de "tú" y los montos como `Bs. 1.234,56`. Los campos con `vivo: 'oficial'` o `'paralelo'` arrancan con el dólar del día (ve.dolarapi.com).
+
+Secciones: `ve/dolar.html` (`dolar-pais-ui.js`; textos en `herramientas/dolar-ve-pagina.js`) consulta DolarApi desde el navegador, que pide citar la fuente y no consultar más de una vez cada tres horas: por eso guarda una copia. `ve/inflacion.html` (`ve-inflacion-ui.js`, `herramientas/inflacion-ve-pagina.js`) usa datos cargados a mano.
+
+Cada mes: índice de precios (`D.inpc`), dólar al cierre (`D.cierre`), tasas del BCV, canasta, bonos y pasaje. En enero: feriados bancarios. En marzo: unidad tributaria e ISLR.
 
 ### Costa Rica
 
