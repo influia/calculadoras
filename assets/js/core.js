@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 'sv']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 'sv', 'pr']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -46,6 +46,9 @@
     { id: 'sv', nombre: 'El Salvador', moneda: 'USD', locale: 'es-SV', activo: true, idioma: 'sv', inicio: 'sv/index.html', zonas: { url: 'sv/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
       { url: 'sv/donde-rinde-mas.html', titulo: 'Qué banco paga más por tu dinero', texto: 'Depósitos a plazo y cuentas de ahorro: cuánto ganas en cada banco con tu monto.', boton: 'Tu dinero', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' },
       { url: 'sv/que-banco-cobra-menos.html', titulo: 'Qué banco cobra menos', texto: 'Préstamos y tarjetas: hasta cuánto te puede cobrar cada banco, con las tasas de cada mes.', boton: 'Préstamos', color: 'azul', dibujo: 'assets/img/br-juros.webp', icono: 'assets/img/br-juros-boton.webp' }] },
+    { id: 'pr', nombre: 'Puerto Rico', moneda: 'USD', locale: 'es-PR', activo: true, idioma: 'pr', inicio: 'pr/index.html', zonas: { url: 'pr/municipios.html', nombre: 'Municipios', adjetivo: 'municipales', enMapa: true }, secciones: [
+      { url: 'pr/gasolina.html', titulo: 'La gasolina, marca por marca', texto: 'Cuánto cobra hoy cada marca y cuánto te ahorras por tanque y por año.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/pr-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'pr/luz.html', titulo: 'Tu factura de la luz', texto: 'Qué pagas por cada kilovatio y si te convienen las placas solares.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/pr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
     { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
@@ -163,12 +166,12 @@
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, Panamá, República Dominicana, Guatemala y El Salvador es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, Panamá, República Dominicana, Guatemala, El Salvador y Puerto Rico es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
       s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|Bs\.?|B\/\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d)|Q\.?(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe', 'pa', 'do', 'gt', 'sv'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'pa', 'do', 'gt', 'sv', 'pr'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');

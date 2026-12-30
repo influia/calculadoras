@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, El Salvador, Puerto Rico, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -179,6 +179,14 @@ Datos y cuentas compartidas en `assets/js/paises/sv.js` (`D` y `F`, con sus fuen
 Secciones especiales: `sv/donde-rinde-mas.html` (`rinde-ui.js`, el mismo de Colombia) y `sv/que-banco-cobra-menos.html` (`sv-prestamos-ui.js`), con texto fijo en `herramientas/bancos-sv-paginas.js`. Las tasas salen del PDF que la Superintendencia publica cada mes: `herramientas/tasas-sv.py` lo resume en `assets/datos/sv-tasas.json`. Se corre a mano entre el 5 y el 10 de cada mes: el sitio de la Superintendencia rechaza a los servidores de GitHub (403), así que no hay tarea automática. El PDF cambia de diseño: si algo no cierra, el programa no escribe nada.
 
 Cada 14 días: combustibles (`D.gasolina`, `gasolinaHasta`). Cada mes: gas propano, inflación, canasta y tasas de depósitos (`D.bancos`, para la calculadora, y `herramientas/tasas-sv.py` para las secciones). Cada enero: garantía de depósitos (`D.igd` y `rinde-ui.js`). Cada tres meses: luz (`D.luz`). En octubre: monto del aguinaldo exento de renta (`D.exentoAguinaldo`, se aprueba cada año). En 2027: reforma de pensiones anunciada (`sv-pension.js`). Fuera por no poder confirmarse: tabla de ANDA, tasas máximas de usura, pensiones de invalidez y sobrevivencia.
+
+### Puerto Rico
+
+Datos y cuentas compartidas en `assets/js/paises/pr.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `pr-trabajo.js`, `pr-retiro.js`, `pr-contribuciones.js`, `pr-negocios.js`, `pr-finanzas.js`, `pr-vida.js` y `pr-municipios.js`, que también tiene los datos de los 78 municipios (tasas del CRIM 2026-27 y encuesta del Censo 2020-2024). Guías: `herramientas/guias-puertorico.js`; páginas: `herramientas/puertorico.js`. Portada propia (`pr/index.html`) y un solo mapa. Los textos van de "tú". La moneda es el dólar, así que no hay conversor.
+
+Secciones especiales: `pr/gasolina.html` (`pr-gasolina-ui.js`) y `pr/luz.html` (`pr-luz-ui.js`, con las tarifas de `D.luz`), con texto fijo en `herramientas/puertorico-paginas.js`. Los precios de la gasolina son de DACO: los baja `.github/workflows/puertorico.yml` tres veces por día, los resume `herramientas/gasolina-pr.py` y quedan en la rama `datos-pr`. Si esa rama no responde, la página usa `D.gasolina`, que también usan las calculadoras y se cambia a mano.
+
+Cada enero: tope y aumento del Seguro Social, Medicare (`D.parteB`), peajes, tasas del crédito por trabajo (boletín de Hacienda, sale en febrero), feriados. Cada tres meses (1 de enero, abril, julio y octubre): factores de la luz (`D.luz.factores` y `D.luz.historia`). En julio: tarifa base de la luz, agua y tasas del CRIM. Cada mes: inflación y tasas de interés. Fuera por no poder confirmarse: costo de la licencia de conducir, PAN, pensión alimentaria y tasas de depósitos por banco.
 
 ### Bolivia
 
