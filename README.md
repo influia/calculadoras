@@ -112,6 +112,8 @@ Datos y cuentas compartidas en `assets/js/paises/uy.js` (`D` y `F`, con sus fuen
 
 En enero: BPC (mueve IRPF, IASS, FONASA y topes), BFC, cuotas de monotributo y literal E, topes de seguro de paro y enfermedad, pasividades, tarifas de UTE y OSE, y el coeficiente de alquileres. En julio: salario mínimo (`D.smJulio`) y servicio doméstico. Cada mes: UI, UR, combustibles, letras del BCU y coeficiente de alquileres.
 
+`uy/dolar.html` (`dolar-pais-ui.js`, el mismo de Colombia) y `uy/alquileres.html` (`uy-alquileres-ui.js`) piden los datos en vivo a datosuruguay.com (CC BY 4.0, con enlace visible obligatorio; 300 pedidos por hora por visitante). Los coeficientes de alquiler que esa web todavía no tiene salen de `COEF`, en `uy-casa.js`: hay que cargarlos cada mes. Textos fijos en `herramientas/dolar-uy-pagina.js` y `alquileres-uy-pagina.js`.
+
 ### Paraguay
 
 Datos y cuentas compartidas en `assets/js/paises/py.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `py-trabajo.js`, `py-ips.js`, `py-impuestos.js`, `py-negocios.js`, `py-finanzas.js`, `py-casa.js` y `py-departamentos.js`, que también tiene los datos de los departamentos. Guías: `herramientas/guias-paraguay.js`; páginas: `herramientas/paraguay.js`. Mismo modelo que Uruguay: portada propia (`py/index.html`) y un solo mapa. El dólar se escribe a mano: no hay una cotización abierta confirmada.

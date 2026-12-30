@@ -1,4 +1,4 @@
-/* Página co/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
+/* Páginas co/dolar.html y uy/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
    Lo que cambia de un país a otro está en PAISES: `serie(desde)` devuelve [[día, precio]…] de viejo a nuevo; `enFecha(día)`, el precio que regía ese día. */
 (function () {
   'use strict';
@@ -6,14 +6,23 @@
   const $ = id => document.getElementById(id);
   const pedir = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
   const TRM = q => pedir((window.COLOMBIA_DATOS || 'https://www.datos.gov.co/resource/') + '32sa-8pi3.json?' + new URLSearchParams({ $select: 'vigenciadesde,valor', ...q })).then(l => l.map(x => [x.vigenciadesde.slice(0, 10), +x.valor]));
+  const UY = window.URUGUAY_DATOS || 'https://datosuruguay.com/api/v1/';
+  const URUGUAY = u => pedir(UY + u).then(r => r.data.map(x => [x.date, +x.value]).reverse());
+  let todoUY;
   const PAISES = {
     co: {
       clave: 'dolar:co', locale: 'es-CO', zona: 'America/Bogota', dec: 2, nombre: 'la TRM', moneda: 'pesos', primera: '1991-12-02',
       serie: desde => TRM({ $where: `vigenciadesde>='${desde}'`, $order: 'vigenciadesde', $limit: 5000 }),
       enFecha: f => TRM({ $where: `vigenciadesde<='${f}'`, $order: 'vigenciadesde DESC', $limit: 1 }).then(l => l[0])
+    },
+    uy: {
+      clave: 'dolar:uy', locale: 'es-UY', zona: 'America/Montevideo', dec: 2, vos: true, nombre: 'el dólar interbancario', precio: 'El dólar interbancario del', moneda: 'pesos', primera: '2000-08-14',
+      serie: () => URUGUAY('exchange-rates/usd?limit=1400'), enFecha: f => (todoUY = todoUY || Promise.all([5000, 0].map(o => URUGUAY(`exchange-rates/usd?limit=5000&offset=${o}`))).then(l => l.flat()).catch(e => { todoUY = null; throw e; })).then(l => l.filter(x => x[0] <= f).pop()),
+      mostrador: () => Promise.all([pedir(UY + 'exchange-rates/quotes'), URUGUAY('exchange-rates/ars?limit=400'), URUGUAY('exchange-rates/brl?limit=10')])
     }
   };
   let P, serie = [], hoy, manana, rango = 365;
+  const v = (tu, vos) => P.vos ? vos : tu;
   const plata = (n, d = P.dec) => '$' + n.toLocaleString(P.locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
   const pct = n => Math.abs(n).toLocaleString(P.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
   const isoHoy = () => new Date().toLocaleDateString('en-CA', { timeZone: P.zona });
@@ -28,7 +37,7 @@
       const v = hoy[1] - a[1];
       return `<div class="ficha-dolar"><h3>${t}</h3><p class="grande">${Math.abs(v) < 0.005 ? 'Igual' : (v > 0 ? '▲ ' : '▼ ') + pct(v / a[1] * 100)}</p><p>${Math.abs(v) < 0.005 ? 'Sin cambios' : `${v > 0 ? 'Subió' : 'Bajó'} ${plata(Math.abs(v))}. Estaba en ${plata(a[1])}`}</p></div>`;
     });
-    $('dp-fichas').innerHTML = `<div class="ficha-dolar"><h3>Dólar hoy</h3><p class="grande">${plata(hoy[1])}</p><p>${P.nombre[0].toUpperCase() + P.nombre.slice(1)} vigente el ${dia(isoHoy(), { day: 'numeric', month: 'long' })}</p></div>` + c.join('');
+    $('dp-fichas').innerHTML = `<div class="ficha-dolar"><h3>Dólar hoy</h3><p class="grande">${plata(hoy[1])}</p><p>${P.precio ? `${P.precio} ${dia(hoy[0], { day: 'numeric', month: 'long' })}` : `${P.nombre[0].toUpperCase() + P.nombre.slice(1)} vigente el ${dia(isoHoy(), { day: 'numeric', month: 'long' })}`}</p></div>` + c.join('');
     const anio = serie.filter(x => x[0] >= restar(isoHoy(), 365) && x[0] <= isoHoy()), min = anio.reduce((a, b) => b[1] < a[1] ? b : a), max = anio.reduce((a, b) => b[1] > a[1] ? b : a);
     $('dp-resumen').innerHTML = `${manana ? `Ya se conoce ${P.nombre} que sigue: <strong>${plata(manana[1])}</strong> desde el ${dia(manana[0], { weekday: 'long', day: 'numeric', month: 'long' })}, ${plata(Math.abs(manana[1] - hoy[1]))} ${manana[1] >= hoy[1] ? 'más' : 'menos'} que hoy. ` : ''}En los últimos doce meses, el más barato fue ${plata(min[1])} (${dia(min[0])}) y el más caro, ${plata(max[1])} (${dia(max[0])}).`;
   }
@@ -37,20 +46,20 @@
     if (desde === 'local') { const n = numero(b.value); a.value = n ? (n / hoy[1]).toLocaleString(P.locale, { maximumFractionDigits: 2 }) : ''; }
     else { const n = numero(a.value); b.value = n ? Math.round(n * hoy[1]).toLocaleString(P.locale, { useGrouping: 'always' }) : ''; }
     const ofrecen = numero($('dp-ofrecen').value), usd = numero(a.value), r = $('dp-ofrecen-r');
-    if (!ofrecen) { r.textContent = 'Escribe el precio de la casa de cambio o de tu banco y te decimos qué tan lejos está.'; return; }
+    if (!ofrecen) { r.textContent = v('Escribe', 'Escribí') + ' el precio de la casa de cambio o de tu banco y te decimos qué tan lejos está.'; return; }
     const d = (ofrecen / hoy[1] - 1) * 100;
-    r.innerHTML = Math.abs(d) > 50 ? 'Revisa el precio: está muy lejos del dólar de hoy.' : `Es ${pct(d)} ${d >= 0 ? 'más' : 'menos'} que ${P.nombre}.${usd ? ` Por ${usd.toLocaleString(P.locale)} dólares son <strong>${plata(Math.abs(ofrecen - hoy[1]) * usd, 0)}</strong> de diferencia: ${d >= 0 ? 'bien si vendes, caro si compras' : 'bien si compras, poco si vendes'}.` : ''}`;
+    r.innerHTML = Math.abs(d) > 50 ? v('Revisa', 'Revisá') + ' el precio: está muy lejos del dólar de hoy.' : `Es ${pct(d)} ${d >= 0 ? 'más' : 'menos'} que ${P.nombre}.${usd ? ` Por ${usd.toLocaleString(P.locale)} dólares son <strong>${plata(Math.abs(ofrecen - hoy[1]) * usd, 0)}</strong> de diferencia: ${d >= 0 ? v('bien si vendes, caro si compras', 'bien si vendés, caro si comprás') : v('bien si compras, poco si vendes', 'bien si comprás, poco si vendés')}.` : ''}`;
   }
   let pedido = 0;
   function enFecha() {
     const f = $('dp-dia').value, caja = $('dp-dia-r'), n = ++pedido;
-    if (!f || f < P.primera || f > isoHoy()) { caja.innerHTML = `<p>Elige un día entre el ${dia(P.primera)} y hoy.</p>`; return; }
+    if (!f || f < P.primera || f > isoHoy()) { caja.innerHTML = `<p>${v('Elige', 'Elegí')} un día entre el ${dia(P.primera)} y hoy.</p>`; return; }
     const usd = numero($('dp-dia-usd').value);
     (rige(f) ? Promise.resolve(rige(f)) : P.enFecha(f)).then(x => {
       if (n !== pedido) return;
       const c = (hoy[1] / x[1] - 1) * 100, dif = (hoy[1] - x[1]) * usd;
       caja.innerHTML = `<p class="principal-l">El ${dia(f)} un dólar valía</p><p class="principal">${plata(x[1])}</p><p>Desde entonces ${Math.abs(c) < 0.05 ? 'está igual' : `${c > 0 ? 'subió' : 'bajó'} ${pct(c)}`}.${usd ? ` ${usd.toLocaleString(P.locale)} dólares costaban ${plata(x[1] * usd, 0)} y hoy valen ${plata(hoy[1] * usd, 0)}: ${plata(Math.abs(dif), 0)} ${dif >= 0 ? 'más' : 'menos'}, sin contar la inflación.` : ''}</p>`;
-    }).catch(() => { if (n === pedido) caja.innerHTML = '<p>No pudimos traer ese día. Intenta de nuevo en unos minutos.</p>'; });
+    }).catch(() => { if (n === pedido) caja.innerHTML = `<p>No pudimos traer ese día. ${v('Intenta', 'Probá')} de nuevo en unos minutos.</p>`; });
   }
 
   const RANGOS = [[30, '1 mes'], [90, '3 meses'], [365, '1 año'], [1825, '5 años']];
@@ -79,6 +88,26 @@
     $('dp-dias').innerHTML = `<details class="comparar"><summary>Ver los últimos cambios en una tabla</summary><div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Desde el</th><th scope="col">Dólar</th><th scope="col">Cambio</th></tr></thead><tbody>${l.slice(0, 10).map((x, i) => { const d = l[i + 1] ? x[1] - l[i + 1][1] : 0; return `<tr><th scope="row">${dia(x[0], { weekday: 'short', day: 'numeric', month: 'short' })}</th><td><strong>${plata(x[1])}</strong></td><td>${d > 0 ? '+' : d < 0 ? '−' : ''}${plata(Math.abs(d))}</td></tr>`; }).join('')}</tbody></table></div></details>`;
   }
 
+  /* Precios de compra y venta del banco, y cuánto da cambiar ahí */
+  const MONEDAS = { usd: ['Dólar', 'dólares'], eur: ['Euro', 'euros'], brl: ['Real', 'reales'], ars: ['Peso argentino', 'pesos argentinos'] };
+  function mostrador() {
+    const caja = $('dp-banco');
+    P.mostrador().then(([q, ars, brl]) => {
+      const b = Object.fromEntries(q.data.map(x => [x.currency, x])), a = ars[ars.length - 1], antes = ars.filter(x => x[0] <= restar(a[0], 365)).pop(), hora = new Date(b.usd.as_of).toLocaleTimeString(P.locale, { hour: '2-digit', minute: '2-digit', timeZone: P.zona, hour12: false });
+      caja.innerHTML = `<div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Moneda</th><th scope="col">Si vendés, te pagan</th><th scope="col">Si comprás, te cobran</th></tr></thead><tbody>${Object.entries(MONEDAS).filter(([k]) => b[k]).map(([k, [n]]) => `<tr><th scope="row">${n}</th><td><strong>${plata(b[k].buy)}</strong></td><td><strong>${plata(b[k].sell)}</strong></td></tr>`).join('')}</tbody></table></div><p class="aviso">Precios del BROU de las ${hora}. El dólar es el de la web y la aplicación (eBROU), que es mejor que el de la ventanilla.</p>`;
+      const cuenta = () => {
+        const k = $('dp-cam-moneda').value, compra = $('dp-cam-op').value === 'compra', n = numero($('dp-cam-n').value), t = n * (compra ? b[k].sell : b[k].buy), r = $('dp-cam-r'), ref = { usd: hoy[1], ars: a[1], brl: brl[brl.length - 1][1] }[k];
+        if (!n) { r.innerHTML = '<p>Escribí cuánto querés cambiar.</p>'; return; }
+        const de = ref ? Math.abs(t - n * ref) : 0;
+        r.innerHTML = `<p class="principal-l">${compra ? 'Pagás' : 'Te dan'}</p><p class="principal">${plata(t)}</p>${ref ? `<p>${k === 'ars' ? 'Al valor de referencia' : 'Al interbancario'} serían ${plata(n * ref)}. La diferencia, <strong>${plata(de)}</strong>, es lo que te cuesta cambiar.</p>` : ''}${k === 'ars' ? '<p class="aviso">El BROU casi no trabaja con pesos argentinos y su precio es muy malo. Conviene una casa de cambio, o pagar con tarjeta en Argentina.</p>' : ''}`;
+      };
+      $('dp-cam-moneda').innerHTML = Object.entries(MONEDAS).filter(([k]) => b[k]).map(([k, [, n]]) => `<option value="${k}">${n[0].toUpperCase() + n.slice(1)}</option>`).join('');
+      ['dp-cam-moneda', 'dp-cam-op', 'dp-cam-n'].forEach(i => $(i).addEventListener('input', cuenta)); $('dp-cambio').hidden = false; cuenta();
+      const rinde = 1 / a[1], c = antes && (rinde * antes[1] - 1) * 100;
+      $('dp-ars').innerHTML = `<p>Con un peso uruguayo se compran <strong>${rinde.toLocaleString(P.locale, { maximumFractionDigits: 1 })} pesos argentinos</strong>, y mil pesos argentinos valen <strong>${plata(a[1] * 1000)}</strong> uruguayos.${antes ? ` Hace un año se compraban ${(1 / antes[1]).toLocaleString(P.locale, { maximumFractionDigits: 1 })}: el peso argentino ${c >= 0 ? 'bajó' : 'subió'} ${pct(c >= 0 ? (1 - a[1] / antes[1]) * 100 : (a[1] / antes[1] - 1) * 100)} contra el uruguayo.` : ''} En la calle el precio puede ser otro.</p>`;
+    }).catch(() => { caja.innerHTML = '<p>No pudimos traer los precios del BROU. Probá de nuevo en unos minutos.</p>'; });
+  }
+
   C.paginaDolarPais = pais => {
     P = PAISES[pais];
     C.fijarPais(pais);
@@ -87,11 +116,11 @@
       serie = l.filter(x => x[1] > 0); hoy = rige(isoHoy()); manana = serie.find(x => x[0] > isoHoy());
       if (!hoy) throw new Error('sin datos');
       const vieja = Date.now() - Date.parse(hoy[0]) > 7 * 864e5;
-      $('dp-fecha').textContent = vieja ? `Último dato: ${dia(hoy[0])}. La fuente todavía no publica otro más nuevo` : `Actualizado para hoy, ${dia(isoHoy(), { weekday: 'long', day: 'numeric', month: 'long' })}`;
+      $('dp-fecha').textContent = vieja ? `Último dato: ${dia(hoy[0])}. La fuente todavía no publica otro más nuevo` : P.precio ? `Precio de referencia del ${dia(hoy[0], { weekday: 'long', day: 'numeric', month: 'long' })}` : `Actualizado para hoy, ${dia(isoHoy(), { weekday: 'long', day: 'numeric', month: 'long' })}`;
       $('dp-panel').hidden = false;
       $('dp-dia').min = P.primera; $('dp-dia').max = isoHoy(); $('dp-dia').value = restar(isoHoy(), 365);
-      fichas(); convertir(); enFecha(); grafico(); ultimos();
-    }).catch(() => { $('dp-fecha').textContent = 'No pudimos traer el dólar de hoy. Intenta de nuevo en unos minutos.'; });
+      fichas(); convertir(); enFecha(); grafico(); ultimos(); if (P.mostrador) mostrador();
+    }).catch(() => { $('dp-fecha').textContent = `No pudimos traer el dólar de hoy. ${v('Intenta', 'Probá')} de nuevo en unos minutos.`; });
     $('dp-usd').addEventListener('input', () => convertir()); $('dp-local').addEventListener('input', () => convertir('local')); $('dp-ofrecen').addEventListener('input', () => convertir());
     $('dp-dia').addEventListener('change', enFecha); $('dp-dia-usd').addEventListener('input', enFecha);
     $('dp-grafico').addEventListener('click', e => { const b = e.target.closest('[data-rango]'); if (b) { rango = +b.dataset.rango; grafico(); } });
