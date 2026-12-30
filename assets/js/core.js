@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 've']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -46,6 +46,9 @@
     { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
+    { id: 've', nombre: 'Venezuela', moneda: 'VES', locale: 'es-VE', activo: true, idioma: 've', inicio: 've/index.html', zonas: { url: 've/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true }, secciones: [
+      { url: 've/dolar.html', titulo: 'Dólar hoy en Venezuela', texto: 'El del BCV y el paralelo, la brecha, cuál te están cobrando y cuánto valía cualquier día.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/ve-dolar.webp', icono: 'assets/img/ve-dolar-boton.webp' },
+      { url: 've/inflacion.html', titulo: '¿Cuánto perdió tu sueldo?', texto: 'Compara tu sueldo con los precios y con el dólar, y mira la inflación mes a mes.', boton: 'Tu sueldo', color: 'sol', dibujo: 'assets/img/sueldo.webp', icono: 'assets/img/sueldo-boton.webp' }] },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' }, secciones: [
       { url: 'bo/dolar.html', titulo: 'Dólar hoy en Bolivia', texto: 'El oficial y el paralelo, cuál te conviene, y cómo cambió desde los Bs 6,96.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/bo-dolar.webp', icono: 'assets/img/bo-dolar-boton.webp' },
       { url: 'bo/combustibles.html', titulo: 'Cuánto cuesta llenar el tanque', texto: 'Gasolina y diésel: los precios de hoy, tu gasto por mes y cada cambio del diésel.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/bo-gasolina.webp', icono: 'assets/img/bo-gasolina-boton.webp' }] },
@@ -153,6 +156,7 @@
       if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       if (p.id === 'cr') return (n < -0.004 ? '-₡' : '₡') + Math.abs(n).toLocaleString('es-CO', Math.abs(n) >= 1000 || Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (p.id === 'co') return (n < -0.004 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 });
+      if (p.id === 've') return (n < -0.004 ? '-' : '') + 'Bs. ' + Math.abs(n).toLocaleString('es-VE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
@@ -222,12 +226,13 @@
       if (Calc._dolar) return Calc._dolar;
       if (!Calc.paises[paisId].dolar.url) return Promise.resolve(null); // sin fuente abierta: la cotización se escribe a mano
       const cache = leer(Calc.claveDolar(paisId), null);
-      if (cache && Date.now() - cache.t < 3600e3) return (Calc._dolar = Promise.resolve(cache.v));
+      if (cache && Date.now() - cache.t < (Calc.paises[paisId].dolar.horas || 1) * 3600e3) return (Calc._dolar = Promise.resolve(cache.v));
       Calc._dolar = fetch(Calc.paises[paisId].dolar.url)
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(lista => {
           const v = {};
-          lista.forEach(d => { const casa = d && (d.casa || d.moeda || d.moneda), venta = d && (d.venta || d.venda); if (casa && venta) v[casa] = { venta: +venta, compra: +d.compra || undefined, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
+          lista.forEach(d => { const casa = d && (d.casa || (d.promedio && d.fuente) || d.moeda || d.moneda), venta = d && (d.venta || d.venda || d.promedio); // en Venezuela hay un solo precio, el promedio
+            if (casa && venta) v[casa] = { venta: +venta, compra: +d.compra || undefined, fecha: d.fechaActualizacion || d.dataAtualizacao }; });
           guardar(Calc.claveDolar(paisId), { t: Date.now(), v });
           return v;
         })
@@ -267,7 +272,8 @@
       /* Las calculadoras generales abren con montos en pesos argentinos: cada país los lleva a su escala */
       const propios = (def.pais === 'general' && (datosPais.valoresGenerales || {})[clave]) || {};
       const escala = (def.pais === 'general' && datosPais.escalaMontos) || 1;
-      const porDefecto = () => Object.fromEntries(def.campos.map(c => [c.id, propios[c.id] != null ? propios[c.id] : c.tipo === 'dinero' && typeof c.valor === 'number' ? Math.round(c.valor * escala * 100) / 100 : c.valor]));
+      const vivos = {}; // campos con `vivo`: su valor inicial es el precio del dólar de hoy
+      const porDefecto = () => Object.fromEntries(def.campos.map(c => [c.id, vivos[c.id] || (propios[c.id] != null ? propios[c.id] : c.tipo === 'dinero' && typeof c.valor === 'number' ? Math.round(c.valor * escala * 100) / 100 : c.valor)]));
       let escenarios = [Object.assign(porDefecto(), leer(claveValores, {}))];
       try {
         const pre = JSON.parse(sessionStorage.getItem('calc:prellenar') || 'null');
@@ -335,7 +341,7 @@
         } else if (c.tipo === 'texto') {
           control = `<input id="${id}" type="text" autocomplete="off" data-campo="${c.id}" value="${esc(v ?? '')}" placeholder="${c.ph || ''}">`;
         } else {
-          const mostrarV = c.tipo === 'dinero' && typeof v === 'number' ? v.toLocaleString(pais.locale, { maximumFractionDigits: 2 }) : (v ?? '');
+          const mostrarV = c.tipo === 'dinero' && typeof v === 'number' ? v.toLocaleString(pais.locale, { maximumFractionDigits: 2 }) : c.vivo && typeof v === 'number' ? v.toLocaleString(pais.locale, { useGrouping: false }) : (v ?? '');
           control = `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" data-campo="${c.id}" value="${esc(mostrarV)}" placeholder="${c.ph || ''}">`;
         }
         const etiqueta = c.tipo === 'opciones' && c.opciones.length <= 4 ? `<label>${c.label}</label>` : `<label for="${id}">${c.label}${c.tipo === 'dinero' ? ` (${pais.moneda})` : c.tipo === 'pct' ? ' (%)' : c.u ? ` (${c.u})` : ''}</label>`;
@@ -422,7 +428,7 @@
       }
 
       function actualizar(i) {
-        if (i === 0) guardar(claveValores, escenarios[0]);
+        if (i === 0) guardar(claveValores, Object.fromEntries(Object.entries(escenarios[0]).filter(([k, x]) => !def.campos.some(c => c.id === k && c.vivo && x === (vivos[k] || c.valor)))));
         verCampos(i);
         pintarResultado(i);
         pintarDiferencia();
@@ -498,6 +504,13 @@
       }
 
       pintar();
+      if (def.campos.some(c => c.vivo)) Calc.cargarDolar(paisId).then(q => {
+        def.campos.filter(c => c.vivo && q && q[c.vivo]).forEach(c => {
+          const hoy = vivos[c.id] = Math.round(q[c.vivo].venta * 100) / 100;
+          escenarios.forEach((e, i) => { if (e[c.id] !== c.valor) return; e[c.id] = hoy; const x = document.getElementById(`e${i}-${c.id}`); if (x) x.value = hoy.toLocaleString(pais.locale, { useGrouping: false }); pintarResultado(i); });
+        });
+        pintarDiferencia();
+      });
       /* Datos en vivo: la calculadora los trae y después se vuelve a pintar el resultado */
       if (def.cargar) def.cargar().then(() => { escenarios.forEach((_, i) => pintarResultado(i)); pintarDiferencia(); });
     },
@@ -554,7 +567,8 @@
       const noticias = fijas.filter(a => !a.dataset.fecha || hoy - new Date(a.dataset.fecha + 'T00:00') <= 30 * 864e5).map(a => a.outerHTML);
       const pintar = c => {
         const dolar = c ? datos.dolar.tipos.filter(([k]) => c[k]).map(([k, n]) => `${n}: <strong>${Calc.fmt(c[k].venta, 'dinero', paisId)}</strong>`) : [];
-        if (c && c.blue && c.oficial && c.blue.venta > c.oficial.venta) dolar.push(T.brecha(((c.blue.venta / c.oficial.venta - 1) * 100).toLocaleString(Calc.t.locale, { maximumFractionDigits: 1 })));
+        const calle = c && (c.blue || c.paralelo);
+        if (calle && c.oficial && calle.venta > c.oficial.venta) dolar.push(T.brecha(((calle.venta / c.oficial.venta - 1) * 100).toLocaleString(Calc.t.locale, { maximumFractionDigits: 1 })));
         const precios = dolar.map(t => Calc.pais().destacado ? `<a href="${raiz}${Calc.pais().destacado.url}">${t}</a>` : `<span>${t}</span>`);
         /* Mezcla los tres grupos para que no pasen todos los precios juntos */
         const items = [];
