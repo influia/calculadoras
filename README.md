@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Costa Rica, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -155,6 +155,14 @@ Datos y cuentas compartidas en `assets/js/paises/do.js` (`D` y `F`, con sus fuen
 En enero: mínimo exento del IPI (`D.ipi`), interés de la DGII (`D.interes`), reglamento nuevo del RST (faltaba el definitivo) y fechas del marbete. En febrero y junio: salarios mínimos y topes de la TSS. En octubre: dependiente adicional. Cada trimestre: luz (`LUZ` en `do-vida.js`). Cada semana: combustibles (`D.galon`). Cada mes: tasas del Banco Central, inflación, canasta y rentabilidad de las AFP.
 
 `do/combustibles.html` y `do/colmado-o-super.html` usan precios que `.github/workflows/dominicana.yml` resume tres veces por día en la rama `datos-do`: `herramientas/combustibles-do.py` (la semana vigente sale de la portada del MICM; la historia desde 2010, de su CSV) y `herramientas/mercado-do.py` (tres CSV del MICM, que se actualizan más o menos una vez por mes). La lista `PRODUCTOS` empareja las filas por número y nombre. Los precios que no se parecen a la historia del producto se descartan: desde octubre de 2026 el archivo de colmados trae varias filas corridas. En pantalla: `do-combustibles-ui.js` y `do-colmado-ui.js`; textos fijos en `herramientas/combustibles-do-pagina.js` y `colmado-do-pagina.js`.
+
+### Guatemala
+
+Datos y cuentas compartidas en `assets/js/paises/gt.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `gt-trabajo.js`, `gt-igss.js`, `gt-impuestos.js`, `gt-negocios.js`, `gt-finanzas.js` y `gt-casa.js`; los datos de los departamentos, en `gt-departamentos.js`. Guías: `herramientas/guias-guatemala.js`; páginas: `herramientas/guatemala.js`. Portada propia (`gt/index.html`) y un solo mapa. Los textos van de "tú" y los montos como `Q1,234.50`. El dólar se escribe a mano.
+
+En enero: salario mínimo (`D.minimo`, mueve la deducción del ISR y el tope de pequeño contribuyente), años de la calcomanía y del traspaso, asuetos. En febrero, mayo, agosto y noviembre: luz (`D.luz`). Cada mes: combustibles y gas (`D.gasolina`, `D.gas`), canasta, inflación, tasas y dólar. El 30 de junio de 2027 termina la baja de impuestos a los combustibles. Falta que la Corte de Constitucionalidad resuelva sobre la reforma del IUSI.
+
+`gt/gasolina.html` y `gt/mercado.html` usan precios que `.github/workflows/guatemala.yml` resume de lunes a sábado en la rama `datos-gt` con `herramientas/precios-gt.py`, que lee los PDF del Ministerio de Energía y Minas (lunes) y del MAGA (cada mes) con `pdftotext`. Algunas semanas el PDF de referencia por municipio es una imagen: queda el anterior. En pantalla: `gt-gasolina-ui.js` y `gt-mercado-ui.js`; textos fijos en `herramientas/gasolina-gt-pagina.js` y `mercado-gt-pagina.js`.
 
 ### Costa Rica
 

@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 've']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'pa', 'do', 'cr', 'gt', 've']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -46,6 +46,9 @@
     { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
       { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
+    { id: 'gt', nombre: 'Guatemala', moneda: 'GTQ', locale: 'es-GT', activo: true, idioma: 'gt', inicio: 'gt/index.html', zonas: { url: 'gt/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales', enMapa: true }, secciones: [
+      { url: 'gt/gasolina.html', titulo: 'Gasolina más barata esta semana', texto: 'Las gasolineras más baratas de la capital, el precio de tu municipio y el gas propano, con datos del Ministerio de Energía.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/gt-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'gt/mercado.html', titulo: '¿Cuánto cuesta el mercado en tu departamento?', texto: 'Arma tu lista y compara cuánto cuesta en los 22 departamentos, con los precios del MAGA.', boton: 'Mercado', color: 'sol', dibujo: 'assets/img/gt-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
     { id: 've', nombre: 'Venezuela', moneda: 'VES', locale: 'es-VE', activo: true, idioma: 've', inicio: 've/index.html', zonas: { url: 've/estados.html', nombre: 'Estados', adjetivo: 'estatales', enMapa: true }, secciones: [
       { url: 've/dolar.html', titulo: 'Dólar hoy en Venezuela', texto: 'El del BCV y el paralelo, la brecha, cuál te están cobrando y cuánto valía cualquier día.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/ve-dolar.webp', icono: 'assets/img/ve-dolar-boton.webp' },
       { url: 've/inflacion.html', titulo: '¿Cuánto perdió tu sueldo?', texto: 'Compara tu sueldo con los precios y con el dólar, y mira la inflación mes a mes.', boton: 'Tu sueldo', color: 'sol', dibujo: 'assets/img/sueldo.webp', icono: 'assets/img/sueldo-boton.webp' }] },
@@ -155,17 +158,18 @@
       const dec = Math.abs(n) >= 100000 || p.moneda === 'PYG' ? 0 : 2; // el guaraní no usa centavos
       if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
       if (p.id === 'cr') return (n < -0.004 ? '-₡' : '₡') + Math.abs(n).toLocaleString('es-CO', Math.abs(n) >= 1000 || Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (p.id === 'gt') return (n < -0.004 ? '-Q' : 'Q') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); // con es-GT queda "Q 1,234.50"
       if (p.id === 'co') return (n < -0.004 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 });
       if (p.id === 've') return (n < -0.004 ? '-' : '') + 'Bs. ' + Math.abs(n).toLocaleString('es-VE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, Panamá y República Dominicana es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú, Panamá, República Dominicana y Guatemala es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|Bs\.?|B\/\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|Bs\.?|B\/\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d)|Q\.?(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe', 'pa', 'do'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'pa', 'do', 'gt'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');

@@ -1,0 +1,65 @@
+# Resume los precios del Ministerio de Energía y Minas para gt/gasolina.html (cada semana) y del MAGA para gt/mercado.html (cada mes).
+# El resultado va a la rama "datos-gt", con un solo commit que se pisa: main no se toca.
+name: Precios de Guatemala
+on:
+  schedule:
+    - cron: '41 1,16,21 * * 1-6'  # 19:41, 10:41 y 15:41 de Guatemala. El ministerio publica los lunes, con fecha de ese día
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/precios-gt.py, .github/workflows/guatemala.yml]
+permissions:
+  contents: write
+concurrency: guatemala
+env:
+  MEM: https://mem.gob.gt/wp-content/uploads
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/bajado
+          if git fetch --depth=1 origin datos-gt; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          command -v pdftotext || { sudo apt-get update -q && sudo apt-get install -yq poppler-utils; }
+          echo 'bajar() { curl -fsSL --compressed --retry 3 --retry-delay 15 --max-time 120 -A "Mozilla/5.0 (compatible; todacuenta)" -o "$1" "$2"; }' > /tmp/bajar.sh
+      # Cada sección sale por su lado: si una fuente falla, quedan sus precios anteriores y la otra se actualiza igual
+      - name: Gasolina y gas propano
+        run: |
+          . /tmp/bajar.sh
+          mem() { bajar "/tmp/bajado/$1.pdf" "$MEM/${3:0:4}/${3:5:2}/$2-$3.pdf"; }
+          # El lunes más nuevo que tenga los tres archivos. Los de referencia por municipio faltan algunas semanas: alcanza con uno que se pueda leer
+          for lunes in $(python3 herramientas/precios-gt.py --lunes 3); do
+            if mem baratas Precios-mas-bajos-de-combustibles-modalidad-autoservicio-y-servicio-completo "$lunes" && mem informe INFORME-EJECUTIVO-DE-PRECIOS-DE-LOS-COMBUSTIBLES "$lunes" && mem gas Precios-de-Gas-Licuado-de-Petroleo-GLP-por-empresa "$lunes"; then listo=1; break; fi
+          done
+          for lunes in $(python3 herramientas/precios-gt.py --lunes 4); do mem "referencia-$lunes" Precios-de-referencia-en-los-departamentos "$lunes" || rm -f "/tmp/bajado/referencia-$lunes.pdf"; done
+          if [ -n "$listo" ] && python3 herramientas/precios-gt.py combustibles /tmp/bajado /tmp/datos/combustibles.json /tmp/antes/combustibles.json; then exit 0; fi
+          echo '::warning::Los combustibles no se pudieron actualizar'
+          echo combustibles >> /tmp/fallas
+          rm -f /tmp/datos/combustibles.json
+          if [ -f /tmp/antes/combustibles.json ]; then cp /tmp/antes/combustibles.json /tmp/datos/; fi
+      - name: Mercado
+        run: |
+          . /tmp/bajar.sh
+          if bajar /tmp/bajado/maga.html https://precios.maga.gob.gt/informes/departamentales/ && url=$(python3 herramientas/precios-gt.py --boletin /tmp/bajado/maga.html) \
+            && bajar /tmp/bajado/maga.pdf "$url" && python3 herramientas/precios-gt.py mercado /tmp/bajado/maga.pdf /tmp/datos/mercado.json; then exit 0; fi
+          echo '::warning::Los precios del mercado no se pudieron actualizar'
+          echo mercado >> /tmp/fallas
+          rm -f /tmp/datos/mercado.json
+          if [ -f /tmp/antes/mercado.json ]; then cp /tmp/antes/mercado.json /tmp/datos/; fi
+      - name: Publicar en la rama datos-gt
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          [ -n "$(ls)" ]
+          echo 'Resumen para https://todacuenta.com/gt/gasolina.html y https://todacuenta.com/gt/mercado.html. Fuentes: Ministerio de Energía y Minas (combustibles y gas propano) y Ministerio de Agricultura, Ganadería y Alimentación (mercados) de Guatemala. Lo genera .github/workflows/guatemala.yml en main.' > LEEME.md
+          git init -q -b datos-gt
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Guatemala, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-gt
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        run: if [ -f /tmp/fallas ]; then cat /tmp/fallas; exit 1; fi
