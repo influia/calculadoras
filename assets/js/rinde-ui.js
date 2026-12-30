@@ -1,6 +1,6 @@
-/* Página co/donde-rinde-mas.html: qué banco paga más por tu monto y tu plazo.
+/* Páginas co/donde-rinde-mas.html y sv/donde-rinde-mas.html: qué banco paga más por tu monto y tu plazo.
    Lo que cambia de un país a otro está en PAISES: `cargar` devuelve { fecha, bancos: [{ n, coop, t: { plazo: tasa efectiva anual } }] }.
-   El plazo 0 es la cuenta de ahorros. */
+   El plazo 0 es la cuenta de ahorros. Si paga distinto según el saldo, va en `ah`, una tasa por cada escalón de `saldos`. */
 (function () {
   'use strict';
   const C = window.Calc, HORAS = 6;
@@ -39,40 +39,50 @@
       });
     });
   }
+  /* El Salvador: informe mensual de la Superintendencia, resumido por herramientas/tasas-sv.py */
+  const cargarSV = () => fetch('../assets/datos/sv-tasas.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(d => ({ fecha: d.mes + '-15', bancos: d.depositos }));
   const PAISES = {
     co: {
       cargar: cargarCO, clave: 'rinde:co', locale: 'es-CO', simbolo: '$', plazos: [30, 60, 90, 120, 180, 360, 0], inicial: { monto: 5000000, plazo: 90, banco: '' }, ret: 4, inflacion: () => C.paises.co.datos.ipcNov,
       nombre: 'CDT', seguro: 50e6, textoSeguro: 'Fogafín cubre hasta $50 millones por persona y por entidad. Con tu monto conviene repartir entre dos o más bancos.'
+    },
+    sv: {
+      cargar: cargarSV, clave: 'rinde:sv', locale: 'es-SV', simbolo: '$', plazos: [30, 60, 90, 120, 150, 180, 360, 0], saldos: [0, 1000, 2000, 5000, 10000, 20000, 60000, 120000], inicial: { monto: 3000, plazo: 360, banco: '' },
+      ret: m => m >= 25000 ? 10 : 0, simple: true, inflacion: () => C.paises.sv.datos.inflacion, nombre: 'Depósito', unidad: 'por año', fecha: d => `Tasas de ${d.toLocaleDateString('es-SV', { month: 'long' })} de ${d.getFullYear()}`,
+      seguro: 12054, textoSeguro: 'El IGD cubre hasta $12,054 por persona en cada entidad. Con tu monto conviene repartir entre dos o más.'
     }
   };
 
   let P, dat, est, todos = false;
-  const plata = n => P.simbolo + Math.round(n).toLocaleString(P.locale, { useGrouping: 'always' });
+  const plata = n => P.simbolo + (P.simple ? n : Math.round(n)).toLocaleString(P.locale, { useGrouping: 'always', ...(P.simple && { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
   const pct = n => n.toLocaleString(P.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   const guardar = () => { try { localStorage.setItem(P.clave, JSON.stringify(est)); } catch (e) {} };
   const dias = () => est.plazo || 30; // la cuenta de ahorros se compara por un mes
-  const gana = tasa => est.monto * (Math.pow(1 + tasa / 100, dias() / 365) - 1);
+  /* simple: interés simple con año de 360 días y dos decimales */
+  const gana = tasa => est.monto * (P.simple ? tasa / 100 * dias() / 360 : Math.pow(1 + tasa / 100, dias() / 365) - 1);
+  const tasaDe = (b, p) => p || !b.ah ? b.t[p] : b.ah[P.saldos.filter(x => est.monto > x).length - 1];
+  const orden = p => dat.bancos.filter(b => tasaDe(b, p) != null).sort((a, b) => tasaDe(b, p) - tasaDe(a, p));
   const texto = () => est.plazo ? `${est.plazo} días` : 'un mes';
 
   function pintar() {
-    const caja = $('ri-resultado'), l = dat.bancos.filter(b => b.t[est.plazo] != null).sort((a, b) => b.t[est.plazo] - a.t[est.plazo]);
+    const caja = $('ri-resultado'), l = orden(est.plazo);
     if (!(est.monto > 0)) { caja.innerHTML = '<p>Escribe cuánto dinero tienes.</p>'; return; }
     if (!l.length) { caja.innerHTML = '<p>No hay tasas recientes para ese plazo. Prueba con otro.</p>'; return; }
-    const m = l[0], T = m.t[est.plazo], g = gana(T), tuyo = l.find(b => b.n === est.banco), max = T;
-    const inf = est.monto * (Math.pow(1 + P.inflacion() / 100, dias() / 365) - 1), neto = est.plazo ? g * (1 - P.ret / 100) : g;
-    let h = `<p class="principal-l">${est.plazo ? `En un ${P.nombre} a ${texto()}, el que más paga es` : 'La cuenta de ahorros que más paga es de'} <strong>${esc(m.n)}</strong>. Ganas</p><p class="principal">${plata(g)}</p>
-      <p>Es una tasa de ${pct(T)} efectiva anual${est.plazo ? `. Te descuentan ${plata(g - neto)} de retención y recibes <strong>${plata(est.monto + neto)}</strong>` : ', y puedes sacar el dinero cuando quieras'}.</p>`;
-    if (est.banco) h += `<p class="diferencia">${!tuyo ? `${esc(est.banco)} no tiene tasa reciente para este plazo.` : tuyo === m ? `Tu banco, ${esc(est.banco)}, es el que más paga.` : `En ${esc(est.banco)} ganarías ${plata(gana(tuyo.t[est.plazo]))}: <strong>${plata(g - gana(tuyo.t[est.plazo]))} menos</strong>.`}</p>`;
+    const m = l[0], T = tasaDe(m, est.plazo), g = gana(T), tuyo = l.find(b => b.n === est.banco), max = T;
+    const inf = est.monto * (Math.pow(1 + P.inflacion() / 100, dias() / 365) - 1), ret = typeof P.ret === 'function' ? P.ret(est.monto) : est.plazo ? P.ret : 0, neto = g * (1 - ret / 100);
+    let h = `<p class="principal-l">${est.plazo ? `En un ${P.nombre === 'CDT' ? 'CDT' : P.nombre.toLowerCase()} a ${texto()}, el que más paga es` : 'La cuenta de ahorros que más paga es de'} <strong>${esc(m.n)}</strong>. Ganas</p><p class="principal">${plata(g)}</p>
+      <p>Es una tasa de ${pct(T)} ${P.unidad || 'efectiva anual'}${est.plazo ? `. ${ret ? `Te descuentan ${plata(g - neto)} de retención y recibes` : 'Al final recibes'} <strong>${plata(est.monto + neto)}</strong>` : ', y puedes sacar el dinero cuando quieras' + (ret ? `. Te descuentan ${plata(g - neto)} de retención` : '')}.</p>`;
+    if (est.banco) h += `<p class="diferencia">${!tuyo ? `${esc(est.banco)} no tiene tasa reciente para este plazo.` : tuyo === m ? `Tu banco, ${esc(est.banco)}, es el que más paga.` : `En ${esc(est.banco)} ganarías ${plata(gana(tasaDe(tuyo, est.plazo)))}: <strong>${plata(g - gana(tasaDe(tuyo, est.plazo)))} menos</strong>.`}</p>`;
     h += neto >= inf ? `<p>Le ganas a la inflación: para no perder necesitabas ${plata(inf)}.</p>` : `<p>No alcanza para ganarle a la inflación: necesitabas ${plata(inf)}.</p>`;
     if (est.monto > P.seguro) h += `<p class="aviso">${P.textoSeguro}</p>`;
     const ver = todos ? l : l.slice(0, 10); if (!todos && tuyo && !ver.includes(tuyo)) ver.push(tuyo);
-    h += `<ol class="ga-lista ri-lista">${ver.map(b => { const t = b.t[est.plazo]; return `<li class="${b === m ? 'primero' : ''}${b === tuyo ? ' tuyo' : ''}"><span class="ga-n">${esc(b.n)}${b === tuyo ? ' <small>Tu banco</small>' : ''}</span><strong>${pct(t)}</strong><span class="ch-b"><i style="width:${Math.max(1, t / max * 100).toFixed(1)}%"></i></span><small>Ganas ${plata(gana(t))}${b.coop ? ' · cooperativa' : ''}${b.may && est.plazo ? ' · capta mucho de grandes inversionistas' : ''}</small></li>`; }).join('')}</ol>`;
+    h += `<ol class="ga-lista ri-lista">${ver.map(b => { const t = tasaDe(b, est.plazo); return `<li class="${b === m ? 'primero' : ''}${b === tuyo ? ' tuyo' : ''}"><span class="ga-n">${esc(b.n)}${b === tuyo ? ' <small>Tu banco</small>' : ''}</span><strong>${pct(t)}</strong><span class="ch-b"><i style="width:${Math.max(1, t / max * 100).toFixed(1)}%"></i></span><small>Ganas ${plata(gana(t))}${b.coop ? ' · cooperativa' : ''}${b.may && est.plazo ? ' · capta mucho de grandes inversionistas' : ''}</small></li>`; }).join('')}</ol>`;
     if (l.length > 10 && !todos) h += `<button type="button" class="sec" data-todos>Ver los ${l.length}</button>`;
     caja.innerHTML = h;
   }
   function plazos() {
     /* El mejor plazo para el mismo dinero: la tasa más alta de cada uno */
-    const f = P.plazos.map(p => { const l = dat.bancos.filter(b => b.t[p] != null).sort((a, b) => b.t[p] - a.t[p]); return l.length ? `<tr><th scope="row">${p ? `${p} días` : 'Cuenta de ahorros'}</th><td>${esc(l[0].n)}</td><td><strong>${pct(l[0].t[p])}</strong></td><td>${pct([...l].map(b => b.t[p])[l.length >> 1])}</td></tr>` : ''; });
+    const f = P.plazos.map(p => { const l = orden(p); return l.length ? `<tr><th scope="row">${p ? `${p} días` : 'Cuenta de ahorros'}</th><td>${esc(l[0].n)}</td><td><strong>${pct(tasaDe(l[0], p))}</strong></td><td>${pct(tasaDe(l[l.length >> 1], p))}</td></tr>` : ''; });
     $('ri-plazos').innerHTML = `<div class="tabla-ancha"><table><thead><tr><th scope="col">Plazo</th><th scope="col">El que más paga</th><th scope="col">Tasa</th><th scope="col">La del medio</th></tr></thead><tbody>${f.join('')}</tbody></table></div>`;
   }
 
@@ -85,14 +95,14 @@
     const datos = g && Date.now() - g.t < HORAS * 36e5 ? Promise.resolve(g.d) : P.cargar().then(d => { if (d.bancos.length < 10) throw new Error('pocos'); try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), d })); } catch (e) {} return d; }).catch(e => { if (g && Date.now() - g.t < 15 * 864e5) return g.d; throw e; });
     datos.then(d => {
       dat = d;
-      $('ri-fecha').textContent = `Tasas de las dos semanas hasta el ${new Date(d.fecha + 'T12:00:00').toLocaleDateString(P.locale, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      $('ri-fecha').textContent = P.fecha ? P.fecha(new Date(d.fecha + 'T12:00:00')) : `Tasas de las dos semanas hasta el ${new Date(d.fecha + 'T12:00:00').toLocaleDateString(P.locale, { day: 'numeric', month: 'long', year: 'numeric' })}`;
       $('ri-monto').value = est.monto.toLocaleString(P.locale, { useGrouping: 'always' });
       $('ri-plazo').innerHTML = P.plazos.map(p => `<option value="${p}"${p === est.plazo ? ' selected' : ''}>${p ? `${P.nombre} a ${p} días` : 'Cuenta de ahorros, sin plazo'}</option>`).join('');
       $('ri-banco').innerHTML = '<option value="">No comparar</option>' + d.bancos.map(b => b.n).sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option${n === est.banco ? ' selected' : ''}>${esc(n)}</option>`).join('');
       $('ri-panel').hidden = $('ri-tabla').hidden = false;
       pintar(); plazos();
     }).catch(() => { $('ri-fecha').textContent = 'No pudimos traer las tasas. Intenta de nuevo en unos minutos.'; });
-    const cambio = () => { todos = false; guardar(); pintar(); };
+    const cambio = () => { todos = false; guardar(); pintar(); if (P.saldos) plazos(); };
     $('ri-monto').addEventListener('input', e => { const n = +e.target.value.replace(/\D/g, ''); est.monto = n; e.target.value = n ? n.toLocaleString(P.locale, { useGrouping: 'always' }) : ''; cambio(); });
     $('ri-plazo').addEventListener('change', e => { est.plazo = +e.target.value; cambio(); });
     $('ri-banco').addEventListener('change', e => { est.banco = e.target.value; cambio(); });
