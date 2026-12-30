@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- Países ---------- */
-  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec']; // idiomas que escriben el porcentaje sin espacio
+  const PEGADO = ['pt', 'mx', 'cl', 'pe', 'co', 'ec', 'do', 'cr']; // idiomas que escriben el porcentaje sin espacio
   const PAISES = [
     { id: 'ar', nombre: 'Argentina', moneda: 'ARS', locale: 'es-AR', activo: true, zonas: { url: 'ar/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales' }, destacado: { url: 'ar/dolar.html', nombre: 'Dólar', titulo: 'Dólar hoy', texto: 'Todos los tipos de dólar, los bancos, la historia, las noticias y sus calculadoras.' }, secciones: [
       { url: 'ar/changuito.html', titulo: '¿Dónde sale menos tu compra?', texto: 'Armá tu lista y compará el total en los supermercados de tu zona, con precios de todos los días.', boton: 'Changuito', color: 'azul', dibujo: 'assets/img/changuito.webp', icono: 'assets/img/changuito-boton.webp' },
@@ -36,6 +36,13 @@
     { id: 'ec', nombre: 'Ecuador', moneda: 'USD', locale: 'es-EC', activo: true, idioma: 'ec', inicio: 'ec/index.html', zonas: { url: 'ec/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
       { url: 'ec/combustibles.html', titulo: 'Cuánto cuesta llenar el tanque', texto: 'Extra, Ecopaís, Súper y diésel: los precios de este mes y cómo cambiaron en el año.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/ec-gasolina.webp', icono: 'assets/img/ec-gasolina-boton.webp' },
       { url: 'ec/donde-rinde-mas.html', titulo: 'Dónde rinde más tu plata', texto: 'Qué banco o cooperativa paga más por una póliza, para tu monto y tu plazo.', boton: 'Tu plata', color: 'violeta', dibujo: 'assets/img/rinde.webp', icono: 'assets/img/rinde-boton.webp' }] },
+    /* locale es-CO: con es-CR los miles salen con espacio, y en Costa Rica los diarios y los bancos usan punto */
+    { id: 'cr', nombre: 'Costa Rica', moneda: 'CRC', locale: 'es-CO', activo: true, idioma: 'cr', inicio: 'cr/index.html', zonas: { url: 'cr/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
+      { url: 'cr/buses.html', titulo: 'Tarifas de bus', texto: 'Buscá tu ruta y mirá el pasaje, la tarifa de adulto mayor y cuánto gastás por mes, con datos de la Aresep.', boton: 'Buses', color: 'azul', dibujo: 'assets/img/cr-buses.webp', icono: 'assets/img/cr-buses-boton.webp' },
+      { url: 'cr/luz.html', titulo: 'Recibo de luz por empresa', texto: 'Cuánto pagás con el ICE, la CNFL y las demás empresas por los mismos kilovatios.', boton: 'Luz', color: 'sol', dibujo: 'assets/img/cr-luz.webp', icono: 'assets/img/cr-luz-boton.webp' }] },
+    { id: 'do', nombre: 'República Dominicana', moneda: 'DOP', locale: 'es-DO', activo: true, idioma: 'do', inicio: 'do/index.html', zonas: { url: 'do/provincias.html', nombre: 'Provincias', adjetivo: 'provinciales', enMapa: true }, secciones: [
+      { url: 'do/combustibles.html', titulo: 'Combustibles de la semana', texto: 'El galón de gasolina, gasoil y GLP, lo que gastas al mes y cómo cambió desde 2010.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/do-gasolina.webp', icono: 'assets/img/gasolina-boton.webp' },
+      { url: 'do/colmado-o-super.html', titulo: '¿Colmado, mercado o súper?', texto: 'Arma tu compra y mira dónde cuesta menos cada cosa, con los precios que publica el MICM.', boton: 'Compra', color: 'sol', dibujo: 'assets/img/do-mercado.webp', icono: 'assets/img/feria-boton.webp' }] },
     { id: 'bo', nombre: 'Bolivia', moneda: 'BOB', locale: 'es-BO', activo: true, zonas: { url: 'bo/departamentos.html', nombre: 'Departamentos', adjetivo: 'departamentales' }, secciones: [
       { url: 'bo/dolar.html', titulo: 'Dólar hoy en Bolivia', texto: 'El oficial y el paralelo, cuál te conviene, y cómo cambió desde los Bs 6,96.', boton: 'Dólar', color: 'verde', dibujo: 'assets/img/bo-dolar.webp', icono: 'assets/img/bo-dolar-boton.webp' },
       { url: 'bo/combustibles.html', titulo: 'Cuánto cuesta llenar el tanque', texto: 'Gasolina y diésel: los precios de hoy, tu gasto por mes y cada cambio del diésel.', boton: 'Gasolina', color: 'azul', dibujo: 'assets/img/bo-gasolina.webp', icono: 'assets/img/bo-gasolina-boton.webp' }] },
@@ -141,16 +148,17 @@
       if (f === 'usd') return 'US$ ' + n.toLocaleString(p.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const dec = Math.abs(n) >= 100000 || p.moneda === 'PYG' ? 0 : 2; // el guaraní no usa centavos
       if (p.id === 'cl') return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL'); // con toLocaleString queda "$-1.234"
+      if (p.id === 'cr') return (n < -0.004 ? '-₡' : '₡') + Math.abs(n).toLocaleString('es-CO', Math.abs(n) >= 1000 || Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (p.id === 'co') return (n < -0.004 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 });
       return n.toLocaleString(p.locale, { style: 'currency', currency: p.moneda, minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/^\$-/, '-$');
     },
 
-    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México y Perú es al revés: "1,500,000.50" */
+    /* Acepta "1.500.000", "1500000", "1.500.000,50", "1,5". En México, Perú y República Dominicana es al revés: "1,500,000.50" */
     leerNumero(s) {
       if (typeof s === 'number') return s;
-      s = String(s || '').replace(/[\s$%€₲]/g, '').replace(/^(US|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
+      s = String(s || '').replace(/[\s$%€₲₡¢]/g, '').replace(/^(US|RD|Bs\.?|Gs?\.?(?=\d)|S\/\.?|R(?=\d))/i, '');
       if (!s) return NaN;
-      if (['mx', 'pe'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
+      if (['mx', 'pe', 'do'].includes(Calc.paisActual())) return parseFloat(s.replace(/,/g, ''));
       /* En Ecuador se escribe de las dos formas: "1.200,50" y "1200.50". Si están los dos signos, el último es el decimal */
       if (Calc.paisActual() === 'ec') { const c = s.lastIndexOf(','), p = s.lastIndexOf('.'); return parseFloat(c >= 0 && p >= 0 ? s.replace(c > p ? /\./g : /,/g, '').replace(',', '.') : /^-?[1-9]\d{0,2}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, '') : s.replace(',', '.')); }
       if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
@@ -526,7 +534,7 @@
       if (!candidatas.length) return null;
       const d = candidatas.sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0))[0];
       const valores = d.desdeTexto ? d.desdeTexto(h) : {};
-      Object.keys(valores).forEach(k => valores[k] === undefined && delete valores[k]);
+      Object.keys(valores).forEach(k => valores[k] == null && delete valores[k]);
       return { def: d, valores };
     },
 
