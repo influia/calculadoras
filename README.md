@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Costa Rica, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Honduras, Costa Rica, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -163,6 +163,14 @@ Datos y cuentas compartidas en `assets/js/paises/gt.js` (`D` y `F`, con sus fuen
 En enero: salario mínimo (`D.minimo`, mueve la deducción del ISR y el tope de pequeño contribuyente), años de la calcomanía y del traspaso, asuetos. En febrero, mayo, agosto y noviembre: luz (`D.luz`). Cada mes: combustibles y gas (`D.gasolina`, `D.gas`), canasta, inflación, tasas y dólar. El 30 de junio de 2027 termina la baja de impuestos a los combustibles. Falta que la Corte de Constitucionalidad resuelva sobre la reforma del IUSI.
 
 `gt/gasolina.html` y `gt/mercado.html` usan precios que `.github/workflows/guatemala.yml` resume de lunes a sábado en la rama `datos-gt` con `herramientas/precios-gt.py`, que lee los PDF del Ministerio de Energía y Minas (lunes) y del MAGA (cada mes) con `pdftotext`. Algunas semanas el PDF de referencia por municipio es una imagen: queda el anterior. En pantalla: `gt-gasolina-ui.js` y `gt-mercado-ui.js`; textos fijos en `herramientas/gasolina-gt-pagina.js` y `mercado-gt-pagina.js`.
+
+### Honduras
+
+Datos y cuentas compartidas en `assets/js/paises/hn.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `hn-trabajo.js`, `hn-ihss.js`, `hn-impuestos.js`, `hn-negocios.js`, `hn-finanzas.js` y `hn-vida.js`; los datos de los departamentos, en `hn-departamentos.js`. Guías: `herramientas/guias-honduras.js`; páginas: `herramientas/honduras.js`. Portada propia (`hn/index.html`) y un solo mapa. Los textos van de "vos" y los montos como `L 1,234.50`. El dólar se escribe a mano.
+
+En enero: tabla del ISR (`D.isr`), techo del IHSS y piso del RAP (`D.techo`), Fosede, salarios mínimos (podían ajustarse por la inflación de diciembre). Cada trimestre: luz (`D.luz`; faltaba aprobar la tarifa de 2027, `D.luzNueva`). Cada semana: combustibles de las calculadoras (`D.galon`). Cada mes: tasas, inflación, dólar y canasta. En mayo: bono educativo. En julio: matrícula.
+
+`hn/combustibles.html` y `hn/feria-o-super.html` usan precios que `.github/workflows/honduras.yml` resume tres veces por día en la rama `datos-hn`. `herramientas/combustibles-hn.py` lee los PDF por municipio de la Secretaría de Energía, que salen con atraso, y la imagen semanal con Tegucigalpa y San Pedro Sula (con `tesseract`): cada precio leído se comprueba con el de la semana anterior más el cambio que trae la misma imagen, y si no cierra se descarta. Si la Secretaría cambia el diseño de la imagen, hay que ajustar las posiciones en `leer_imagen`. Mientras no sale el PDF de la semana, la página estima el precio de cada municipio y lo dice. `herramientas/canasta-hn.py` lee los monitoreos del OBSAN-UNAH. En pantalla: `hn-combustibles-ui.js` y `hn-feria-ui.js`; textos fijos en `herramientas/combustibles-hn-pagina.js` y `feria-hn-pagina.js`.
 
 ### Costa Rica
 
