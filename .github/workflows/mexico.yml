@@ -1,0 +1,56 @@
+# Resume los precios de gasolina de la CNE (cada día) y de supermercados de Profeco (cada mes) para mx/gasolina.html y mx/super.html.
+# El resultado va a la rama "datos-mx", con un solo commit que se pisa: main no se toca.
+name: Precios de México
+on:
+  schedule:
+    - cron: '23 1 * * *'   # la CNE publica a las 18:00 de México (00:00 UTC)
+    - cron: '23 13 * * *'  # segundo intento
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/gasolina-mx.py, herramientas/mx-ciudades.json, herramientas/super-mx.py, herramientas/super-mx-canastas.json, .github/workflows/mexico.yml]
+permissions:
+  contents: write
+concurrency: mexico
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes
+          if git fetch --depth=1 origin datos-mx; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      - name: Bajar las listas
+        run: |
+          for f in places prices; do
+            curl -fsS --retry 6 --retry-all-errors --retry-delay 20 --max-time 300 -o /tmp/$f.xml https://publicacionexterna.azurewebsites.net/publicaciones/$f
+          done
+      - name: Resumir la gasolina
+        run: python3 herramientas/gasolina-mx.py /tmp/places.xml /tmp/prices.xml /tmp/datos /tmp/antes
+      # Los supermercados cambian una vez por mes: solo se procesan si hay archivo nuevo o cambió el programa.
+      # Si algo falla quedan los precios anteriores, y la gasolina sale igual.
+      - name: Supermercados
+        continue-on-error: true
+        run: |
+          if [ -d /tmp/antes/super ]; then cp -r /tmp/antes/super /tmp/datos/; fi
+          url=$(python3 herramientas/super-mx.py --archivo)
+          marca="$url $(curl -fsSI --max-time 60 "$url" | grep -i '^last-modified' | tr -d '\r') $(cat herramientas/super-mx.py herramientas/super-mx-canastas.json | sha1sum | cut -c1-10)"
+          if [ "$marca" = "$(cat /tmp/datos/super/origen.txt 2>/dev/null)" ]; then echo 'Sin cambios'; exit 0; fi
+          sudo apt-get install -y -q libarchive-tools
+          curl -fsS --retry 4 --retry-all-errors --max-time 600 -o /tmp/qqp.rar "$url"
+          mkdir /tmp/qqp && bsdtar -xf /tmp/qqp.rar -C /tmp/qqp
+          python3 herramientas/super-mx.py /tmp/qqp /tmp/nuevo /tmp/antes
+          rm -rf /tmp/datos/super && mv /tmp/nuevo/super /tmp/datos/
+          echo "$marca" > /tmp/datos/super/origen.txt
+      - name: Publicar en la rama datos-mx
+        run: |
+          cd /tmp/datos
+          echo 'Resumen para https://todacuenta.com/mx/gasolina.html y https://todacuenta.com/mx/super.html. Fuentes: Comisión Nacional de Energía y Profeco (Quién es Quién en los Precios), de México. Ciudades: GeoNames (CC BY 4.0). Lo genera .github/workflows/mexico.yml en main.' > LEEME.md
+          git init -q -b datos-mx
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de $(python3 -c "import json;print(json.load(open('gasolina.json'))['fecha'])")"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-mx
+        env:
+          TOKEN: ${{ github.token }}

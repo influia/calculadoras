@@ -1,0 +1,26 @@
+[
+  {"id": "semana", "nombre": "Súper de la semana", "productos": [
+    ["Tortilla de maiz | 1 Kg. Granel | S/m", 3], ["Huevo | Paquete c/18 Blanco | Bachoco", 1], ["Leche ultrapasteurizada | Caja 1 Lt. Entera | Lala", 4],
+    ["Frijol | Bolsa 900 Gr. Pinto | Verde Valle", 1], ["Arroz | Bolsa 900 Gr. Super Extra. Verde | Schettino", 1], ["Aceite | Botella 1 Lt. Vegetal | 1_2_3", 1],
+    ["Azucar | Bolsa Plastico 900 Gr. Estandar | Zulka", 1], ["Jitomate | 1 Kg. Granel. Saladette/huaje o Tomate Saladette/huaje | S/m", 2], ["Cebolla | 1 Kg. Granel. Blanca Sin Rabo | S/m", 1],
+    ["Papa | 1 Kg. Granel. Alfa/blanca | S/m", 1], ["Platano | 1 Kg. Granel. Tabasco/chiapas/roatan/portalimon | S/m", 1], ["Limon | 1 Kg. Granel. Agrio Sin Semilla o Persa | S/m", 1],
+    ["Carne pollo | 1 Kg. Granel. Entero. con Visceras o Tipo Super o Entero Supermercado o Canal Entera | S/m", 2], ["Pan de caja | Paquete Grande 620 Gr. Rebanado Blanco | Bimbo", 1], ["Atun | Lata 140 Gr. Aleta Amarilla en Hojuelas en Agua | Dolores", 2],
+    ["Pasta para sopa | Paquete 200 Gr. Spaghetti No. 5 | Barilla", 2], ["Jamon | Paquete 290 Gr. de Pavo. Virginia | Fud", 1], ["Cafe soluble | Frasco 120 Gr. | Nescafe. Clasico", 1],
+    ["Detergente p/ropa y trastes | Bolsa 1 Kg. Polvo | Roma", 1], ["Papel higienico | Paquete 4 Rollos. Xxl Hojas Dobles | Regio. Luxury", 1]]},
+  {"id": "frescos", "nombre": "Fruta y verdura", "productos": [
+    ["Jitomate | 1 Kg. Granel. Saladette/huaje o Tomate Saladette/huaje | S/m", 1], ["Cebolla | 1 Kg. Granel. Blanca Sin Rabo | S/m", 1], ["Papa | 1 Kg. Granel. Alfa/blanca | S/m", 1],
+    ["Zanahoria | 1 Kg. Granel. Mediana | S/m", 1], ["Chile fresco | 1 Kg. Granel. Jalapeno o Cuaresmeno | S/m", 1], ["Aguacate | 1 Kg. Granel. Hass | S/m", 1],
+    ["Calabaza | 1 Kg. Granel. Italiana/japonesa (larga) | S/m", 1], ["Pepino | 1 Kg. Granel | S/m", 1], ["Platano | 1 Kg. Granel. Tabasco/chiapas/roatan/portalimon | S/m", 1],
+    ["Manzana | 1 Kg. Granel. Red Delicious/roja/roja Mediana/roja Americana | S/m", 1], ["Papaya | 1 Kg. Granel. Maradol | S/m", 1], ["Limon | 1 Kg. Granel. Agrio Sin Semilla o Persa | S/m", 1]]},
+  {"id": "carnes", "nombre": "Carne, pollo y huevo", "productos": [
+    ["Carne res | 1 Kg. Granel. Falda o Para Deshebrar o Deshebrada | S/m", 1], ["Carne res | 1 Kg. Granel. Milanesa de Bola o Autentica de Bola o de Bola Corte Delgado o de Pulpa Bola | S/m", 1],
+    ["Carne cerdo | 1 Kg. Granel. Chuleta Ahumada o Entrecot Ahumado | S/m", 1], ["Carne pollo | 1 Kg. Granel. Entero. con Visceras o Tipo Super o Entero Supermercado o Canal Entera | S/m", 1],
+    ["Salchicha | Paquete 500 Gr. de Pavo | San Rafael", 1], ["Huevo | Paquete c/18 Blanco | Bachoco", 1]]},
+  {"id": "limpieza", "nombre": "Limpieza", "productos": [
+    ["Detergente p/ropa y trastes | Bolsa 1 Kg. Polvo | Roma", 1], ["Blanqueador | Botella 950 Ml. El Rendidor | Cloralex", 1], ["Suavizante p/ropa | Botella 1.4 Lt. Acondicionador de Telas. Intense Floral | Downy", 1],
+    ["Limpiador liquido p/piso | Botella 1 Lt. Multiusos Pino | Pinol. El Original", 1], ["Detergente p/trastes | Botella 750 Ml. Liquido. Limon | Axion", 1], ["Jabon de pasta | Barra 400 Gr. con Envoltura. (rosa) | Zote", 2],
+    ["Servilletas de papel blanco | Paquete 420 Hojas | Petalo", 1], ["Papel higienico | Paquete 4 Rollos. Xxl Hojas Dobles | Regio. Luxury", 1]]},
+  {"id": "bebe", "nombre": "Bebé", "productos": [
+    ["Panales desechables | Paquete 40 o 44 Piezas. Grande | Kleen Bebe. Suavelastic", 1], ["Toallita humeda limpiadora | Paquete 80 Piezas. Cuidado Hidratante | Huggies", 2],
+    ["Formula lactea | Lata 400 Gr. Para Lactante | Nan 1. Optimal Pro", 1], ["Shampoo para bebes/ninos | Botella 250 Ml Ricitos de Oro con Manzanilla | Grisi", 1], ["Alimento preparado para ninos | Frasco 113 Gr. A Partir de los 6 Meses. Manzana | Gerber", 4]]}
+]
