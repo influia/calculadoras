@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -93,6 +93,12 @@ En enero: orden de cotización 2027 (bases, MEI y tramos de empleada de hogar), 
 Datos y cuentas compartidas en `assets/js/paises/cl.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cl-trabajo.js`, `cl-pension.js`, `cl-impuestos.js`, `cl-negocios.js`, `cl-finanzas.js`, `cl-vida.js` y `cl-regiones.js`; lo que cambia por región, en `cl-regiones-datos.js`. Páginas: `herramientas/chile.js`; guías: `herramientas/guias-chile.js`. Textos en "tú", con portada propia (`cl/index.html`) que suma las generales. No hay una página por región: casi todo es nacional. El mapa (`cl-mapa.js`) va cortado en tres tramos porque el país es muy largo.
 
 En enero: ingreso mínimo (decreto, a más tardar el 15), asignación familiar y SUF, contribuciones del primer semestre, interés penal del F29. En febrero: PGU y topes imponibles (90 UF y 135,2 UF). En marzo: topes del Fondo de Cesantía Solidario. En agosto: aporte del empleador (4,25%). Cada mes: UTM, UF (`ufDia` cubre del 10/12/2026 al 9/1/2027), IPC, tasa máxima convencional y tasa hipotecaria.
+
+### Colombia
+
+Datos y cuentas compartidas en `assets/js/paises/co.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `co-trabajo.js`, `co-pension.js`, `co-impuestos.js`, `co-negocios.js`, `co-finanzas.js`, `co-vida.js` y `co-departamentos.js`, que también tiene los datos por departamento (cuota monetaria, gasolina e IVA). Guías: `herramientas/guias-colombia.js`; páginas: `herramientas/colombia.js`. Textos en "tú", portada propia (`co/index.html`) que suma las generales y un solo mapa, sin una página por departamento.
+
+En enero: UVT definitiva (`D.uvt` es la propuesta de la DIAN), inflación del año (`D.ipcNov`, arriendos), UVB (multas y matrícula mercantil), cuota monetaria, tarifas de notaría y registro. En abril: reforma pensional. En julio: recargo dominical de 100 %. Cada mes: usura, interés de mora, gasolina y tasas de CDT.
 
 ### Uruguay
 
