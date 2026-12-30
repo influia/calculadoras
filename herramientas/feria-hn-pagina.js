@@ -9,7 +9,7 @@ const faq = [
   ['¿Siempre conviene repartir la compra?', 'No. Si para ahorrar L 30 pagás dos pasajes, te quedás igual. Mirá cuánto cuesta todo en un solo lugar y decidí.']
 ];
 module.exports = ({ esc, tarjetas }) => ({ faq, html: `<main class="envoltura changuito feria">
-<section class="calc-cab ch-cab"><img src="../assets/img/hn-feria.webp" alt="Una calculadora con una bolsa de verduras y una moneda junto a un puesto de feria" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Feria, mercado o súper</div><h1>¿Feria, mercado o súper?</h1><p>Armá tu compra y mirá dónde cuesta menos cada cosa, cuánto pagarías comprando todo en un solo lugar y cuánto ahorras si la repartes.</p><p class="sello" id="fe-fecha" role="status">Buscando los precios…</p></section>
+<section class="calc-cab ch-cab"><img src="../assets/img/hn-feria.webp" alt="Una calculadora con una bolsa de verduras y una moneda junto a un puesto de feria" width="900" height="637"><div class="migas"><a href="index.html">Inicio</a> › Feria, mercado o súper</div><h1>¿Feria, mercado o súper?</h1><p>Armá tu compra y mirá dónde cuesta menos cada cosa, cuánto pagarías comprando todo en un solo lugar y cuánto ahorrás si la repartís.</p><p class="sello" id="fe-fecha" role="status">Buscando los precios…</p></section>
 <div id="fe-panel" hidden>
 <p id="fe-titular" class="fe-titular" aria-live="polite"></p>
 <div class="ch-panel">
