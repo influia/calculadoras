@@ -1,0 +1,62 @@
+# Resume los precios de Portugal: luz (OMIE) para pt/luz-hora-a-hora.html y combustible (DGEG) para pt/combustivel-mais-barato.html.
+# El resultado va a la rama "datos-pt", con un solo commit que se pisa. Si una fuente falla, queda lo anterior de esa fuente.
+name: Precios de Portugal
+on:
+  schedule:
+    - cron: '37 4,7,10,12,13,15,18,21 * * *'   # OMIE publica el día siguiente cerca de las 13 h de Madrid (11 o 12 UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/pt-precos.py, .github/workflows/portugal-precos.yml]
+permissions:
+  contents: write
+concurrency: portugal-precos
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer lo anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/omie /tmp/dgeg
+          if git fetch --depth=1 origin datos-pt; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          cp -r /tmp/antes/. /tmp/datos/
+      - name: Luz
+        id: luz
+        continue-on-error: true
+        run: |
+          # Los días que falten del último mes, más hoy y mañana (por si salió una versión corregida)
+          for i in $(seq -1 32); do
+            d=$(TZ=Europe/Madrid date -d "$i days ago" +%Y%m%d); iso=$(TZ=Europe/Madrid date -d "$i days ago" +%F)
+            if [ "$i" -gt 0 ] && grep -q "\"$iso\"" /tmp/antes/luz.json 2>/dev/null; then continue; fi
+            for v in 2 1; do
+              if curl -fsS --retry 2 --max-time 60 -o /tmp/omie/$d.$v "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_$d.$v" 2>/dev/null; then break; else rm -f /tmp/omie/$d.$v; fi
+            done
+          done
+          ls /tmp/omie
+          python3 herramientas/pt-precos.py luz /tmp/datos /tmp/antes $(find /tmp/omie -type f | sort)
+      - name: Combustible
+        id: combustible
+        continue-on-error: true
+        run: |
+          for x in g95:3201 g98:3400 gasoleo:2101 gasoleoesp:2105 gpl:1120; do
+            curl -fsS --retry 4 --retry-delay 20 --max-time 120 -o /tmp/dgeg/${x%%:*}.json "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?idsTiposComb=${x##*:}&idMarca=&idTipoPosto=&idDistrito=&idsMunicipios=&qtdPorPagina=9999&pagina=1"
+          done
+          python3 herramientas/pt-precos.py combustivel /tmp/datos /tmp/antes /tmp/dgeg/*.json
+      - name: Publicar en la rama datos-pt
+        if: steps.luz.outcome == 'success' || steps.combustible.outcome == 'success'
+        run: |
+          cd /tmp/datos
+          echo 'Precios resumidos para https://todacuenta.com/pt/. Luz: OMIE, mercado diario. Combustible: DGEG, Preços dos Combustíveis Online. Los genera .github/workflows/portugal-precos.yml en main.' > LEEME.md
+          git init -q -b datos-pt
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de Portugal, $(date -u +%FT%H:%MZ)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-pt
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        if: steps.luz.outcome == 'failure' || steps.combustible.outcome == 'failure'
+        run: |
+          echo "Luz: ${{ steps.luz.outcome }}. Combustible: ${{ steps.combustible.outcome }}."
+          exit 1

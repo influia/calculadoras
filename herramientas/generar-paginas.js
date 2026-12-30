@@ -19,6 +19,7 @@ const PORTADA = { ar: ['paises/ar.js', 'paises/ar-anses.js', 'paises/ar-dolar.js
 const BRASIL = ['paises/br.js', 'paises/br-inss.js', 'paises/br-impostos.js', 'paises/br-negocios.js', 'paises/br-financas.js', 'paises/br-casa.js', 'paises/br-estados-dados.js', 'paises/br-estados.js'];
 const MAPA_BR = ['paises/br-mapa.js', 'mapa.js', 'paises/br-estados-ui.js'];
 const ESPANA = require('./espana.js');
+const PORTUGAL = require('./portugal.js');
 const URUGUAY = require('./uruguay.js'), CHILE = require('./chile.js'), PARAGUAY = require('./paraguay.js'), PERU = require('./peru.js'), ECUADOR = require('./ecuador.js'), COLOMBIA = require('./colombia.js'), DOMINICANA = require('./dominicana.js');
 const COSTARICA = require('./costarica.js');
 /* México también va aparte: usa las generales, pero tiene su portada, sus textos y su mapa (sin una página por estado) */
@@ -37,8 +38,8 @@ cargar('core.js');
 const C = ctx.Calc, original = C.registrar;
 let actual;
 C.registrar = d => { d._archivo = actual; original(d); };
-cargar('idioma-pt.js'); cargar('idioma-es-es.js');
-for (const f of [...ARCHIVOS, ...BRASIL, ...MEXICO, ...ESPANA.ARCHIVOS, ...URUGUAY.ARCHIVOS, ...CHILE.ARCHIVOS, ...PARAGUAY.ARCHIVOS, ...PERU.ARCHIVOS, ...ECUADOR.ARCHIVOS, ...COLOMBIA.ARCHIVOS, ...DOMINICANA.ARCHIVOS, ...COSTARICA.ARCHIVOS, 'paises/ar-anses.js']) { actual = f; cargar(f); }
+cargar('idioma-pt.js'); cargar('idioma-es-es.js'); cargar('idioma-pt-pt.js');
+for (const f of [...ARCHIVOS, ...BRASIL, ...MEXICO, ...ESPANA.ARCHIVOS, ...PORTUGAL.ARCHIVOS, ...URUGUAY.ARCHIVOS, ...CHILE.ARCHIVOS, ...PARAGUAY.ARCHIVOS, ...PERU.ARCHIVOS, ...ECUADOR.ARCHIVOS, ...COLOMBIA.ARCHIVOS, ...DOMINICANA.ARCHIVOS, ...COSTARICA.ARCHIVOS, 'paises/ar-anses.js']) { actual = f; cargar(f); }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sinHtml = s => String(s).replace(/<[^>]+>/g, '');
@@ -48,8 +49,8 @@ function terceros(pais) {
   let h = '';
   if (CONFIG.googleVerificacion) h += `<meta name="google-site-verification" content="${esc(CONFIG.googleVerificacion)}">\n`;
   if (CONFIG.adsenseCliente) h += `<meta name="google-adsense-account" content="${esc(CONFIG.adsenseCliente)}">\n`;
-  /* España: sin código de anuncios hasta activar el mensaje de consentimiento que exige la UE */
-  if (CONFIG.adsenseCliente && pais !== 'es') h += `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(CONFIG.adsenseCliente)}" crossorigin="anonymous"></script>\n`;
+  /* España y Portugal: sin código de anuncios hasta activar el mensaje de consentimiento que exige la UE */
+  if (CONFIG.adsenseCliente && !['es', 'pt'].includes(pais)) h += `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(CONFIG.adsenseCliente)}" crossorigin="anonymous"></script>\n`;
   if (CONFIG.googleAnalytics) h += `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(CONFIG.googleAnalytics)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(CONFIG.googleAnalytics)}');</script>\n`;
   if (CONFIG.cloudflareAnalytics) h += `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(CONFIG.cloudflareAnalytics)}"}'></script>\n`;
   return h;
@@ -73,7 +74,7 @@ function pagina({ ruta, titulo, desc, raiz, cuerpo, scripts, llamada, atributos 
   C._paisPagina = pais; C.elegirPais(pais);
   C._raiz = raiz; // el pie va también en el HTML fijo, para buscadores que no ejecutan JavaScript
   return `<!DOCTYPE html>
-<html lang="${{ br: 'pt-BR', mx: 'es-MX', es: 'es-ES', uy: 'es-UY', cl: 'es-CL', py: 'es-PY', pe: 'es-PE', ec: 'es-EC', co: 'es-CO', do: 'es-DO', cr: 'es-CR' }[pais] || 'es'}">
+<html lang="${{ br: 'pt-BR', mx: 'es-MX', es: 'es-ES', pt: 'pt-PT', uy: 'es-UY', cl: 'es-CL', py: 'es-PY', pe: 'es-PE', ec: 'es-EC', co: 'es-CO', do: 'es-DO', cr: 'es-CR' }[pais] || 'es'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,7 +86,7 @@ ${extraHead}<link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:locale" content="${{ bo: 'es_BO', br: 'pt_BR', mx: 'es_MX', es: 'es_ES', uy: 'es_UY', cl: 'es_CL', py: 'es_PY', pe: 'es_PE', ec: 'es_EC', co: 'es_CO', do: 'es_DO', cr: 'es_CR' }[pais] || 'es_AR'}">
+<meta property="og:locale" content="${{ bo: 'es_BO', br: 'pt_BR', mx: 'es_MX', es: 'es_ES', pt: 'pt_PT', uy: 'es_UY', cl: 'es_CL', py: 'es_PY', pe: 'es_PE', ec: 'es_EC', co: 'es_CO', do: 'es_DO', cr: 'es_CR' }[pais] || 'es_AR'}">
 <meta property="og:image" content="${BASE}${imagen}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -102,8 +103,8 @@ ${terceros(pais)}
 ${C.cabecera(raiz)}
 ${cuerpo}
 ${C.pie(cat)}
-<noscript><p>${pais === 'br' ? 'Esta página precisa do JavaScript ativado.' : 'Esta página necesita JavaScript activado.'}</p></noscript>
-${['core.js', ...({ br: ['idioma-pt.js'], es: ['idioma-es-es.js'] }[pais] || []), ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script>`).join('\n')}
+<noscript><p>${['br', 'pt'].includes(pais) ? 'Esta página precisa do JavaScript ativado.' : 'Esta página necesita JavaScript activado.'}</p></noscript>
+${['core.js', ...({ br: ['idioma-pt.js'], es: ['idioma-es-es.js'], pt: ['idioma-pt-pt.js'] }[pais] || []), ...scripts].map(s => `<script src="${raiz}assets/js/${s}"></script>`).join('\n')}
 <script>${llamada}</script>
 </body>
 </html>
@@ -149,7 +150,7 @@ function faqLD(g) {
   return `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>\n`;
 }
 
-const defs = C.orden.map(k => C.defs[k]).filter(d => !['br', 'mx', 'es', 'uy', 'cl', 'py', 'pe', 'ec', 'co', 'do', 'cr'].includes(d.pais)), [defsBR, defsMX] = ['br', 'mx'].map(p => C.orden.map(k => C.defs[k]).filter(d => d.pais === p));
+const defs = C.orden.map(k => C.defs[k]).filter(d => !['br', 'mx', 'es', 'pt', 'uy', 'cl', 'py', 'pe', 'ec', 'co', 'do', 'cr'].includes(d.pais)), [defsBR, defsMX] = ['br', 'mx'].map(p => C.orden.map(k => C.defs[k]).filter(d => d.pais === p));
 const { ARTICULOS, NOVEDADES } = require('./articulos.js')(C);
 const fechaLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 const tarjetaCalc = (d, raiz) => `<a class="tarjeta" href="${raiz}${d.clave}.html"><h3>${esc(d.titulo)}</h3><p>${d.corto}</p></a>`;
@@ -336,6 +337,7 @@ for (const p of C.zonas.bo.lista) {
 }
 
 /* España */
+const totalPT = PORTUGAL.generar(C, { pagina, escribir, urls, BASE, esc, sinHtml, ld, migasLD, faqLD, guiaHTML, tarjetaCalc });
 const totalES = ESPANA.generar(C, { pagina, escribir, urls, BASE, esc, sinHtml, ld, migasLD, faqLD, guiaHTML, tarjetaCalc });
 
 /* Chile */
@@ -409,7 +411,7 @@ escribir('calculadoras.html', pagina({
   cuerpo: `<main class="envoltura"><section class="calc-cab"><div class="migas"><a href="index.html">Inicio</a> › Calculadoras por tema</div><h1>Todas las calculadoras por tema</h1><p>Elegí un tema y entrá a la calculadora que necesitás. Si no sabés cuál es, <a href="index.html">escribí tu pregunta en la portada</a>.</p></section>
 <nav class="chips" aria-label="Temas">${Object.keys(TEMAS_INTRO).filter(c => defs.some(d => d.cat === c && !d.provincia)).map(c => `<a href="#${c}">${C.CATEGORIAS[c].nombre}</a>`).join('')}<a href="#zonas">Por provincia o departamento</a></nav>
 ${Object.keys(TEMAS_INTRO).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<section class="seccion" id="${c}"><h2>${C.CATEGORIAS[c].nombre}</h2><p>${TEMAS_INTRO[c]}</p><div class="tarjetas">${c === 'jubilacion' ? '<a class="tarjeta" href="ar/cuando-cobro.html"><h3>Cuándo y cuánto cobro de ANSES</h3><p>Tu fecha y tu monto con el final del DNI.</p></a>' : ''}${ds.map(d => `<a class="tarjeta" href="${d.clave}.html"><h3>${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' (Bolivia)' : ''}</h3><p>${d.corto || esc(sinHtml(d.desc))}</p></a>`).join('')}</div></section>` : ''; }).join('')}
-<section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a><a class="tarjeta" href="mx/index.html" hreflang="es-MX"><h3>México</h3><p>Sueldo, ISR, IMSS, pensión, créditos y un mapa con los estados.</p></a><a class="tarjeta" href="cl/index.html" hreflang="es-CL"><h3>Chile</h3><p>Sueldo líquido, AFP, impuestos, créditos en UF y un mapa con las regiones.</p></a><a class="tarjeta" href="br/index.html" hreflang="pt-BR"><h3>Brasil, en portugués</h3><p>Sueldo, impuestos, jubilación y un mapa con los estados.</p></a><a class="tarjeta" href="es/index.html" hreflang="es-ES"><h3>España</h3><p>Sueldo, impuestos, hipoteca, jubilación y un mapa con las comunidades.</p></a><a class="tarjeta" href="uy/index.html" hreflang="es-UY"><h3>Uruguay</h3><p>Sueldo líquido, BPS, IRPF, alquiler, UTE y un mapa con los departamentos.</p></a><a class="tarjeta" href="py/index.html" hreflang="es-PY"><h3>Paraguay</h3><p>Salario mínimo, IPS, aguinaldo, IVA, ANDE y un mapa con los departamentos.</p></a><a class="tarjeta" href="pe/index.html" hreflang="es-PE"><h3>Perú</h3><p>Sueldo neto, gratificación, CTS, AFP, SUNAT y un mapa con los departamentos.</p></a><a class="tarjeta" href="ec/index.html" hreflang="es-EC"><h3>Ecuador</h3><p>Sueldo, décimos, IESS, impuesto a la renta, luz y un mapa con las provincias.</p></a><a class="tarjeta" href="do/index.html" hreflang="es-DO"><h3>República Dominicana</h3><p>Sueldo neto, prestaciones, regalía, ITBIS, AFP y un mapa con las provincias.</p></a><a class="tarjeta" href="cr/index.html" hreflang="es-CR"><h3>Costa Rica</h3><p>Salario, aguinaldo, Caja, renta, marchamo, buses, luz y un mapa con las provincias.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
+<section class="seccion" id="zonas"><h2>Por provincia o departamento</h2><p>Los impuestos provinciales de Argentina, comparados entre sí, y las calculadoras de cada departamento de Bolivia.</p><div class="tarjetas"><a class="tarjeta" href="ar/provincias.html"><h3>Provincias de Argentina</h3><p>Elegí la tuya en el mapa.</p></a><a class="tarjeta" href="bo/departamentos.html"><h3>Departamentos de Bolivia</h3><p>Herencias y días hábiles con sus feriados.</p></a><a class="tarjeta" href="mx/index.html" hreflang="es-MX"><h3>México</h3><p>Sueldo, ISR, IMSS, pensión, créditos y un mapa con los estados.</p></a><a class="tarjeta" href="cl/index.html" hreflang="es-CL"><h3>Chile</h3><p>Sueldo líquido, AFP, impuestos, créditos en UF y un mapa con las regiones.</p></a><a class="tarjeta" href="br/index.html" hreflang="pt-BR"><h3>Brasil, en portugués</h3><p>Sueldo, impuestos, jubilación y un mapa con los estados.</p></a><a class="tarjeta" href="es/index.html" hreflang="es-ES"><h3>España</h3><p>Sueldo, impuestos, hipoteca, jubilación y un mapa con las comunidades.</p></a><a class="tarjeta" href="pt/index.html" hreflang="pt-PT"><h3>Portugal</h3><p>Salário, IRS, reforma, casa e um mapa por distrito, em portugués.</p></a><a class="tarjeta" href="uy/index.html" hreflang="es-UY"><h3>Uruguay</h3><p>Sueldo líquido, BPS, IRPF, alquiler, UTE y un mapa con los departamentos.</p></a><a class="tarjeta" href="py/index.html" hreflang="es-PY"><h3>Paraguay</h3><p>Salario mínimo, IPS, aguinaldo, IVA, ANDE y un mapa con los departamentos.</p></a><a class="tarjeta" href="pe/index.html" hreflang="es-PE"><h3>Perú</h3><p>Sueldo neto, gratificación, CTS, AFP, SUNAT y un mapa con los departamentos.</p></a><a class="tarjeta" href="ec/index.html" hreflang="es-EC"><h3>Ecuador</h3><p>Sueldo, décimos, IESS, impuesto a la renta, luz y un mapa con las provincias.</p></a><a class="tarjeta" href="do/index.html" hreflang="es-DO"><h3>República Dominicana</h3><p>Sueldo neto, prestaciones, regalía, ITBIS, AFP y un mapa con las provincias.</p></a><a class="tarjeta" href="cr/index.html" hreflang="es-CR"><h3>Costa Rica</h3><p>Salario, aguinaldo, Caja, renta, marchamo, buses, luz y un mapa con las provincias.</p></a>${PROV.comparativas.map(c => `<a class="tarjeta" href="${c.ruta}"><h3>${esc(c.corto)}</h3><p>${esc(c.desc)}</p></a>`).join('')}</div></section></main>`
 }));
 const GLOSARIO = require('./glosario.js').slice().sort((a, b) => a[0].localeCompare(b[0], 'es'));
 const nombreDe = k => { const c = PROV.comparativas.find(c => c.ruta === k + '.html'), a = ARTICULOS.find(a => 'articulos/' + a.slug === k); if (!c && !a && !C.defs[k]) throw new Error('Glosario: no existe ' + k); return c ? c.corto : a ? a.titulo : C.defs[k].titulo; };
@@ -427,7 +429,7 @@ escribir('como-calculamos.html', pagina({
 }));
 urls.push(...['calculadoras.html', 'glosario.html', 'como-calculamos.html'].map(u => BASE + u));
 
-const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="mx/index.html" hreflang="es-MX">Calculadoras de México</a></li>`, `<li><a href="cl/index.html" hreflang="es-CL">Calculadoras de Chile</a></li>`, `<li><a href="co/index.html" hreflang="es-CO">Calculadoras de Colombia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`, `<li><a href="es/index.html" hreflang="es-ES">Calculadoras de España</a></li>`, `<li><a href="uy/index.html" hreflang="es-UY">Calculadoras de Uruguay</a></li>`, `<li><a href="py/index.html" hreflang="es-PY">Calculadoras de Paraguay</a></li>`, `<li><a href="pe/index.html" hreflang="es-PE">Calculadoras de Perú</a></li>`, `<li><a href="ec/index.html" hreflang="es-EC">Calculadoras de Ecuador</a></li>`, `<li><a href="do/index.html" hreflang="es-DO">Calculadoras de República Dominicana</a></li>`, `<li><a href="cr/index.html" hreflang="es-CR">Calculadoras de Costa Rica</a></li>`].join('');
+const lista = [`<li><a href="ar/cuando-cobro.html">Cuándo y cuánto cobro de ANSES</a></li>`, `<li><a href="ar/provincias.html">Calculadoras por provincia</a></li>`, `<li><a href="bo/departamentos.html">Calculadoras por departamento de Bolivia</a></li>`, `<li><a href="mx/index.html" hreflang="es-MX">Calculadoras de México</a></li>`, `<li><a href="cl/index.html" hreflang="es-CL">Calculadoras de Chile</a></li>`, `<li><a href="co/index.html" hreflang="es-CO">Calculadoras de Colombia</a></li>`, `<li><a href="br/index.html" hreflang="pt-BR">Calculadoras de Brasil, en portugués</a></li>`, `<li><a href="es/index.html" hreflang="es-ES">Calculadoras de España</a></li>`, `<li><a href="pt/index.html" hreflang="pt-PT">Calculadoras de Portugal, en portugués</a></li>`, `<li><a href="uy/index.html" hreflang="es-UY">Calculadoras de Uruguay</a></li>`, `<li><a href="py/index.html" hreflang="es-PY">Calculadoras de Paraguay</a></li>`, `<li><a href="pe/index.html" hreflang="es-PE">Calculadoras de Perú</a></li>`, `<li><a href="ec/index.html" hreflang="es-EC">Calculadoras de Ecuador</a></li>`, `<li><a href="do/index.html" hreflang="es-DO">Calculadoras de República Dominicana</a></li>`, `<li><a href="cr/index.html" hreflang="es-CR">Calculadoras de Costa Rica</a></li>`].join('');
 const gruposES = Object.keys(C.CATEGORIAS).map(c => { const ds = defs.filter(d => d.cat === c && !d.provincia); return ds.length ? `<details class="grupo">${C.tituloGrupo(c, ds.length)}<ul>${ds.map(d => `<li><a href="${d.clave}.html">${esc(d.titulo)}${d.pais === 'bo' && !/bolivia/i.test(d.titulo) ? ' en Bolivia' : ''}</a></li>`).join('')}</ul></details>` : ''; }).join('');
 escribir('index.html', pagina({
   ruta: 'index.html', raiz: './', scripts: [], llamada: `Calc.abrirPortada(${JSON.stringify(PORTADA)}, ${JSON.stringify(GENERALES)})`,
@@ -477,4 +479,4 @@ fs.writeFileSync(path.join(RAIZ, '404.html'), `<!DOCTYPE html>
 `);
 const porCat = {};
 defs.forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + 1; });
-console.log(`Generadas ${defs.length} calculadoras`, porCat, `${defsBR.length} de Brasil, ${defsMX.length} de México, ${totalES} de España, ${totalUY} de Uruguay, ${totalPY} de Paraguay, ${totalPE} de Perú, ${totalEC} de Ecuador, ${totalDO} de República Dominicana, ${totalCL} de Chile, ${totalCR} de Costa Rica y ${totalCO} de Colombia`);
+console.log(`Generadas ${defs.length} calculadoras`, porCat, `${defsBR.length} de Brasil, ${defsMX.length} de México, ${totalES} de España, ${totalPT} de Portugal, ${totalUY} de Uruguay, ${totalPY} de Paraguay, ${totalPE} de Perú, ${totalEC} de Ecuador, ${totalDO} de República Dominicana, ${totalCL} de Chile, ${totalCR} de Costa Rica y ${totalCO} de Colombia`);
