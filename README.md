@@ -1,6 +1,6 @@
 # Calculadoras
 
-Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Honduras, Costa Rica, El Salvador, Brasil (en portugués) y España.
+Sitio de calculadoras gratuitas para países de habla hispana. Por ahora: Argentina, Bolivia, México, Chile, Uruguay, Paraguay, Perú, Ecuador, Colombia, Panamá, República Dominicana, Guatemala, Honduras, Venezuela, Costa Rica, El Salvador, Cuba, Brasil (en portugués) y España.
 
 ## Cómo está armado
 
@@ -172,6 +172,14 @@ En enero: tabla del ISR (`D.isr`), techo del IHSS y piso del RAP (`D.techo`), Fo
 
 `hn/combustibles.html` y `hn/feria-o-super.html` usan precios que `.github/workflows/honduras.yml` resume tres veces por día en la rama `datos-hn`. `herramientas/combustibles-hn.py` lee los PDF por municipio de la Secretaría de Energía, que salen con atraso, y la imagen semanal con Tegucigalpa y San Pedro Sula (con `tesseract`): cada precio leído se comprueba con el de la semana anterior más el cambio que trae la misma imagen, y si no cierra se descarta. Si la Secretaría cambia el diseño de la imagen, hay que ajustar las posiciones en `leer_imagen`. Mientras no sale el PDF de la semana, la página estima el precio de cada municipio y lo dice. `herramientas/canasta-hn.py` lee los monitoreos del OBSAN-UNAH. En pantalla: `hn-combustibles-ui.js` y `hn-feria-ui.js`; textos fijos en `herramientas/combustibles-hn-pagina.js` y `feria-hn-pagina.js`.
 
+### Venezuela
+
+Datos y cuentas compartidas en `assets/js/paises/ve.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `ve-trabajo.js`, `ve-ivss.js`, `ve-impuestos.js`, `ve-negocios.js`, `ve-finanzas.js`, `ve-vida.js` y `ve-estados.js`, que también tiene los datos de los estados. Guías: `herramientas/guias-venezuela.js`; páginas: `herramientas/venezuela.js`. Portada propia (`ve/index.html`) y un solo mapa. Los textos van de "tú" y los montos como `Bs. 1.234,56`. Los campos con `vivo: 'oficial'` o `'paralelo'` arrancan con el dólar del día (ve.dolarapi.com).
+
+Secciones: `ve/dolar.html` (`dolar-pais-ui.js`; textos en `herramientas/dolar-ve-pagina.js`) consulta DolarApi desde el navegador, que pide citar la fuente y no consultar más de una vez cada tres horas: por eso guarda una copia. `ve/inflacion.html` (`ve-inflacion-ui.js`, `herramientas/inflacion-ve-pagina.js`) usa datos cargados a mano.
+
+Cada mes: índice de precios (`D.inpc`), dólar al cierre (`D.cierre`), tasas del BCV, canasta, bonos y pasaje. En enero: feriados bancarios. En marzo: unidad tributaria e ISLR.
+
 ### Costa Rica
 
 Datos y cuentas compartidas en `assets/js/paises/cr.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cr-trabajo.js`, `cr-caja.js`, `cr-impuestos.js`, `cr-negocios.js`, `cr-finanzas.js`, `cr-vida.js` y `cr-provincias.js`, que también tiene los datos de las provincias. Guías: `herramientas/guias-costarica.js`; páginas: `herramientas/costarica.js`. Portada propia (`cr/index.html`) y un solo mapa. Los textos van de "vos". El país usa el formato `es-CO` a propósito: `es-CR` separa los miles con espacio, y la prensa y los bancos usan punto. El dólar se escribe a mano.
@@ -187,6 +195,16 @@ Datos y cuentas compartidas en `assets/js/paises/sv.js` (`D` y `F`, con sus fuen
 Secciones especiales: `sv/donde-rinde-mas.html` (`rinde-ui.js`, el mismo de Colombia) y `sv/que-banco-cobra-menos.html` (`sv-prestamos-ui.js`), con texto fijo en `herramientas/bancos-sv-paginas.js`. Las tasas salen del PDF que la Superintendencia publica cada mes: `herramientas/tasas-sv.py` lo resume en `assets/datos/sv-tasas.json`. Se corre a mano entre el 5 y el 10 de cada mes: el sitio de la Superintendencia rechaza a los servidores de GitHub (403), así que no hay tarea automática. El PDF cambia de diseño: si algo no cierra, el programa no escribe nada.
 
 Cada 14 días: combustibles (`D.gasolina`, `gasolinaHasta`). Cada mes: gas propano, inflación, canasta y tasas de depósitos (`D.bancos`, para la calculadora, y `herramientas/tasas-sv.py` para las secciones). Cada enero: garantía de depósitos (`D.igd` y `rinde-ui.js`). Cada tres meses: luz (`D.luz`). En octubre: monto del aguinaldo exento de renta (`D.exentoAguinaldo`, se aprueba cada año). En 2027: reforma de pensiones anunciada (`sv-pension.js`). Fuera por no poder confirmarse: tabla de ANDA, tasas máximas de usura, pensiones de invalidez y sobrevivencia.
+
+### Cuba
+
+Datos y cuentas compartidas en `assets/js/paises/cu.js` (`D` y `F`, con sus fuentes). Las calculadoras están en `cu-trabajo.js`, `cu-pension.js`, `cu-impuestos.js`, `cu-negocios.js`, `cu-dinero.js`, `cu-vida.js` y `cu-provincias.js`, que también tiene los datos de las 15 provincias y la Isla de la Juventud. Guías: `herramientas/guias-cuba.js`; páginas: `herramientas/cuba.js`. Portada propia (`cu/index.html`) y un solo mapa. Los textos van de "tú". Los montos se escriben "1,234.50 CUP", sin signo, porque en Cuba "$" también se usa para el dólar.
+
+Secciones especiales: `cu/dolar.html` (`cu-dolar-ui.js`) y `cu/aduana.html` (`cu-aduana-ui.js`, con las reglas y los valores en `cu-aduana.js`). El texto fijo de las dos está en `herramientas/secciones-cu-paginas.js`.
+
+Los sitios oficiales cubanos (.gob.cu) no se pudieron consultar, así que casi todo sale de prensa y guías que citan la norma. Los precios del dólar se cargan a mano en `D.cambio` y `D.cambioDia`, y la historia de la tasa oficial en `SERIE` (`cu-dolar-ui.js`). La tasa de elTOQUE se cita con su fecha: sus condiciones no permiten copiar la serie ni tomarla en forma automática. La página avisa sola cuando los precios tienen más de diez días.
+
+Cada semana, si se puede: dólar y euro. Cada mes: inflación y el último valor de la tasa oficial. En enero de 2027, cuando la Gaceta publique la ley: tramos del impuesto sobre salarios (`D.renta[2027]`), cuotas del régimen simplificado e IVA. Fuera por no poder confirmarse: recargo de horas extra, pensión mínima, tarifas de ómnibus, escala anual de 2026 y montos de multas.
 
 ### Bolivia
 

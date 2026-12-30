@@ -1,4 +1,4 @@
-/* Páginas co, uy, bo y pe/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
+/* Páginas co, uy, bo, pe y ve/dolar.html: el dólar de hoy, su historia, un conversor y cuánto valía en una fecha.
    Lo que cambia de un país a otro está en PAISES: `serie(desde)` devuelve [[día, precio]…] de viejo a nuevo; `enFecha(día)`, el precio que regía ese día. */
 (function () {
   'use strict';
@@ -12,6 +12,17 @@
   /* Bolivia y Perú: los arma herramientas/dolar-datos.py y quedan en la rama "datos-dolar" */
   const RAMA = a => pedir((window.DOLAR_DATOS || 'https://raw.githubusercontent.com/influia/calculadoras/datos-dolar/') + a);
   const FIJO = 6.96; // bolivianos por dólar, desde 2012 hasta el 26/6/2026
+  /* Venezuela: DolarApi pide citar la fuente, guardar una copia y consultar como mucho cada tres horas */
+  const VE = u => {
+    const k = 'calc:ve-dolarapi:' + u; let g; try { g = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+    if (g && Date.now() - g.t < 3 * 3600e3) return Promise.resolve(g.d);
+    return pedir((window.VENEZUELA_DATOS || 'https://ve.dolarapi.com/v1/') + u).then(l => {
+      const d = l.filter(x => x.promedio > 0).map(x => [x.fecha || x.fuente, x.promedio, x.fechaActualizacion]);
+      if (!d.length) throw new Error('sin datos');
+      try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+      return d;
+    }).catch(e => { if (g) return g.d; throw e; }); // sin conexión sirve la copia anterior
+  };
   const PAISES = {
     co: {
       clave: 'dolar:co', locale: 'es-CO', zona: 'America/Bogota', dec: 2, nombre: 'la TRM', moneda: 'pesos', primera: '1991-12-02',
@@ -30,6 +41,13 @@
     pe: {
       clave: 'dolar:pe', locale: 'es-PE', zona: 'America/Lima', dec: 3, signo: 'S/ ', nombre: 'el dólar interbancario', precio: 'El dólar interbancario del', moneda: 'soles', primera: '1997-01-02', extra: puntas,
       serie: () => RAMA('pe.json').then(d => { compra = d.compra; return d.dolar; })
+    },
+    ve: {
+      clave: 'dolar:ve', locale: 'es-VE', zona: 'America/Caracas', dec: 2, signo: 'Bs. ', nombre: 'el dólar del BCV', precio: 'El dólar del BCV del', moneda: 'bolívares', primera: '2023-01-03', todo: 'Desde 2023', extra: brecha,
+      serie: () => Promise.all([VE('historicos/dolares/oficial'), VE('dolares').catch(() => [])]).then(([l, v]) => {
+        const o = v.find(x => x[0] === 'oficial'), f = o && o[2] && new Date(o[2]).toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
+        return f && f > l[l.length - 1][0] ? [...l, [f, o[1]]] : l; // la historia puede ir un día atrás del precio vivo
+      })
     }
   };
   let P, serie = [], hoy, manana, compra, rango = 365;
@@ -83,7 +101,7 @@
     for (let q = y0; q <= y1 + paso / 100; q += paso) g += `<line x1="${m.i}" x2="${W - m.d}" y1="${Y(q)}" y2="${Y(q)}" class="grilla"/><text x="${m.i - 8}" y="${Y(q) + 4}" text-anchor="end">${plata(q, decs)}</text>`;
     for (let i = 0; i < n; i++) { const f = new Date(t0 + (t1 - t0) * i / (n - 1)).toISOString().slice(0, 10); g += `<text x="${X(f)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${dia(f, rango > 90 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })}</text>`; }
     const pts = [...l, [fin, hoy[1]]].map(x => `${X(x[0]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join('L');
-    caja.innerHTML = `<div class="chips" role="group" aria-label="Período">${RANGOS.map(([d, x]) => `<button type="button" data-rango="${d}" aria-pressed="${d === rango}">${x}</button>`).join('')}</div>
+    caja.innerHTML = `<div class="chips" role="group" aria-label="Período">${RANGOS.map(([d, x]) => `<button type="button" data-rango="${d}" aria-pressed="${d === rango}">${d > 1000 && P.todo || x}</button>`).join('')}</div>
       <div class="lienzo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio del dólar: ${plata(l[0][1])} al empezar y ${plata(hoy[1])} hoy">${g}<path d="M${pts}" fill="none" stroke="#2fa9ae" stroke-width="2" stroke-linejoin="round"/><g class="cursor" visibility="hidden"><line y1="${m.a}" y2="${H - m.b}"/><circle r="5" fill="#2fa9ae"/></g></svg><div class="globo" hidden></div></div>`;
     const svg = caja.querySelector('svg'), cur = caja.querySelector('.cursor'), globo = caja.querySelector('.globo');
     const mover = e => {
@@ -132,6 +150,25 @@
       };
       ['dp-cam-op', 'dp-cam-n'].forEach(i => $(i).addEventListener('input', cuenta)); $('dp-cambio').hidden = false; cuenta();
     }).catch(() => { caja.innerHTML = '<p>No pudimos traer el dólar paralelo. Probá de nuevo en unos minutos.</p>'; });
+  }
+  /* Venezuela: BCV, paralelo y euro, la brecha y con qué tasa te cobraron */
+  function brecha() {
+    const caja = $('dp-paralelo');
+    Promise.all([VE('dolares'), VE('euros').catch(() => []), VE('historicos/dolares/paralelo').catch(() => [])]).then(([l, e, h]) => {
+      const de = (x, k) => (x.find(y => y[0] === k) || [])[1], o = de(l, 'oficial') || hoy[1], p = de(l, 'paralelo'), eur = de(e, 'oficial');
+      if (!p) throw new Error('sin paralelo');
+      const br = (p / o - 1) * 100, t = l.find(x => x[0] === 'paralelo')[2], filas = [['Dólar del BCV', o, 'Tiendas, bancos y contratos'], ['Dólar paralelo', p, 'Comprar o vender entre personas'], ...(eur ? [['Euro del BCV', eur, 'Pagos fijados en euros']] : [])];
+      const antes = [[30, 'Hace un mes'], [90, 'Hace tres meses'], [180, 'Hace seis meses']].map(([d, n]) => { const f = restar(isoHoy(), d), a = rige(f), b = h.filter(x => x[0] <= f).pop(); return a && b ? `<tr><th scope="row">${n}</th><td>${plata(a[1])}</td><td>${plata(b[1])}</td><td><strong>${pct((b[1] / a[1] - 1) * 100)}</strong></td></tr>` : ''; }).join('');
+      caja.innerHTML = `<div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Moneda</th><th scope="col">Precio</th><th scope="col">Para qué se usa</th></tr></thead><tbody>${filas.map(([n, x, u]) => `<tr><th scope="row">${n}</th><td><strong>${plata(x)}</strong></td><td>${u}</td></tr>`).join('')}</tbody></table></div><p>${Math.abs(br) < 0.5 ? 'Hoy el BCV y el paralelo cuestan casi lo mismo.' : `El paralelo está <strong>${pct(br)} ${br > 0 ? 'más caro' : 'más barato'}</strong> que el del BCV. ${br > 0 ? `Quien cobra 100 dólares al BCV recibe ${plata(100 * o, 0)}, y con eso compra ${(100 * o / p).toLocaleString(P.locale, { maximumFractionDigits: 0 })} dólares en la calle.` : ''}`}</p>${antes ? `<details class="comparar"><summary>Ver cómo cambió la distancia</summary><div class="tabla-ancha cotizaciones"><table><thead><tr><th scope="col">Cuándo</th><th scope="col">BCV</th><th scope="col">Paralelo</th><th scope="col">Distancia</th></tr></thead><tbody>${antes}<tr><th scope="row">Hoy</th><td>${plata(o)}</td><td>${plata(p)}</td><td><strong>${pct(br)}</strong></td></tr></tbody></table></div></details>` : ''}${t ? `<p class="aviso">Paralelo del ${new Date(t).toLocaleString(P.locale, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: P.zona }).replace(', ', ' a las ')}</p>` : ''}`;
+      const cuenta = () => {
+        const u = numero($('dp-cam-usd').value), b = numero($('dp-cam-bs').value), r = $('dp-cam-r');
+        if (!u || !b) { r.innerHTML = '<p>Escribe el precio en dólares y lo que te cobraron.</p>'; return; }
+        const x = b / u, de = b - u * o, c = [['del BCV', o], ['del paralelo', p], ...(eur ? [['del euro', eur]] : [])].sort((a, z) => Math.abs(x / a[1] - 1) - Math.abs(x / z[1] - 1))[0], cerca = Math.abs(x / c[1] - 1) < 0.02;
+        r.innerHTML = Math.abs(x / o - 1) > 3 ? '<p>Revisa los montos: están muy lejos de la tasa de hoy.</p>' : `<p class="principal-l">Te cobraron cada dólar a</p><p class="principal">${plata(x)}</p><p>${cerca ? `Es la tasa ${c[0]}${Math.abs(x / c[1] - 1) < 0.001 ? '' : ', más o menos'}.` : 'No coincide con ninguna de las tasas de hoy.'} ${Math.abs(de) < u * o * 0.002 ? 'Está bien cobrado.' : de > 0 ? `Pagaste <strong>${plata(de)} de más</strong> (${pct(de / (u * o) * 100)}). A la tasa del BCV eran ${plata(u * o)}.` : `Pagaste ${plata(-de)} menos que a la tasa del BCV.`}</p>`;
+      };
+      $('dp-cam-bs').value = Math.round(20 * (eur || p)).toLocaleString(P.locale, { useGrouping: 'always' });
+      ['dp-cam-usd', 'dp-cam-bs'].forEach(i => $(i).addEventListener('input', cuenta)); $('dp-cambio').hidden = false; cuenta();
+    }).catch(() => { caja.innerHTML = '<p>No pudimos traer el dólar paralelo. Intenta de nuevo en unos minutos.</p>'; });
   }
   /* Perú: compra y venta entre bancos, y cuánto se queda quien te cambia */
   function puntas() {
