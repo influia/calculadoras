@@ -164,7 +164,7 @@
   T({
     id: 'presupuesto', prioridad: 8, titulo: 'Presupuesto del hogar en dólares', tituloCorto: 'Presupuesto', corto: 'Qué te queda después de lo básico.',
     desc: 'Organiza los gastos de tu casa en dólares y mira qué parte se lleva cada uno.',
-    fuentes: [F.canasta], ayuda: `Anota todo en dólares, aunque pagues en bolívares: así puedes comparar un mes con otro. La canasta alimentaria del Cendas-FVM costó US$${n(D.canasta)} en noviembre de 2026.`,
+    fuentes: [F.canasta], ayuda: `Anota todo en dólares, aunque pagues en bolívares: así puedes comparar un mes con otro. La canasta alimentaria del Cendas-FVM costó US$${D.canasta.toLocaleString('es-VE', { minimumFractionDigits: D.canasta % 1 ? 2 : 0 })} en noviembre de 2026.`,
     campos: [dol('g', 'Entra por mes en tu casa', 600), dol('c', 'Comida', 320), dol('a', 'Alquiler y condominio', 120), dol('s', 'Internet, teléfono, gas y luz', 45), dol('t', 'Transporte', 40), dol('o', 'Salud, colegio y otros', 50), tasa()],
     calcular(v) { if (!(v.g > 0)) return error('Escribe cuánto entra.'); const t = ['c', 'a', 's', 't', 'o'].reduce((x, k) => x + pos(v[k]), 0), q = v.g - t; return salida(q >= 0 ? 'Te queda' : 'Te falta', Math.abs(q), [['Gastos', t, 'usd'], ['En bolívares', $f(Math.abs(q) * pos(v.b)), 'texto'], ['Parte que se va en comida', pos(v.c) / v.g * 100, 'pct']], q >= 0 ? `Puedes guardar hasta <strong>${us(q)}</strong> por mes.` : 'Gastas más de lo que entra: empieza por el gasto más grande.', { f: 'usd', barra: [['Comida', pos(v.c), COR.a], ['Vivienda', pos(v.a), COR.b], ['Servicios', pos(v.s), COR.c], ['Transporte', pos(v.t), COR.d], ['Otros', pos(v.o), COR.e]] }); },
     claves: [/presupuesto|gastos del mes/], desdeTexto: h => ({ g: primero(h) })
