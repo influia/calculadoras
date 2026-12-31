@@ -1,0 +1,64 @@
+# Resume los precios de España: gasolineras (Ministerio) para es/gasolineras.html y luz (OMIE) para es/luz-por-horas.html.
+# El resultado va a la rama "datos-es", con un solo commit que se pisa. Si una fuente falla, queda lo anterior de esa fuente.
+name: Precios de España
+on:
+  schedule:
+    - cron: '23 4,7,10,12,13,15,18,21 * * *'   # OMIE publica el día siguiente cerca de las 13 h de Madrid (11 o 12 UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/es-precios.py, .github/workflows/espana-precios.yml]
+permissions:
+  contents: write
+concurrency: espana-precios
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer lo anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos /tmp/omie
+          if git fetch --depth=1 origin datos-es; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+          cp -r /tmp/antes/. /tmp/datos/
+      - name: Luz
+        id: luz
+        continue-on-error: true
+        run: |
+          # Los días que falten del último mes, más hoy y mañana (por si salió una versión corregida)
+          for i in $(seq -1 32); do
+            d=$(TZ=Europe/Madrid date -d "$i days ago" +%Y%m%d); iso=$(TZ=Europe/Madrid date -d "$i days ago" +%F)
+            if [ "$i" -gt 0 ] && grep -q "\"$iso\"" /tmp/antes/luz.json 2>/dev/null; then continue; fi
+            for v in 2 1; do
+              if curl -fsS --retry 2 --max-time 60 -o /tmp/omie/$d.$v "https://www.omie.es/es/file-download?parents=marginalpdbc&filename=marginalpdbc_$d.$v" 2>/dev/null; then break; else rm -f /tmp/omie/$d.$v; fi
+            done
+          done
+          ls /tmp/omie
+          python3 herramientas/es-precios.py luz /tmp/datos /tmp/antes $(find /tmp/omie -type f)
+      - name: Gasolineras
+        id: gasolina
+        continue-on-error: true
+        run: |
+          url=https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 180 -o /tmp/g.json "$url"; then break; fi
+            sleep 45
+          done
+          python3 herramientas/es-precios.py gasolina /tmp/g.json /tmp/datos /tmp/antes
+      - name: Publicar en la rama datos-es
+        if: steps.luz.outcome == 'success' || steps.gasolina.outcome == 'success'
+        run: |
+          cd /tmp/datos
+          echo 'Precios resumidos para https://todacuenta.com/es/. Luz: OMIE, mercado diario. Gasolineras: Ministerio para la Transición Ecológica y el Reto Demográfico. Los genera .github/workflows/espana-precios.yml en main.' > LEEME.md
+          git init -q -b datos-es
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Precios de España, $(date -u +%FT%H:%MZ)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-es
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Avisar si algo falló
+        if: steps.luz.outcome == 'failure'   # sumar gasolina cuando se publique es/gasolineras.html (hoy su servidor falla seguido)
+        run: |
+          echo "Luz: ${{ steps.luz.outcome }}. Gasolineras: ${{ steps.gasolina.outcome }}."
+          exit 1

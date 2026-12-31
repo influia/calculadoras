@@ -394,6 +394,30 @@ html:has(.botones){scroll-padding-top:96px}
 @media(max-width:340px){.botones a{font-size:10px}}
 .sueldo-lineas{margin-top:16px}.leyenda+.lienzo{margin-top:8px}
 @media(min-width:821px) and (max-width:1180px){.cabecera:has(.botones) .envoltura{gap:8px 10px}.cabecera:has(.botones) .pais-btn .aviso{display:none}.cabecera:has(.botones) .pais-btn select{width:130px!important}.cabecera:has(.botones) .nav a{padding:10px 8px;font-size:15px}}
+
+/* Secciones especiales de España: luz por horas y gasolineras */
+.botones a:only-child{flex:0 1 240px;width:100%;max-width:240px;margin:0 auto;grid-column:1/-1}
+.especial [hidden]{display:none!important}.especial>section,.especial>div,.especial>details{margin-bottom:28px}.especial .principal small,.especial .ch-total small{font:600 16px "Red Hat Text",system-ui,sans-serif;color:var(--suave)}
+.especial .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.lz-barras{display:flex;align-items:flex-end;gap:3px;height:240px}
+.lz-barras button{flex:1 1 0;height:100%;min-height:0;padding:0;background:none;border:0;border-radius:6px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--suave)}
+.lz-barras i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--c)}.lz-barras span{height:22px;font-size:12px;line-height:22px;font-weight:500}
+.lz-barras button:hover,.lz-barras .on{background:var(--sup2)}.lz-barras .on span{color:var(--ink);font-weight:700}.lz-barras .ahora i{outline:2px solid var(--ink);outline-offset:1px}
+.lz-barata{--c:#7fd48a}.lz-media{--c:var(--sol)}.lz-cara{--c:#ff7a62}
+.lz-leyenda span::before,.gs-leyenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:var(--c)}
+.gs-leyenda .g{--c:var(--sol)}.gs-leyenda .d{--c:var(--agua)}
+.lz-chip{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--c);color:#0b1433;font-weight:700;margin-right:8px}
+.lz-datos{margin:0 0 32px}.lz-datos dd small{display:block;font-weight:500;color:var(--suave)}
+.lz-todas summary{cursor:pointer;padding:12px 0;font-weight:700}
+.gs-lista{list-style:none;margin:18px 0 0;padding:0}.gs-lista li{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--linea)}
+.gs-lista small{display:block;color:var(--suave);font-size:13px;overflow-wrap:anywhere}.gs-lista .si{color:#7fd48a}.gs-lista .no{color:#ff9a86}
+.gs-precio{flex:none;text-align:right;white-space:nowrap}.gs-precio b{display:block;font-size:18px}.gs-precio .uno{color:var(--sol)}.gs-precio a{display:inline-block;padding:10px 0 10px 24px}
+.gs-provincias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px 16px}
+.gs-provincias button{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px 10px;text-align:left;font-weight:500}.gs-provincias i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--agua)}
+#gs-panel{scroll-margin-top:110px}
+.lz-fechas{justify-content:space-between}.especial #lz-panel>.ch-panel{margin-bottom:28px}.lz-datos dd small{font-size:16px}#gs-otra{margin-top:31px}
+@media(max-width:480px){#gs-otra{margin-top:0}}
+
 /* Gasolina (México) y bencina (Chile) */
 .gasolina .principal small{font-size:.45em;color:var(--suave)}
 .ga-op.ga-op{grid-template-columns:minmax(0,1fr) auto}
