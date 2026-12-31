@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/ni/canasta.html. Fuente: Instituto Nacional de Información de Desarrollo (INIDE) de Nicaragua, canasta básica (https://www.inide.gob.ni/Home/canasta). Lo genera .github/workflows/nicaragua.yml en main.
