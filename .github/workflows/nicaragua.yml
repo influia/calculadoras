@@ -1,0 +1,41 @@
+# Trae la canasta básica del INIDE para ni/canasta.html. Sale una vez por mes, a veces con atraso.
+# El resultado va a la rama "datos-ni", con un solo commit que se pisa: main no se toca.
+name: Canasta básica de Nicaragua
+on:
+  schedule:
+    - cron: '37 15 * * 1,4'  # lunes y jueves, 9:37 en Nicaragua
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [herramientas/canasta-ni.py, .github/workflows/nicaragua.yml]
+permissions:
+  contents: write
+concurrency: nicaragua
+jobs:
+  canasta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer el resumen anterior
+        run: |
+          mkdir -p /tmp/antes /tmp/datos
+          if git fetch --depth=1 origin datos-ni; then git archive FETCH_HEAD | tar -x -C /tmp/antes; fi
+      # Si el INIDE no responde, esta tarea falla y la rama queda con los precios anteriores.
+      # La primera vez baja las 229 planillas; después, solo las tres últimas
+      - name: Canasta básica
+        run: |
+          pip install -q openpyxl==3.1.5 xlrd==2.0.1
+          python3 herramientas/canasta-ni.py /tmp/planillas /tmp/datos /tmp/antes
+      - name: Publicar en la rama datos-ni
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd /tmp/datos
+          [ -s canasta.json ]
+          echo 'Resumen para https://todacuenta.com/ni/canasta.html. Fuente: Instituto Nacional de Información de Desarrollo (INIDE) de Nicaragua, canasta básica (https://www.inide.gob.ni/Home/canasta). Lo genera .github/workflows/nicaragua.yml en main.' > LEEME.md
+          git init -q -b datos-ni
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Canasta básica de Nicaragua, $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY.git" datos-ni
+        env:
+          TOKEN: ${{ github.token }}

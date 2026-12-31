@@ -1,4 +1,7 @@
 /* Texto fijo de es/luz-por-horas.html y es/gasolineras.html. Los precios los ponen es-luz-ui.js y es-gasolineras-ui.js en el navegador. */
+/* Se generan solo las que están en `secciones` de España (core.js). La de gasolineras está en pausa hasta probarla con datos reales del Ministerio;
+   para publicarla, sumar en core.js:
+   { url: 'es/gasolineras.html', titulo: 'La gasolinera más barata', texto: 'Los precios oficiales de tu zona, y si te compensa el viaje.', boton: 'Gasolina', color: 'verde', dibujo: 'assets/img/es-gasolina.webp', icono: 'assets/img/es-gasolina-boton.webp', alt: 'Una calculadora llena el depósito de un coche en un surtidor' } */
 'use strict';
 const preguntas = (faq, esc) => `<h2>Preguntas frecuentes</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`;
 const LUZ = [

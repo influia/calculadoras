@@ -17,13 +17,23 @@ function generar(C, { pagina, escribir, urls, BASE, GENERALES, esc, sinHtml, ld,
   salir({ ruta: 'ec/provincias.html', raiz: '../', scripts: [...ARCHIVOS, ...MAPA], llamada: 'Calc.paginaProvinciasEc()', cat: 'hogar', titulo: 'Ecuador por provincia: mapa del décimo cuarto, canasta y empleo',
     desc: 'Toca tu provincia en el mapa de Ecuador y mira cuándo se paga el décimo cuarto, cuánto cuesta la canasta básica y cómo está el empleo.',
     extraHead: migasLD([['Inicio', 'ec/'], ['Provincias', 'ec/provincias.html']]), cuerpo: `<main class="envoltura"><h1>Ecuador por provincia</h1>${GUIA.mapa()}</main>` });
+  /* Secciones especiales */
+  const tarjetas = l => l.map(k => tarjetaCalc(C.defs['ec/' + k], '../')).join('');
+  const TANQUE = require('./combustibles-pagina.js')('ec', { esc, tarjetas: tarjetas(['costo-viaje', 'costo-auto', 'matricula-vehicular', 'pico-y-placa']) });
+  salir({ ruta: 'ec/combustibles.html', raiz: '../', scripts: [BASE_EC, 'tanque-ui.js'], llamada: "Calc.paginaTanque('ec')", cat: 'hogar', titulo: 'Precio de la gasolina en Ecuador hoy: cuánto cuesta llenar el tanque',
+    desc: 'Precios de Extra, Ecopaís, Súper y diésel de este mes en Ecuador, cuánto cuesta llenar tu tanque, tu gasto por mes y cómo cambiaron en el año.',
+    extraHead: migasLD([['Inicio', 'ec/'], ['Combustibles', 'ec/combustibles.html']]) + faqLD(TANQUE), cuerpo: TANQUE.html });
+  const RINDE = require('./rinde-ec-pagina.js')({ esc, tarjetas: tarjetas(['plazo-fijo', 'seguro-de-depositos', 'inflacion', 'ahorro-retiro']) });
+  salir({ ruta: 'ec/donde-rinde-mas.html', raiz: '../', scripts: [BASE_EC, 'paises/ec-rinde-ui.js'], llamada: "Calc.paginaRindeEC()", cat: 'finanzas', titulo: 'Pólizas en Ecuador: qué banco o cooperativa paga más',
+    desc: 'Compara las tasas de pólizas a plazo fijo de bancos y cooperativas de Ecuador para tu monto y tu plazo, con el descuento de impuestos ya hecho.',
+    extraHead: migasLD([['Inicio', 'ec/'], ['Dónde rinde más', 'ec/donde-rinde-mas.html']]) + faqLD(RINDE), cuerpo: RINDE.html });
   C._paisPagina = 'ec'; C.elegirPais('ec');
   const grupos = Object.keys(C.CATEGORIAS).map(k => { const ds = defs.filter(d => d.cat === k); return ds.length ? `<details class="grupo">${C.tituloGrupo(k, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');
   const bienvenida = C.bienvenida();
   salir({ ruta: 'ec/index.html', raiz: '../', scripts: [...ARCHIVOS, ...MAPA, ...GENERALES], llamada: "Calc.fijarPais('ec'); Calc.portada()", atributos: ' data-raiz="../"', titulo: `${defs.length} calculadoras de Ecuador: IESS, décimos, renta y más`,
     desc: `${defs.length} calculadoras gratis para Ecuador: sueldo, IESS, décimos, despido, impuesto a la renta, RIMPE, jubilación, luz y matrícula. Con fuente y fecha.`,
     extraHead: ld({ '@type': 'WebPage', name: 'Todacuenta Ecuador', url: BASE + 'ec/', inLanguage: 'es-EC' }),
-    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="provincias.html">Ecuador por provincia: décimo cuarto, canasta básica y empleo</a></p><div class="grupos">${grupos}</div></div></section></main>` });
+    cuerpo: `<main><section class="portada"><div class="envoltura"><div>${bienvenida}</div></div></section><section class="seccion"><div class="envoltura"><p><a href="combustibles.html">Gasolina: cuánto cuesta llenar el tanque</a></p><p><a href="donde-rinde-mas.html">Dónde rinde más tu plata</a></p><p><a href="provincias.html">Ecuador por provincia: décimo cuarto, canasta básica y empleo</a></p><div class="grupos">${grupos}</div></div></section></main>` });
   salir({ ruta: 'ec/perfil.html', raiz: '../', scripts: [...ARCHIVOS, ...GENERALES], llamada: "Calc.fijarPais('ec'); Calc.paginaPerfil()", atributos: ' data-raiz="../"', titulo: 'Mi perfil', desc: 'Arma tu panel con las calculadoras de Ecuador que te sirven y tus próximos vencimientos.', cuerpo: '<main class="envoltura"><h1>Mi perfil</h1></main>' });
   return defs.length;
 }

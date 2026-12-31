@@ -184,8 +184,9 @@ button.sec:hover{background:var(--sup2)}
 /* México es más ancho: letra mayor, y los estados chicos muestran su nombre solo al acercarse */
 .mapa-mx .rot{font-size:calc(18px*var(--esc,1))}
 .mapa-co .rot{font-size:calc(16px*var(--esc,1))}.mapa-co .rot.chico{font-size:calc(11px*var(--esc,1))}
-.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot{font-size:calc(16px*var(--esc,1))}
-.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-uy .rot,.mapa-py .rot,.mapa-pe .rot,.mapa-ec .rot,.mapa-pa .rot,.mapa-do .rot,.mapa-gt .rot,.mapa-sv .rot,.mapa-cu .rot{font-size:calc(16px*var(--esc,1))}
+.mapa-mx:not(.cerca) .rot.chico:not(.sube),.mapa-py:not(.cerca) .rot.chico:not(.sube),.mapa-pe:not(.cerca) .rot.chico:not(.sube),.mapa-ec:not(.cerca) .rot.chico:not(.sube),.mapa-pa:not(.cerca) .rot.chico:not(.sube),.mapa-do:not(.cerca) .rot.chico:not(.sube),.mapa-gt:not(.cerca) .rot.chico:not(.sube),.mapa-hn:not(.cerca) .rot.chico:not(.sube),.mapa-sv:not(.cerca) .rot.chico:not(.sube),.mapa-cu:not(.cerca) .rot.chico:not(.sube),.mapa-co:not(.cerca) .rot.chico:not(.sube){display:none}
+.mapa-hn .rot{font-size:calc(20px*var(--esc,1))}
 .mapa-cl .rot{font-size:calc(21px*var(--esc,1))}
 .mapa-cl svg .mar.tramo{font-size:calc(20px*var(--esc,1))}
 .mapa .rot.osc{fill:#081026;stroke:rgba(255,255,255,.35)}
@@ -277,7 +278,7 @@ button.sec:hover{background:var(--sup2)}
 .panel-dolar h3{margin:0 0 8px}.panel-dolar ul{margin:0;padding-left:20px}
 .cotizaciones table{border-collapse:collapse}.cotizaciones th,.cotizaciones td{padding:9px 0 9px 10px;border-bottom:1px solid var(--linea)}.cotizaciones th:first-child{padding-left:0}
 .noticias{list-style:none;padding:0;margin:20px 0;max-width:760px}.noticias li{padding:14px 0;border-top:1px solid var(--linea)}.noticias time{color:var(--suave);font-size:14px}.noticias h3{margin:2px 0 6px;font-size:19px}.noticias p{margin:0}
-#dolar-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+#dolar-grafico .chips button[aria-pressed=true],#do-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .lienzo{position:relative;margin-top:14px}.lienzo svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .lienzo text{fill:var(--suave);font:12px "Red Hat Text",system-ui,sans-serif}.lienzo .etq{fill:var(--ink);font-weight:700}
 .lienzo .grilla{stroke:var(--linea);stroke-width:1}.lienzo .cursor line{stroke:var(--suave)}.lienzo .cursor circle{stroke:var(--sup);stroke-width:2}
@@ -395,6 +396,7 @@ html:has(.botones){scroll-padding-top:96px}
 @media(min-width:821px) and (max-width:1180px){.cabecera:has(.botones) .envoltura{gap:8px 10px}.cabecera:has(.botones) .pais-btn .aviso{display:none}.cabecera:has(.botones) .pais-btn select{width:130px!important}.cabecera:has(.botones) .nav a{padding:10px 8px;font-size:15px}}
 
 /* Secciones especiales de España: luz por horas y gasolineras */
+.botones a:only-child{flex:0 1 240px;width:100%;max-width:240px;margin:0 auto;grid-column:1/-1}
 .especial [hidden]{display:none!important}.especial>section,.especial>div,.especial>details{margin-bottom:28px}.especial .principal small,.especial .ch-total small{font:600 16px "Red Hat Text",system-ui,sans-serif;color:var(--suave)}
 .especial .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
 .lz-barras{display:flex;align-items:flex-end;gap:3px;height:240px}
@@ -416,7 +418,7 @@ html:has(.botones){scroll-padding-top:96px}
 .lz-fechas{justify-content:space-between}.especial #lz-panel>.ch-panel{margin-bottom:28px}.lz-datos dd small{font-size:16px}#gs-otra{margin-top:31px}
 @media(max-width:480px){#gs-otra{margin-top:0}}
 
-/* Gasolina (México) */
+/* Gasolina (México) y bencina (Chile) */
 .gasolina .principal small{font-size:.45em;color:var(--suave)}
 .ga-op.ga-op{grid-template-columns:minmax(0,1fr) auto}
 .ga-lista{list-style:none;margin:16px 0;padding:0}
@@ -424,3 +426,22 @@ html:has(.botones){scroll-padding-top:96px}
 .ga-n{font-weight:600;overflow-wrap:anywhere}.ga-lista .primero strong{color:var(--sol)}
 .ga-lista small{color:var(--suave);font-size:13px}.ga-lista a{text-align:right;font-size:14px;padding:4px 0}
 #ga-aviso:empty{display:none}#ga-evolucion svg{display:block;width:100%;height:auto;margin:8px 0}
+/* Feria o súper (Chile) */
+.fe-titular{font-size:19px;line-height:1.5;margin:4px 0 20px;max-width:62ch}
+#fe-grupos [aria-pressed=true],#ca-grupos [aria-pressed=true],#ca-grafico .chips button[aria-pressed=true]{background:var(--sol);color:#0b1433;border-color:var(--sol)}
+.fe-lista li{align-items:center}.fe-lista small{display:inline;font-weight:400}
+.fe-precios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--suave)}.fe-precios b{font-weight:600}
+.fe-precios .gana{color:var(--ink)}.fe-precios .gana b{color:var(--sol);font-weight:800}
+.fe-lugar{margin:18px 0}.fe-lugar h3{display:flex;justify-content:space-between;gap:12px;font-size:17px;margin:0 0 4px}
+.fe-lugar ul,.fe-cambios ul{list-style:none;margin:0;padding:0}
+.fe-lugar li,.fe-cambios li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)}
+.fe-lugar small,.fe-cambios small{color:var(--suave)}.fe-lugar li>:last-child{white-space:nowrap}.fe-cambios li>:last-child{text-align:right}
+.guia .fe-cambios ul{padding:0}.guia .fe-cambios li{margin:0}#fe-atajo{margin-bottom:14px}
+.hn-leyenda{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 10px}.hn-leyenda span{display:flex;align-items:center;gap:8px}.hn-leyenda i{width:14px;height:4px;border-radius:2px}
+.fe-cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 40px}
+/* Dónde rinde más (Colombia) y dólar por país */
+.ri-lista .ch-b{margin:4px 0}.ri-lista .tuyo{background:var(--sup2);margin:0 -10px;padding:12px 10px;border-radius:8px}
+#dp-grafico .chips button[aria-pressed=true]{background:var(--sol);border-color:var(--sol);color:#0b1433}
+.dolar .ch-cab img{margin-bottom:0}
+.co-flex h2{margin:0 0 6px;font-size:20px}.co-flex p{margin:0}
+.al-claves{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px}.al-claves i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}

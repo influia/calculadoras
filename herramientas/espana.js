@@ -36,7 +36,7 @@ function generar(C, { pagina, escribir, urls, BASE, esc, sinHtml, ld, migasLD, f
   for (const c of Z.lista) salir({ ruta: `es/${c.id}/index.html`, raiz: '../../', scripts: deMapa, llamada: 'Calc.paginaComunidad()', atributos: ` data-comunidad="${c.id}"`, cat: 'impuestos', titulo: `Impuestos ${c.de}: vivienda, herencias e IRPF`,
     desc: `Lo que se paga ${c.en} al comprar una vivienda, al heredar${c.irpf ? ', en el IRPF' : ''} y al comprar un coche usado, y los festivos propios de 2027.`,
     extraHead: migasLD([['Inicio', 'es/'], ['Comunidades', 'es/comunidades.html'], [c.nombre, `es/${c.id}/`]]), cuerpo: `<main class="envoltura"><h1>Impuestos y festivos ${esc(c.de)}</h1>${COM.comunidad(c)}</main>` });
-  for (const s of require('./es-secciones.js')({ esc })) salir({ ruta: s.ruta, raiz: '../', scripts: ['paises/es.js', ...s.scripts], llamada: s.llamada, cat: 'hogar', titulo: s.titulo, desc: s.desc,
+  for (const s of require('./es-secciones.js')({ esc }).filter(s => secciones.some(x => x.url === s.ruta))) salir({ ruta: s.ruta, raiz: '../', scripts: ['paises/es.js', ...s.scripts], llamada: s.llamada, cat: 'hogar', titulo: s.titulo, desc: s.desc,
     extraHead: migasLD([['Inicio', 'es/'], [s.nombre, s.ruta]]) + faqLD(s), cuerpo: s.html.replace('{{DIBUJO}}', dibujo(s.ruta)) });
   C._paisPagina = 'es'; C.elegirPais('es');
   const grupos = Object.keys(C.CATEGORIAS).map(k => { const ds = nacionales.filter(d => d.cat === k); return ds.length ? `<details class="grupo">${C.tituloGrupo(k, ds.length)}<ul>${ds.map(d => `<li><a href="${d.id}.html">${esc(d.titulo)}</a></li>`).join('')}</ul></details>` : ''; }).join('');

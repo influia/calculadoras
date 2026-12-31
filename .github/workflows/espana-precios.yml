@@ -58,7 +58,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
       - name: Avisar si algo falló
-        if: steps.luz.outcome == 'failure' || steps.gasolina.outcome == 'failure'
+        if: steps.luz.outcome == 'failure'   # sumar gasolina cuando se publique es/gasolineras.html (hoy su servidor falla seguido)
         run: |
           echo "Luz: ${{ steps.luz.outcome }}. Gasolineras: ${{ steps.gasolina.outcome }}."
           exit 1
