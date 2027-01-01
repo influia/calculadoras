@@ -1,0 +1,1 @@
+Datos para https://todacuenta.com/bo/dolar.html, https://todacuenta.com/pe/dolar.html y https://todacuenta.com/pe/inflacion.html. Fuentes: Banco Central de Bolivia (bo.json) y Banco Central de Reserva del Perú, BCRPData (pe.json y pe-ipc.json). Los genera .github/workflows/dolar.yml en main.
