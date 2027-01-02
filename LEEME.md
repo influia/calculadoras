@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/gt/gasolina.html y https://todacuenta.com/gt/mercado.html. Fuentes: Ministerio de Energía y Minas (combustibles y gas propano) y Ministerio de Agricultura, Ganadería y Alimentación (mercados) de Guatemala. Lo genera .github/workflows/guatemala.yml en main.
