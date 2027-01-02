@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/cl/bencina.html y https://todacuenta.com/cl/feria-o-super.html. Fuentes: Comisión Nacional de Energía (Bencina en Línea) y ODEPA, precios al consumidor (CC BY), de Chile. Lo genera .github/workflows/chile.yml en main.
