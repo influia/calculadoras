@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/hn/combustibles.html y https://todacuenta.com/hn/feria-o-super.html. Fuentes: Secretaría de Energía de Honduras (combustibles) y OBSAN-UNAH, con valores de la Secretaría de Desarrollo Económico (alimentos). Lo genera .github/workflows/honduras.yml en main.
