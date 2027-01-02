@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/do/combustibles.html y https://todacuenta.com/do/colmado-o-super.html. Fuente: Ministerio de Industria, Comercio y Mipymes (MICM) de República Dominicana, datos abiertos con licencia ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Estos archivos tienen la misma licencia. Los genera .github/workflows/dominicana.yml en main.
