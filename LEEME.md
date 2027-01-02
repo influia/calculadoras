@@ -1,0 +1,1 @@
+Precios resumidos para https://todacuenta.com/es/. Luz: OMIE, mercado diario. Gasolineras: Ministerio para la Transición Ecológica y el Reto Demográfico. Los genera .github/workflows/espana-precios.yml en main.
