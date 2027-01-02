@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/br/juros-dos-bancos.html y https://todacuenta.com/br/combustivel.html. Fuentes: Banco Central do Brasil, taxas de juros por instituição financeira (juros.json, ODbL: https://opendatacommons.org/licenses/odbl/) y ANP, série histórica de preços de combustíveis e de GLP. Lo genera .github/workflows/brasil.yml en main.
