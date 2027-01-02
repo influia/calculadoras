@@ -1,0 +1,1 @@
+Resumen para https://todacuenta.com/mx/gasolina.html y https://todacuenta.com/mx/super.html. Fuentes: Comisión Nacional de Energía y Profeco (Quién es Quién en los Precios), de México. Ciudades: GeoNames (CC BY 4.0). Lo genera .github/workflows/mexico.yml en main.
